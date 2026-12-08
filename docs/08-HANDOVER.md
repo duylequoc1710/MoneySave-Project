@@ -14,7 +14,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 
 ## 3. Cấu trúc thư mục
 - `app/` – mã nguồn (`src/db.ts` DB + import/export + sync savings; `lib.ts` logic tiền/kỳ sao kê/lộ trình; `cloudSync.ts`, `auth.ts`, `safetyBackup.ts`, `dataAudit.ts`, `smartInsights.ts`, `scrollLock.ts`; `pages/` 5 trang; `components/` modal/picker/keypad; `app.test.ts` unit test).
-- `doc/` – tài liệu (00-INDEX là mục lục); `doc/sessions/` nhật ký phiên; `doc/adr/` quyết định kiến trúc.
+- `docs/` – tài liệu (00-INDEX là mục lục); `docs/sessions/` nhật ký phiên; `docs/adr/` quyết định kiến trúc.
 
 ## 4. Quy trình bắt buộc
 1. `cd app && npm install` (lần đầu); `npm run dev` để chạy.
@@ -50,11 +50,11 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 PO (duyle) giao tiếp tiếng Việt; trả lời tiếng Việt, ngắn gọn; hoàn tất mỗi yêu cầu theo quy trình mục 4.
 
 ## 8. Quy tắc làm việc mới (từ 2026-11-16, tiếp quản bởi Claude Opus trên Claude Code cloud)
-1. **Vai trò:** Opus = kỹ sư trưởng: lập kế hoạch, review độc lập, tư vấn để PO (non-tech) quyết định. Opus tự làm các lát nhỏ nhanh gọn; lát lặp/khối lượng lớn giao Sonnet (subagent) và Opus review.
-2. **Ngân sách phiên:** mỗi phiên chat tối đa ~300k token hoặc 1 lần compact. Nếu vượt nhẹ thì làm xong lát đang dở rồi bàn giao.
-3. **Bàn giao cuối phiên:** cập nhật nhật ký `doc/sessions/YYYY-MM-DD-NN.md` (các mục đánh số), mục 2 & 6 của file này; tài liệu dài chia mục `§n` để phiên sau chỉ đọc đúng mục cần.
+1. **Vai trò:** theo `.claude/WORKFLOW.md` mục "Chọn model đúng việc" (từ WORKFLOW 1.15): Opus lập kế hoạch, viết phiếu giao việc, review mọi diff; mặc định Sonnet viết code có test, Haiku khảo sát khi phải đọc hơn 5 file. Riêng logic tiền, đồng bộ/sao lưu, schema: Opus tự làm hoặc review từng dòng.
+2. **Ngân sách phiên (từ WORKFLOW 1.15):** bàn giao theo ranh giới việc: xong lát mà ngữ cảnh ≥ 250k thì bàn giao; đang dở mà chạm 350–400k thì để auto-compact chạy rồi làm xong mới bàn giao; không để quá 500k. Điều cần nhớ ghi vào sổ tay `docs/NOW.md` (hook in lại sau compact).
+3. **Bàn giao cuối phiên:** cập nhật nhật ký `docs/sessions/YYYY-MM-DD-NN.md` (các mục đánh số), mục 2 & 6 của file này; tài liệu dài chia mục `§n` để phiên sau chỉ đọc đúng mục cần.
 4. **Nhánh & deploy:** theo `.claude/WORKFLOW.md` (từ 2026-11-19): làm trên nhánh `claude/*`, xong việc tạo PR vào `main`; PO nói "merge" thì AI tự merge PR. Vercel tự triển khai `main` (Triển khai kiểu A).
 6. **Ảnh chụp & ngôn ngữ (PO chốt 2026-11-16):** chỉ chụp/xem ảnh khi cần để sửa chính xác; gửi PO 1–3 ảnh, không gửi bộ đầy đủ. Luôn trả lời PO bằng tiếng Việt, kể cả khi skill viết tiếng Anh. Xưng "tôi", gọi PO là "bạn".
 5. **Kế hoạch hiện hành:** `09-REVIEW-AND-PLAN-2026-11.md` (§5 lát S1…S5). S1/S2/S3/S5 xong; còn S4 (chờ Client ID) và GĐ2 khoá két cũ (09 §6.3).
-7. **Bàn giao (thay quy tắc cũ, PO chốt 2026-11-19):** theo `.claude/WORKFLOW.md` mục "Ngữ cảnh và bàn giao phiên": ~300k token hoặc sau lần tự compact đầu tiên → làm xong lát đang dở, commit/push, ghi nhật ký `doc/sessions/…`, tạo PR, gửi PO đoạn lời nhắn ngắn để PO mở phiên mới. AI chỉ tự tạo phiên mới (`create_session`) khi phiên đã xong và PR đã merge. Việc đã thống nhất thì làm luôn; chỉ hỏi khi mơ hồ hoặc đụng tiền, đồng bộ/sao lưu, schema, bảo mật, đổi diện mạo lớn.
+7. **Bàn giao (PO chốt 2026-11-19, cập nhật theo WORKFLOW 1.15 ngày 08/12/2026):** theo `.claude/WORKFLOW.md` mục "Ngữ cảnh và bàn giao phiên" (mốc ở §8.2) → commit/push, ghi nhật ký `docs/sessions/…` kèm dòng `Đo:` (chạy `python3 .claude/kit_metrics.py session --project MoneySave --out docs/metrics/sessions.csv`) và `Giao việc: Sonnet N, Haiku M`, chuyển phần còn giá trị của `docs/NOW.md` vào nhật ký rồi xoá trắng, tạo PR (tiêu đề bắt đầu `feat:`/`fix:`/`docs:`), gửi PO đoạn lời nhắn ngắn để PO mở phiên mới. AI chỉ tự tạo phiên mới (`create_session`) khi phiên đã xong và PR đã merge. Việc đã thống nhất thì làm luôn; chỉ hỏi khi mơ hồ hoặc đụng tiền, đồng bộ/sao lưu, schema, bảo mật, đổi diện mạo lớn.
 8. **Mở phiên mới & đặt tên:** PO tự mở phiên trong app (kho MoneySave-Project, môi trường "MoneySave" nếu đã có) rồi gõ **`/tiepnhan`** (hoặc dán lời nhắn bàn giao). Không dùng `/init`. Tên phiên: `MoneySave · Opus NN · <chủ đề>` (phiên 06 là cuối cùng theo kiểu tên cũ, nên phiên tiếp theo là Opus 07); xong đổi thành `✅ Xong — <tên cũ>`.

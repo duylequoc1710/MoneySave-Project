@@ -12,8 +12,8 @@ Chỉ đọc, không sửa code, không commit trong bước này.
 
 1. Đọc (chỉ các phần này để tiết kiệm token):
    - `CLAUDE.md` (đã tự nạp – không cần đọc lại nếu đã có trong ngữ cảnh).
-   - `doc/08-HANDOVER.md` §2 (trạng thái), §5 (cảnh báo), §6 (việc tồn đọng), §8 (quy tắc làm việc).
-   - Nhật ký phiên mới nhất: file có tên lớn nhất trong `doc/sessions/` (`ls doc/sessions | sort | tail -1`), đọc các mục cuối.
+   - `docs/08-HANDOVER.md` §2 (trạng thái), §5 (cảnh báo), §6 (việc tồn đọng), §8 (quy tắc làm việc).
+   - Nhật ký phiên mới nhất: file có tên lớn nhất trong `docs/sessions/` (`ls docs/sessions | sort | tail -1`), đọc các mục cuối.
 2. Kiểm tra nhanh:
    - `git fetch -q origin && git status -sb && git log --oneline -3 origin/main`
    - Phiên bản: `grep '"version"' app/package.json`

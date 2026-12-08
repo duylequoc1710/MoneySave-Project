@@ -8,7 +8,7 @@
     <a href="https://moneysavedl.vercel.app"><img src="https://img.shields.io/badge/d%C3%B9ng_mi%E1%BB%85n_ph%C3%AD-moneysavedl.vercel.app-10b981?style=flat&logo=vercel" alt="Dùng miễn phí" /></a>
     <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v2.18.0-3b82f6" alt="Version v2.18.0" /></a>
     <a href="https://github.com/duylequoc1710/MoneySave-Project/actions/workflows/ci.yml"><img src="https://github.com/duylequoc1710/MoneySave-Project/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="doc/05-TEST-PLAN.md"><img src="https://img.shields.io/badge/tests-83%2F83%20passing-brightgreen" alt="Tests" /></a>
+    <a href="docs/05-TEST-PLAN.md"><img src="https://img.shields.io/badge/tests-83%2F83%20passing-brightgreen" alt="Tests" /></a>
     <a href="https://vite.dev"><img src="https://img.shields.io/badge/vite-v8.3-646CFF" alt="Vite" /></a>
     <a href="https://react.dev"><img src="https://img.shields.io/badge/react-v19-61DAFB" alt="React" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
@@ -68,7 +68,7 @@ Không chỉ dừng lại ở việc ghi chép thu chi thông thường, **Money
 | Ví, giao dịch, ngân sách… | Bộ nhớ trình duyệt trên máy bạn (IndexedDB) | Chỉ bạn, trên máy đó |
 | Sao lưu Google Drive | Thư mục "MoneySave Backup" trong **Drive của bạn**; app chỉ có quyền `drive.file` (chỉ thấy file do chính nó tạo) | Chỉ bạn. Thu hồi quyền: nút "Ngắt kết nối" hoặc [myaccount.google.com/permissions](https://myaccount.google.com/permissions) |
 | Sao lưu file | Nơi bạn chọn (Tệp, iCloud, Drive, máy tính) | Chỉ bạn (file JSON **không đặt mật khẩu** — hãy cất ở nơi riêng tư) |
-| Đồng bộ đa thiết bị | Firebase Realtime Database, két `moneysave_users/{uid}`; **mã hoá AES-GCM trên máy** trước khi gửi; rule chỉ cho chính tài khoản đọc/ghi | Chỉ tài khoản của bạn qua app. ⚠️ Khoá mã hoá hiện suy ra từ tài khoản nên **chưa phải zero-knowledge tuyệt đối** với chủ Firebase — đang có kế hoạch chuyển đồng bộ sang Drive của từng người ([09 §7](doc/09-REVIEW-AND-PLAN-2026-11.md)) |
+| Đồng bộ đa thiết bị | Firebase Realtime Database, két `moneysave_users/{uid}`; **mã hoá AES-GCM trên máy** trước khi gửi; rule chỉ cho chính tài khoản đọc/ghi | Chỉ tài khoản của bạn qua app. ⚠️ Khoá mã hoá hiện suy ra từ tài khoản nên **chưa phải zero-knowledge tuyệt đối** với chủ Firebase — đang có kế hoạch chuyển đồng bộ sang Drive của từng người ([09 §7](docs/09-REVIEW-AND-PLAN-2026-11.md)) |
 
 * Không quảng cáo, không bán/chia sẻ dữ liệu, không có máy chủ thu thập dữ liệu tài chính.
 * Chính sách đầy đủ: **[moneysavedl.vercel.app/privacy.html](https://moneysavedl.vercel.app/privacy.html)** (cũng có ở cuối trang Cài đặt).
@@ -139,7 +139,7 @@ npm install
 # 3. Tạo file cấu hình môi trường riêng (từ file mẫu .env.example)
 cp .env.example .env.local
 # -> Điền thông số Firebase riêng (nếu muốn đồng bộ) và VITE_GOOGLE_CLIENT_ID riêng (nếu muốn sao lưu Drive)
-#    Hướng dẫn tạo Client ID: doc/10-S4-GOOGLE-DRIVE-SETUP.md
+#    Hướng dẫn tạo Client ID: docs/10-S4-GOOGLE-DRIVE-SETUP.md
 
 # 4. Khởi chạy máy chủ phát triển để tự do chỉnh sửa / "xào nấu" tính năng
 npm run dev
@@ -154,7 +154,7 @@ npm run build
 Sau khi đã tùy biến mã nguồn theo ý thích, bạn có thể đẩy lên repo GitHub cá nhân của bạn và kết nối miễn phí với:
 * **Vercel / Netlify / Cloudflare Pages:** Chọn thư mục gốc là `app`, lệnh build `npm run build`, thư mục đầu ra `dist` và khai báo các biến môi trường `VITE_FIREBASE_*`, `VITE_GOOGLE_CLIENT_ID` của bạn.
 * **Google Drive:** Client ID chỉ hoạt động với đúng tên miền đã đăng ký (Authorized JavaScript origins) → bản tự host phải tạo Client ID riêng.
-* **Firebase Hosting / GitHub Pages:** Xem hướng dẫn từng bước tại [`doc/06-DEPLOYMENT-GUIDE.md`](doc/06-DEPLOYMENT-GUIDE.md).
+* **Firebase Hosting / GitHub Pages:** Xem hướng dẫn từng bước tại [`docs/06-DEPLOYMENT-GUIDE.md`](docs/06-DEPLOYMENT-GUIDE.md).
 
 ---
 
@@ -184,21 +184,21 @@ Chi tiết đầy đủ từng bản phát hành được ghi nhận tại **[CH
 
 ---
 
-## 📚 Hệ Thống Tài Liệu Kỹ Thuật (`doc/`)
+## 📚 Hệ Thống Tài Liệu Kỹ Thuật (`docs/`)
 
-Toàn bộ tài liệu thiết kế, kiến trúc và nhật ký kỹ thuật của dự án được chuẩn hóa trong thư mục [`doc/`](doc/):
+Toàn bộ tài liệu thiết kế, kiến trúc và nhật ký kỹ thuật của dự án được chuẩn hóa trong thư mục [`docs/`](docs/):
 
-* 📋 [`doc/00-INDEX.md`](doc/00-INDEX.md): Mục lục tài liệu & quy ước kỹ thuật.
-* 🎯 [`doc/01-SRS.md`](doc/01-SRS.md): Đặc tả yêu cầu phần mềm (`FR-01` đến `FR-48`).
-* 🏗️ [`doc/02-ARCHITECTURE.md`](doc/02-ARCHITECTURE.md): Kiến trúc hệ thống, luồng đồng bộ & bảo mật E2EE.
-* 🗄️ [`doc/03-DATA-MODEL.md`](doc/03-DATA-MODEL.md): Mô hình dữ liệu IndexedDB (Dexie schema v4).
-* 📖 [`doc/04-USER-GUIDE.md`](doc/04-USER-GUIDE.md): Cẩm nang hướng dẫn sử dụng trên iPhone, Android và máy tính.
-* 🧪 [`doc/05-TEST-PLAN.md`](doc/05-TEST-PLAN.md): Kế hoạch và kết quả kiểm thử tự động (`73/73 tests pass`).
-* 🗺️ [`doc/06-ROADMAP.md`](doc/06-ROADMAP.md) & [`doc/06-DEPLOYMENT-GUIDE.md`](doc/06-DEPLOYMENT-GUIDE.md): Lộ trình phát triển & hướng dẫn triển khai.
-* 🤝 [`doc/08-HANDOVER.md`](doc/08-HANDOVER.md): Bàn giao cho kỹ sư/AI tiếp nhận (đọc đầu tiên khi phát triển tiếp).
-* 🔎 [`doc/09-REVIEW-AND-PLAN-2026-11.md`](doc/09-REVIEW-AND-PLAN-2026-11.md): Review bảo mật/hiệu năng, kế hoạch lát S1…S5, định hướng sản phẩm (§7).
-* ☁️ [`doc/10-S4-GOOGLE-DRIVE-SETUP.md`](doc/10-S4-GOOGLE-DRIVE-SETUP.md): Tạo OAuth Client ID cho sao lưu Google Drive.
-* 🛠️ [`doc/07-INCIDENT-LOGS-AND-CASE-STUDIES.md`](doc/07-INCIDENT-LOGS-AND-CASE-STUDIES.md): Sổ tay phân tích sự cố kỹ thuật (RCA) & các giải pháp thực chiến.
+* 📋 [`docs/00-INDEX.md`](docs/00-INDEX.md): Mục lục tài liệu & quy ước kỹ thuật.
+* 🎯 [`docs/01-SRS.md`](docs/01-SRS.md): Đặc tả yêu cầu phần mềm (`FR-01` đến `FR-48`).
+* 🏗️ [`docs/02-ARCHITECTURE.md`](docs/02-ARCHITECTURE.md): Kiến trúc hệ thống, luồng đồng bộ & bảo mật E2EE.
+* 🗄️ [`docs/03-DATA-MODEL.md`](docs/03-DATA-MODEL.md): Mô hình dữ liệu IndexedDB (Dexie schema v4).
+* 📖 [`docs/04-USER-GUIDE.md`](docs/04-USER-GUIDE.md): Cẩm nang hướng dẫn sử dụng trên iPhone, Android và máy tính.
+* 🧪 [`docs/05-TEST-PLAN.md`](docs/05-TEST-PLAN.md): Kế hoạch và kết quả kiểm thử tự động (`73/73 tests pass`).
+* 🗺️ [`docs/06-ROADMAP.md`](docs/06-ROADMAP.md) & [`docs/06-DEPLOYMENT-GUIDE.md`](docs/06-DEPLOYMENT-GUIDE.md): Lộ trình phát triển & hướng dẫn triển khai.
+* 🤝 [`docs/08-HANDOVER.md`](docs/08-HANDOVER.md): Bàn giao cho kỹ sư/AI tiếp nhận (đọc đầu tiên khi phát triển tiếp).
+* 🔎 [`docs/09-REVIEW-AND-PLAN-2026-11.md`](docs/09-REVIEW-AND-PLAN-2026-11.md): Review bảo mật/hiệu năng, kế hoạch lát S1…S5, định hướng sản phẩm (§7).
+* ☁️ [`docs/10-S4-GOOGLE-DRIVE-SETUP.md`](docs/10-S4-GOOGLE-DRIVE-SETUP.md): Tạo OAuth Client ID cho sao lưu Google Drive.
+* 🛠️ [`docs/07-INCIDENT-LOGS-AND-CASE-STUDIES.md`](docs/07-INCIDENT-LOGS-AND-CASE-STUDIES.md): Sổ tay phân tích sự cố kỹ thuật (RCA) & các giải pháp thực chiến.
 
 ---
 
