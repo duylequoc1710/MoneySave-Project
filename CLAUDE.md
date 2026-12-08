@@ -10,6 +10,14 @@ Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merg
 
 **Kiểu A** (xem `.claude/WORKFLOW.md`): webapp trên Vercel (https://moneysavedl.vercel.app), dữ liệu trên Firebase (và IndexedDB trên máy người dùng). Vercel theo dõi `main` và tự triển khai khi merge – sau khi merge chỉ báo "bản mới sẽ lên trong vài phút". Không có GitHub Pages (đã bỏ).
 
+## Nơi làm việc
+
+**Mac + cloud** (xem `.claude/WORKFLOW.md`): code và test chạy được trên Linux nên làm chủ yếu trên cloud; bàn giao qua nhánh trên GitHub. Thư mục trên Mac (`/Users/duyle/Sources/MoneySave-Project`) chỉ là bản sao, không tự cập nhật.
+
+- **Việc chỉ làm trên Mac/máy thật:** thao tác dữ liệu thật trong trình duyệt (nhập/khôi phục sao lưu, xem IndexedDB), file `app/.env.local`.
+- **Cố ý không lên git:** `.env*` (tạo lại từ `app/.env.example`), `node_modules` (`npm ci`).
+- **MCP cần dùng:** không dùng MCP riêng.
+
 ## Lệnh thường dùng (chạy trong `app/`)
 
 - Container mới: `npm ci` trước
@@ -32,6 +40,9 @@ Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merg
 
 - **Nhật ký phiên:** mỗi phiên một file `doc/sessions/YYYY-MM-DD-NN.md` (mục đánh số), không dùng `docs/SESSIONS_LOG.md`. Việc dở dang ghi vào mục cuối của file đó và `doc/08-HANDOVER.md` §2/§6.
 - **Plugin:** không cài plugin. Skill `ponytail`, `ui-ux-pro-max`, `tiepnhan` chép sẵn trong `.claude/skills/` (xem `SOURCES.md`) để chạy được cả trên cloud; không bật plugin cùng tên trong `.claude/settings.json`. **Không dùng graphify** (code nhỏ, không cần).
+- **Thư mục `doc/` thay cho `docs/`** (dự án dùng `doc/` từ đầu): sổ tay `doc/NOW.md`, số đo `doc/metrics/sessions.csv`, góp ý kit `doc/KIT_FEEDBACK.md`; hook trong `.claude/settings.json` đọc `doc/NOW.md`.
+- **Không dùng `.gitattributes merge=union`:** mỗi phiên một file nhật ký riêng nên các PR không chèn vào cùng một chỗ.
+- **Giao việc:** theo WORKFLOW; riêng logic tiền, đồng bộ/sao lưu, schema thì Opus tự làm hoặc review từng dòng.
 - **PO tự mở phiên mới:** gõ `/tiepnhan` để AI đọc bàn giao và báo trạng thái. Không dùng `/init` (tạo lại `CLAUDE.md`). Xem 08-HANDOVER §8.
 
 ## Skill trong dự án
