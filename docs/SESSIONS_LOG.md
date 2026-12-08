@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-08-02 – Phiên 2026-12-08-02 – MoneySave · Opus 08 · bỏ skill /tiepnhan
 - 2026-12-08-01 – Phiên 2026-12-08-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.1 → 1.15)
 - 2026-11-17-01 – Phiên 2026-11-17-01 – MoneySave Phiên 06 (tiếp nhận sau v2.18.0)
 - 2026-11-16-06 – Phiên 2026-11-16-06 – Nhập nhanh (v2.17.0) + review Smart Insights
@@ -20,6 +21,12 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-08-02 – Phiên 2026-12-08-02 – MoneySave · Opus 08 · bỏ skill /tiepnhan
+
+1. Đầu phiên thiếu skill ponytail/ui-ux-pro-max: phiên không gắn repo kit nên setup script bỏ qua bước chép. Đã `add_repo` kit (chỉ đọc) và chép tay; ghi `docs/KIT_FEEDBACK.md`. Mở phiên sau nhớ chọn cả repo kit.
+2. PO chốt bỏ skill `/tiepnhan` (trùng với mục "Nhận gọn" của WORKFLOW và dòng "Trước khi làm việc" của `CLAUDE.md`). Đã xoá `.claude/skills/tiepnhan`, sửa `CLAUDE.md` và `08-HANDOVER` §8.8. Không đổi code app (vẫn v2.18.0).
+3. **Lưu ý cho AI tiếp theo:** PO muốn cập nhật app nhưng chưa chốt tính năng (gợi ý backlog: ảnh hoá đơn, đa tiền tệ, khoá PIN/WebAuthn). v2.18.0 chưa có ghi nhận PO thử trên máy thật.
 
 ## 2026-12-08-01 – Phiên 2026-12-08-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.1 → 1.15)
 

@@ -8,3 +8,7 @@
 ## 2026-12-08 · kit_metrics.py không tìm thấy transcript trên cloud
 - Hiện tượng: `kit_metrics.py session` tìm trong `~/.claude/projects/-home-user-MoneySave-Project` nhưng phiên cloud mở ở `/home/user` nên transcript nằm ở `~/.claude/projects/-home-user/`; phải truyền `--transcript`. Phiên kéo dài nhiều ngày nên `tong_thoi_gian_phut` = 21775 (thời gian làm thật 13 phút).
 - Đề xuất cho kit: khi không thấy thư mục theo cwd thì lấy file `.jsonl` mới nhất trong `~/.claude/projects/*/`.
+
+## 2026-12-08 · phiên mới thiếu skill dù setup script đúng
+- Hiện tượng: phiên mở trên môi trường "Claudekit" chỉ với repo MoneySave → không có thư mục kit, setup script bỏ qua bước chép skill; thiếu ponytail/ui-ux-pro-max. Phải `add_repo` kit và chép tay.
+- Đề xuất cho kit: WORKFLOW nhắc rõ "mở phiên phải chọn cả repo kit"; phiên thiếu skill thì tự `add_repo` kit (chỉ đọc) rồi chạy lại đoạn chép skill.
