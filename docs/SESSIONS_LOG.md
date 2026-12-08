@@ -32,6 +32,8 @@
 
 7. PR #3 đã merge (WORKFLOW 1.15 + đổi `doc/` → `docs/`). PO chốt thống nhất nốt với kit: gộp 15 file `docs/sessions/*.md` thành `docs/SESSIONS_LOG.md` (mục mới nhất ở trên, chép nguyên văn, tiêu đề con hạ một cấp; script kiểm 15/15 mục khớp nội dung gốc), thêm `.gitattributes` `merge=union` cho file này; sửa tham chiếu ở `CLAUDE.md`, `08-HANDOVER`, `00-INDEX`, `06-ROADMAP`, skill `/tiepnhan`.
 8. Skill: bỏ bản chép ponytail/ui-ux-pro-max trong `.claude/skills/` (chỉ giữ `tiepnhan`); setup script môi trường cloud "Claudekit" thêm bước chép skill từ kit (PO duyệt, đã chạy thử trong phiên này; phiên mới đầu tiên sẽ là lần kiểm thật). Ghi `docs/KIT_FEEDBACK.md`: đường dẫn `${CLAUDE_PLUGIN_ROOT}` trong skill ui-ux-pro-max sai khi chép ngoài plugin.
+9. Bàn giao: PR #4 merge xong là `main` khớp kit (WORKFLOW 1.15). App vẫn v2.18.0, không đổi code. **Lưu ý cho AI tiếp theo:** PO muốn chuẩn bị cập nhật app MoneySave (chưa nói tính năng) → mở phiên bằng `/tiepnhan`, hỏi PO việc cụ thể; kiểm đầu phiên có skill ponytail/ui-ux-pro-max (lần đầu chép từ kit qua setup script). Nhánh `claude/s4b-drive-sync` vẫn giữ dự phòng.
+10. Đo: khởi động ~75k · đỉnh ~239k · compact 0 · cache 98.5% · chi phí quy đổi 1904k · subagent 0 lần · làm 13 phút · Giao việc: 0, vì chỉ sửa tài liệu/cấu hình, không viết code.
 
 ## 2026-11-17-01 – Phiên 2026-11-17-01 – MoneySave Phiên 06 (tiếp nhận sau v2.18.0)
 
