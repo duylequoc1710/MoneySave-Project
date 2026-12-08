@@ -39,9 +39,9 @@ Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merg
 ## Khác với quy tắc chung (PO chốt 2026-11-19)
 
 - **Bàn giao ghi thêm** `docs/08-HANDOVER.md` §2/§6 (trạng thái tổng của app), ngoài mục mới trong `docs/SESSIONS_LOG.md`.
-- **Không dùng graphify** (code nhỏ, không cần). Skill riêng của dự án: `/tiepnhan` trong `.claude/skills/`.
+- **Không dùng graphify** (code nhỏ, không cần).
 - **Giao việc:** theo WORKFLOW; riêng logic tiền, đồng bộ/sao lưu, schema thì Opus tự làm hoặc review từng dòng.
-- **PO tự mở phiên mới:** gõ `/tiepnhan` để AI đọc bàn giao và báo trạng thái. Không dùng `/init` (tạo lại `CLAUDE.md`). Xem 08-HANDOVER §8.
+- **PO tự mở phiên mới:** dán lời nhắn bàn giao (hoặc gõ "tiếp nhận"); AI nhận theo mục "Nhận gọn" của WORKFLOW. Không dùng `/init` (tạo lại `CLAUDE.md`).
 
 ## Skill trong dự án
 

@@ -4,6 +4,12 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.18.1] – 2026-12-08
+### 🐞 Sửa lịch chọn ngày giao dịch
+- Màn hình hẹp (~320px, iPhone SE/mini hoặc chữ phóng to): mỗi ô ngày bị ép rộng 56px nên cột Chủ nhật tràn ra ngoài (mất ngày 6, 13, 20, 27…) và ngày lệch khỏi hàng T2…CN (01/12/2026 nằm dưới T4 thay vì T3). Nay lưới luôn đủ 7 cột, ô co theo màn hình. Chỉ sửa CSS (`index.css`), không đổi dữ liệu.
+
+---
+
 ## [v2.18.0] – 2026-11-16
 ### ⚡ Số tiền hay nhập, Tổng quan gọn hơn, giờ ghi giao dịch
 - Bàn phím số khi thêm giao dịch: hàng nút gợi ý giờ là **4 số tiền bạn hay nhập cho nhóm đang chọn** (90 ngày gần đây, vd. Ăn uống: 35k · 50k…), thiếu thì bù 50k/100k/200k/500k. Đổi nhóm → gợi ý đổi theo.
