@@ -2,7 +2,7 @@
 
 # MoneySave
 
-Ứng dụng quản lý tài chính cá nhân, local-first (React 19 + Vite + Dexie). Mã nguồn nằm trong `app/`, tài liệu trong `docs/` (bắt đầu từ `docs/00-INDEX.md`). **Trước khi làm việc: đọc `docs/08-HANDOVER.md` (§2 trạng thái, §5 cảnh báo, §8 quy tắc) và nhật ký phiên mới nhất trong `docs/sessions/`.**
+Ứng dụng quản lý tài chính cá nhân, local-first (React 19 + Vite + Dexie). Mã nguồn nằm trong `app/`, tài liệu trong `docs/` (bắt đầu từ `docs/00-INDEX.md`). **Trước khi làm việc: đọc `docs/08-HANDOVER.md` (§2 trạng thái, §5 cảnh báo, §8 quy tắc) và mục mới nhất (đầu file) của `docs/SESSIONS_LOG.md`.**
 
 Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merge, bàn giao, đặt tên phiên, Opus/Sonnet) nằm trong `.claude/WORKFLOW.md` – không sửa file đó trong dự án. File này chỉ ghi phần riêng của MoneySave và các chỗ khác quy tắc chung.
 
@@ -38,9 +38,8 @@ Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merg
 
 ## Khác với quy tắc chung (PO chốt 2026-11-19)
 
-- **Nhật ký phiên:** mỗi phiên một file `docs/sessions/YYYY-MM-DD-NN.md` (mục đánh số), không dùng `docs/SESSIONS_LOG.md`. Việc dở dang ghi vào mục cuối của file đó và `docs/08-HANDOVER.md` §2/§6.
-- **Plugin:** không cài plugin. Skill `ponytail`, `ui-ux-pro-max`, `tiepnhan` chép sẵn trong `.claude/skills/` (xem `SOURCES.md`) để chạy được cả trên cloud; không bật plugin cùng tên trong `.claude/settings.json`. **Không dùng graphify** (code nhỏ, không cần).
-- **Không dùng `.gitattributes merge=union`:** mỗi phiên một file nhật ký riêng nên các PR không chèn vào cùng một chỗ.
+- **Bàn giao ghi thêm** `docs/08-HANDOVER.md` §2/§6 (trạng thái tổng của app), ngoài mục mới trong `docs/SESSIONS_LOG.md`.
+- **Không dùng graphify** (code nhỏ, không cần). Skill riêng của dự án: `/tiepnhan` trong `.claude/skills/`.
 - **Giao việc:** theo WORKFLOW; riêng logic tiền, đồng bộ/sao lưu, schema thì Opus tự làm hoặc review từng dòng.
 - **PO tự mở phiên mới:** gõ `/tiepnhan` để AI đọc bàn giao và báo trạng thái. Không dùng `/init` (tạo lại `CLAUDE.md`). Xem 08-HANDOVER §8.
 

@@ -26,7 +26,7 @@ Host tĩnh miễn phí (Firebase Hosting / Netlify / GitHub Pages) để cài l�
 - ✅ Số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem (v2.18.0, 2026-11-16)
 
 ## Cập nhật 2026-10-26
-Định dạng `MM/yyyy`/`dd/MM/yyyy` thống nhất; màn Chi tiết thu nhập ròng theo tuần; khoá cuộn nền khi mở sheet; bàn phím số dạng panel nổi (xem sessions/2026-10-26-01.md).
+Định dạng `MM/yyyy`/`dd/MM/yyyy` thống nhất; màn Chi tiết thu nhập ròng theo tuần; khoá cuộn nền khi mở sheet; bàn phím số dạng panel nổi (xem SESSIONS_LOG.md mục 2026-10-26-01).
 
 ## Cập nhật 2026-11-01 (`v2.8.0` – HOÀN THÀNH)
 - Bàn phím số in-app (`NumericInputBox`/`Keypad`) và bộ chọn `InAppSelectModal` thay 100% input/select hệ thống; bỏ `autoFocus`.

@@ -7,6 +7,7 @@
 Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pwa; đồng bộ Firebase + mã hoá E2EE (AES-GCM, PBKDF2) – xem `02-ARCHITECTURE.md`.
 
 ## 2. Trạng thái hiện tại
+- Quy trình: theo kit WORKFLOW 1.15 (08/12/2026) – nhật ký `docs/SESSIONS_LOG.md`, sổ tay `docs/NOW.md`, skill lấy từ kit qua môi trường cloud.
 - Git: working tree sạch, không có thay đổi chưa đẩy (đã kiểm tra 2026-11-04).
 - PO đã đổi rule Firebase (két `moneysave_users`), xác nhận 2 thiết bị đồng bộ khớp (2026-11-16). Giai đoạn 2 khoá két cũ: **PO báo đã hoàn tất (2026-11-16)** theo 09 §6.3 – rule chỉ còn `moneysave_users`. Nếu có lỗi đồng bộ: kiểm tra rule, hoàn tác theo 06 mục 5. Bước tuỳ chọn còn lại: xoá nhánh `moneysave_vaults` trên tab Data sau vài tuần ổn định.
 - `npm test`: 83/83 pass. `main` = v2.18.0 (số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
@@ -14,7 +15,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 
 ## 3. Cấu trúc thư mục
 - `app/` – mã nguồn (`src/db.ts` DB + import/export + sync savings; `lib.ts` logic tiền/kỳ sao kê/lộ trình; `cloudSync.ts`, `auth.ts`, `safetyBackup.ts`, `dataAudit.ts`, `smartInsights.ts`, `scrollLock.ts`; `pages/` 5 trang; `components/` modal/picker/keypad; `app.test.ts` unit test).
-- `docs/` – tài liệu (00-INDEX là mục lục); `docs/sessions/` nhật ký phiên; `docs/adr/` quyết định kiến trúc.
+- `docs/` – tài liệu (00-INDEX là mục lục); `docs/SESSIONS_LOG.md` nhật ký phiên (mục mới nhất ở trên); `docs/adr/` quyết định kiến trúc.
 
 ## 4. Quy trình bắt buộc
 1. `cd app && npm install` (lần đầu); `npm run dev` để chạy.
@@ -37,9 +38,9 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - Đã hoàn tất (2026-11-04): FR-40…43 trong SRS, T-25/T-26 trong test plan, INC-18 trong sổ sự cố, unit test `syncSavingsGoalHistoryToTxs`, dọn Roadmap.
 - ✅ [TODO-1] Đã xong v2.10.1: logic tìm kiếm ở `app/src/search.ts`, test `search.test.ts` (T-29).
 - ✅ **[S4a] Google Drive:** v2.11.0; PO đã thử đăng nhập Google + sao lưu/khôi phục trên máy thật – OK (2026-11-16, T-30).
-- **[UI] Cải tiến giao diện:** kế hoạch `11-UI-PLAN.md`. U1 + U2 xong v2.13.0 (đã lên `main`); U4 (v2.14.0) + U5 (v2.15.0) xong, đã lên `main` (nhật ký `sessions/2026-11-16-03.md`). U3 xong v2.16.0, đã lên `main` (nhật ký `sessions/2026-11-16-04.md`). Kế hoạch giao diện U1–U5 hoàn tất. Gợi ý tiếp: S4a (PO thử Google Drive thật, T-30), TODO-2 (PO xác minh trên máy thật), S4b. Lưu ý: skill viết tiếng Anh nhưng luôn trả lời PO bằng tiếng Việt. Skill `ui-ux-pro-max`, `ponytail` có sẵn trong `.claude/skills/`.
-- **[v2.17.0] Nhập nhanh + Smart Insights theo số liệu thật:** PO nói "merge" (2026-11-16) → đã lên `main` (nhật ký `sessions/2026-11-16-06.md`, FR-54/FR-55, T-38/T-39). PO đã thử trên máy thật – OK (2026-11-16, T-38/T-39).
-- **[v2.18.0] Số tiền hay nhập + thẻ gộp Tổng quan + giờ ghi giao dịch:** PO nói "merge" (2026-11-16) → đã lên `main` (nhật ký `sessions/2026-11-16-06.md` mục 13–19, FR-56/FR-57, T-40/T-41). Chờ PO thử trên máy thật.
+- **[UI] Cải tiến giao diện:** kế hoạch `11-UI-PLAN.md`. U1 + U2 xong v2.13.0 (đã lên `main`); U4 (v2.14.0) + U5 (v2.15.0) xong, đã lên `main` (nhật ký `SESSIONS_LOG.md` mục 2026-11-16-03). U3 xong v2.16.0, đã lên `main` (nhật ký `SESSIONS_LOG.md` mục 2026-11-16-04). Kế hoạch giao diện U1–U5 hoàn tất. Gợi ý tiếp: S4a (PO thử Google Drive thật, T-30), TODO-2 (PO xác minh trên máy thật), S4b. Lưu ý: skill viết tiếng Anh nhưng luôn trả lời PO bằng tiếng Việt. Skill `ui-ux-pro-max`, `ponytail` lấy từ kit (setup script môi trường cloud chép vào mỗi phiên).
+- **[v2.17.0] Nhập nhanh + Smart Insights theo số liệu thật:** PO nói "merge" (2026-11-16) → đã lên `main` (nhật ký `SESSIONS_LOG.md` mục 2026-11-16-06, FR-54/FR-55, T-38/T-39). PO đã thử trên máy thật – OK (2026-11-16, T-38/T-39).
+- **[v2.18.0] Số tiền hay nhập + thẻ gộp Tổng quan + giờ ghi giao dịch:** PO nói "merge" (2026-11-16) → đã lên `main` (nhật ký `SESSIONS_LOG.md` mục 2026-11-16-06, ý 13–19, FR-56/FR-57, T-40/T-41). Chờ PO thử trên máy thật.
 - **[S4b – TẠM DỪNG]** PO quyết định giữ Firebase (2026-11-16). Nhánh `claude/s4b-drive-sync` giữ làm dự phòng (S4b-1 + S4b-2 xong, chưa merge; nếu làm tiếp: rebase lên `main`, đổi version sau v2.17.0, đổi tên nhật ký `2026-11-16-05.md` nếu trùng).
 - ✅ **[TODO-2]** PO đã xác minh trên máy thật – OK (2026-11-16, T-26).
 - ✅ **[TODO-3]** PO xác nhận bản live v2.16.0 trên Vercel OK (2026-11-16). Từ v2.16.1 có CI GitHub Actions chặn build lỗi trước khi lên `main`.
@@ -52,9 +53,9 @@ PO (duyle) giao tiếp tiếng Việt; trả lời tiếng Việt, ngắn gọn;
 ## 8. Quy tắc làm việc mới (từ 2026-11-16, tiếp quản bởi Claude Opus trên Claude Code cloud)
 1. **Vai trò:** theo `.claude/WORKFLOW.md` mục "Chọn model đúng việc" (từ WORKFLOW 1.15): Opus lập kế hoạch, viết phiếu giao việc, review mọi diff; mặc định Sonnet viết code có test, Haiku khảo sát khi phải đọc hơn 5 file. Riêng logic tiền, đồng bộ/sao lưu, schema: Opus tự làm hoặc review từng dòng.
 2. **Ngân sách phiên (từ WORKFLOW 1.15):** bàn giao theo ranh giới việc: xong lát mà ngữ cảnh ≥ 250k thì bàn giao; đang dở mà chạm 350–400k thì để auto-compact chạy rồi làm xong mới bàn giao; không để quá 500k. Điều cần nhớ ghi vào sổ tay `docs/NOW.md` (hook in lại sau compact).
-3. **Bàn giao cuối phiên:** cập nhật nhật ký `docs/sessions/YYYY-MM-DD-NN.md` (các mục đánh số), mục 2 & 6 của file này; tài liệu dài chia mục `§n` để phiên sau chỉ đọc đúng mục cần.
+3. **Bàn giao cuối phiên:** thêm mục `## YYYY-MM-DD-NN – chủ đề` lên đầu `docs/SESSIONS_LOG.md` (ý đánh số, cập nhật Mục Lục), mục 2 & 6 của file này; tài liệu dài chia mục `§n` để phiên sau chỉ đọc đúng mục cần.
 4. **Nhánh & deploy:** theo `.claude/WORKFLOW.md` (từ 2026-11-19): làm trên nhánh `claude/*`, xong việc tạo PR vào `main`; PO nói "merge" thì AI tự merge PR. Vercel tự triển khai `main` (Triển khai kiểu A).
 6. **Ảnh chụp & ngôn ngữ (PO chốt 2026-11-16):** chỉ chụp/xem ảnh khi cần để sửa chính xác; gửi PO 1–3 ảnh, không gửi bộ đầy đủ. Luôn trả lời PO bằng tiếng Việt, kể cả khi skill viết tiếng Anh. Xưng "tôi", gọi PO là "bạn".
 5. **Kế hoạch hiện hành:** `09-REVIEW-AND-PLAN-2026-11.md` (§5 lát S1…S5). S1/S2/S3/S5 xong; còn S4 (chờ Client ID) và GĐ2 khoá két cũ (09 §6.3).
-7. **Bàn giao (PO chốt 2026-11-19, cập nhật theo WORKFLOW 1.15 ngày 08/12/2026):** theo `.claude/WORKFLOW.md` mục "Ngữ cảnh và bàn giao phiên" (mốc ở §8.2) → commit/push, ghi nhật ký `docs/sessions/…` kèm dòng `Đo:` (chạy `python3 .claude/kit_metrics.py session --project MoneySave --out docs/metrics/sessions.csv`) và `Giao việc: Sonnet N, Haiku M`, chuyển phần còn giá trị của `docs/NOW.md` vào nhật ký rồi xoá trắng, tạo PR (tiêu đề bắt đầu `feat:`/`fix:`/`docs:`), gửi PO đoạn lời nhắn ngắn để PO mở phiên mới. AI chỉ tự tạo phiên mới (`create_session`) khi phiên đã xong và PR đã merge. Việc đã thống nhất thì làm luôn; chỉ hỏi khi mơ hồ hoặc đụng tiền, đồng bộ/sao lưu, schema, bảo mật, đổi diện mạo lớn.
+7. **Bàn giao (PO chốt 2026-11-19, cập nhật theo WORKFLOW 1.15 ngày 08/12/2026):** theo `.claude/WORKFLOW.md` mục "Ngữ cảnh và bàn giao phiên" (mốc ở §8.2) → commit/push, ghi mục mới vào `docs/SESSIONS_LOG.md` kèm dòng `Đo:` (chạy `python3 .claude/kit_metrics.py session --project MoneySave --out docs/metrics/sessions.csv`) và `Giao việc: Sonnet N, Haiku M`, chuyển phần còn giá trị của `docs/NOW.md` vào nhật ký rồi xoá trắng, tạo PR (tiêu đề bắt đầu `feat:`/`fix:`/`docs:`), gửi PO đoạn lời nhắn ngắn để PO mở phiên mới. AI chỉ tự tạo phiên mới (`create_session`) khi phiên đã xong và PR đã merge. Việc đã thống nhất thì làm luôn; chỉ hỏi khi mơ hồ hoặc đụng tiền, đồng bộ/sao lưu, schema, bảo mật, đổi diện mạo lớn.
 8. **Mở phiên mới & đặt tên:** PO tự mở phiên trong app (kho MoneySave-Project, môi trường "MoneySave" nếu đã có) rồi gõ **`/tiepnhan`** (hoặc dán lời nhắn bàn giao). Không dùng `/init`. Tên phiên: `MoneySave · Opus NN · <chủ đề>` (phiên 06 là cuối cùng theo kiểu tên cũ, nên phiên tiếp theo là Opus 07); xong đổi thành `✅ Xong — <tên cũ>`.
