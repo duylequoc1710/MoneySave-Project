@@ -349,5 +349,5 @@
 1. **Dữ liệu người dùng là số 1:** Không bao giờ đặt lệnh xóa cơ sở dữ liệu tự động trong `main.tsx` hoặc các hook khởi động.
 2. **Trước khi thêm CSS toàn cục:** Luôn kiểm tra hành vi cuộn trên cả 3 môi trường: iPhone Safari, Android Chrome và macOS Trackpad.
 3. **Trước khi sửa đổi logic cơ sở dữ liệu:** Kiểm tra xem thay đổi có ảnh hưởng đến hàm `exportAll`, `importAll` và engine `syncNowSmart` không.
-4. **Khi thêm trường dữ liệu mới:** Luôn tăng Dexie Schema version và cập nhật file [`doc/03-DATA-MODEL.md`](03-DATA-MODEL.md).
+4. **Khi thêm trường dữ liệu mới:** Luôn tăng Dexie Schema version và cập nhật file [`docs/03-DATA-MODEL.md`](03-DATA-MODEL.md).
 5. **Kiểm thử trước khi push:** Chạy đủ bộ test `cd app && npm test && npm run build` để đảm bảo không có cảnh báo TypeScript hay lỗi biên dịch.

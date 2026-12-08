@@ -8,7 +8,7 @@
 
 ## Problem analysis
 
-Người dùng là PO không rành kỹ thuật; cần: (1) Tổng quan: line chart theo tháng + top nhóm chi; (2) Sổ giao dịch: chọn tháng quá khứ/hiện tại/tương lai, gom theo ngày; (3) Tài khoản/quỹ & nhóm giao dịch cấu hình được; thêm tính năng đề xuất (ngân sách, giao dịch định kỳ, chuyển quỹ, xuất CSV, dark mode, tìm kiếm). Đa nền tảng + sync realtime, không hosting phức tạp. Toàn bộ file trong 1 thư mục; thư mục doc/ chứa session log + tài liệu kỹ thuật (SRS, kiến trúc, data model, ADR, test, hướng dẫn bàn giao). Máy hiện: chỉ có Node 26, git; KHÔNG có Xcode/Flutter/Android SDK → không build được app native.
+Người dùng là PO không rành kỹ thuật; cần: (1) Tổng quan: line chart theo tháng + top nhóm chi; (2) Sổ giao dịch: chọn tháng quá khứ/hiện tại/tương lai, gom theo ngày; (3) Tài khoản/quỹ & nhóm giao dịch cấu hình được; thêm tính năng đề xuất (ngân sách, giao dịch định kỳ, chuyển quỹ, xuất CSV, dark mode, tìm kiếm). Đa nền tảng + sync realtime, không hosting phức tạp. Toàn bộ file trong 1 thư mục; thư mục docs/ chứa session log + tài liệu kỹ thuật (SRS, kiến trúc, data model, ADR, test, hướng dẫn bàn giao). Máy hiện: chỉ có Node 26, git; KHÔNG có Xcode/Flutter/Android SDK → không build được app native.
 
 ## Context check — context is sufficient
 
@@ -20,7 +20,7 @@ Người dùng là PO không rành kỹ thuật; cần: (1) Tổng quan: line ch
 
 ## Approach
 
-React + TypeScript + Vite làm PWA (offline-first, IndexedDB/Dexie lưu cục bộ), Recharts vẽ biểu đồ, UI tối giản có dark mode. Một codebase chạy mọi thiết bị, không cần Xcode/App Store. Sync realtime qua backend miễn phí do người dùng chọn (Firebase Firestore hoặc Supabase), lớp sync tách riêng để đổi được. Làm theo giai đoạn: doc nền → app chạy cục bộ đầy đủ 3 màn hình → sync → deploy tĩnh miễn phí. Mỗi phiên ghi session log vào doc/.
+React + TypeScript + Vite làm PWA (offline-first, IndexedDB/Dexie lưu cục bộ), Recharts vẽ biểu đồ, UI tối giản có dark mode. Một codebase chạy mọi thiết bị, không cần Xcode/App Store. Sync realtime qua backend miễn phí do người dùng chọn (Firebase Firestore hoặc Supabase), lớp sync tách riêng để đổi được. Làm theo giai đoạn: doc nền → app chạy cục bộ đầy đủ 3 màn hình → sync → deploy tĩnh miễn phí. Mỗi phiên ghi session log vào docs/.
 
 ## Alternatives considered
 
@@ -41,7 +41,7 @@ React + TypeScript + Vite làm PWA (offline-first, IndexedDB/Dexie lưu cục b�
 - Tạo quỹ/nhóm tuỳ ý, giao dịch gán vào quỹ
 - Cài được như app trên điện thoại/Mac (PWA manifest + service worker)
 - 2 thiết bị thấy dữ liệu đồng bộ realtime sau khi cấu hình backend
-- Không file nào ngoài MoneyGo-Project; doc/ đủ tài liệu và session log
+- Không file nào ngoài MoneyGo-Project; docs/ đủ tài liệu và session log
 
 ## Out of scope
 

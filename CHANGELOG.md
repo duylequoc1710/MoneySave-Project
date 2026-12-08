@@ -56,7 +56,7 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 ## [v2.15.1] – 2026-11-16
 ### 🔒 Chuẩn bị khoá két Firebase cũ (giai đoạn 2)
 - Sửa: khi két cũ `moneysave_vaults` đã bị khoá, tài khoản **mới** đăng nhập lần đầu không còn báo lỗi đồng bộ (bỏ qua bước sao chép két cũ thay vì dừng lại).
-- +1 unit test (két cũ khoá + két bảo mật trống) → 73/73. Hướng dẫn PO khoá két: `doc/09-REVIEW-AND-PLAN-2026-11.md` §6.3, `doc/06-DEPLOYMENT-GUIDE.md` mục 5.
+- +1 unit test (két cũ khoá + két bảo mật trống) → 73/73. Hướng dẫn PO khoá két: `docs/09-REVIEW-AND-PLAN-2026-11.md` §6.3, `docs/06-DEPLOYMENT-GUIDE.md` mục 5.
 
 ---
 
@@ -78,7 +78,7 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 ---
 
 ## [v2.13.0] – 2026-11-16
-### 👆 Dễ bấm, dễ đọc & bộ icon thống nhất (U1 + U2 trong `doc/11-UI-PLAN.md`)
+### 👆 Dễ bấm, dễ đọc & bộ icon thống nhất (U1 + U2 trong `docs/11-UI-PLAN.md`)
 - **U1:** nút icon (🔍 🔄 📅 ‹ ›, ẩn/hiện số dư) có vùng bấm ≥ 44×44px; link chữ ("Xem tất cả", "Quản lý thẻ", "+ Thêm thẻ"…) và nút nhỏ ở đầu trang được nới vùng bấm vô hình (không đổi bố cục); "+ Thêm thẻ" không còn xuống dòng.
 - Thêm nhãn đọc màn hình (`aria-label`) cho 9 nút chỉ có icon; mọi chữ phụ < 12px nâng lên 12px.
 - Nút nổi "＋ Thêm giao dịch" không che nội dung cuối trang (chừa thêm khoảng dưới); nút nhỏ "Chi ngay/Đang bật", "Chi tiết/Cài đặt", "Khôi phục/Tải" to hơn, cách nhau 8px.
