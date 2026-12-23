@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-23-02 – Phiên 2026-12-23-02 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 2.4 → 2.5)
 - 2026-12-23-01 – Phiên 2026-12-23-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.15 → 2.4)
 - 2026-12-08-02 – Phiên 2026-12-08-02 – MoneySave · Opus 08 · bỏ skill /tiepnhan
 - 2026-12-08-01 – Phiên 2026-12-08-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.1 → 1.15)
@@ -22,6 +23,11 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-23-02 – Phiên 2026-12-23-02 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 2.4 → 2.5)
+
+1. Làm từ phiên kit theo lệnh `/kitsync`: lỗi an toàn giao ngay, cải tiến thường gom lại, giao khoảng mỗi tuần một lần.
+2. Chỉ đổi `.claude/WORKFLOW.md` và `.claude/workflow/project-setup.md`. Không đổi code app (vẫn v2.18.1), không đổi dữ liệu hay schema.
 
 ## 2026-12-23-01 – Phiên 2026-12-23-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.15 → 2.4)
 

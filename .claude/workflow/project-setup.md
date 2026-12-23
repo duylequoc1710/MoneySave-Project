@@ -79,7 +79,7 @@ Every connected MCP server is present in every session that can see it. Claude C
 - **Cloud sessions** see only claude.ai connectors and MCP declared in the repo; an MCP running on Mac (e.g. needing a port on the machine) cannot be used on cloud. A claude.ai connector not used by the project is disconnected in the project's cloud environment.
 
 ## Syncing and comparing rules (when the owner asks)
-- **The kit pushes, projects do not pull.** After a change to `workflow/` or `scripts/` is merged in the kit, the same kit session delivers it, without the owner opening any project ("Giao xuống các dự án"):
+- **The kit pushes, projects do not pull.** A kit session delivers to every project when the owner types `/kitsync`, without opening any project. Safety fixes, and faults that break work, go out at once; ordinary improvements wait and go out together, about once a week or before a big piece of work. An idle project leaves its PR open until work resumes; the next delivery updates that same PR. Steps ("Giao xuống các dự án"):
   1. For each entry of `scripts/projects.json`: `add_repo` (push access), clone, `python3 scripts/push_down.py <folder>`. It replaces only the kit's own files, adds the missing part of `.claude/settings.json`, and stops when a project edited a kit file.
   2. Read the project's `CLAUDE.md` and its `note` in `projects.json`: fix lines the new version made wrong, its tests that list allowed files, its session log. Run the tests that touch those files.
   3. One PR per project. Report to the owner **one table** for all of them: what changes, risk, what needs a decision. Merge each the way that project merges when the owner says "merge hết".
