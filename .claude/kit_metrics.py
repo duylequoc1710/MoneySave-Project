@@ -12,6 +12,8 @@ Chỉ dùng thư viện chuẩn của Python (và lệnh `gh` cho phần github)
 import argparse, csv, glob, json, os, re, statistics, subprocess, sys
 from datetime import datetime, timedelta, timezone
 
+REWRITE_MIN_CTX = 20_000   # ghi lại cache: chỉ xét khi ngữ cảnh trước đó từ mức này
+REWRITE_SHARE = 0.5        # và lần gọi ghi lại ít nhất nửa ngữ cảnh đó (cache nguội, đổi model...)
 IDLE_GAP_MIN = 10          # khoảng nghỉ dài hơn thế không tính vào thời gian làm
 CONV_RE = re.compile(r"^\s*(\w+)(\([^)]*\))?!?:")
 FIX_TYPES = {"fix", "hotfix", "revert", "bugfix"}
@@ -24,17 +26,78 @@ def is_fix_title(title):
     if m:
         return m.group(1).lower() in FIX_TYPES
     return bool(VI_FIX_RE.search(title))
-# Hệ số quy đổi về "token đầu vào tương đương" theo bảng giá Claude (tỉ lệ ổn định giữa các model):
-# cache đọc 0.1, cache ghi 5 phút 1.25, cache ghi 1 giờ 2, đầu ra 5.
-W_READ, W_WRITE_5M, W_WRITE_1H, W_OUT = 0.1, 1.25, 2.0, 5.0
+# Chi phí quy đổi: đơn vị là token đầu vào của Opus 5.5/5.6, nên phiên Opus và subagent Haiku so được với nhau.
+# (giá đầu vào $/triệu token, hệ số cache đọc). Nguồn: platform.claude.com/docs/en/about-claude/pricing, 2026-12-22.
+PRICES = [
+    (r"fable-5-2|mythos-5-2", 8.0, 0.025), (r"fable-5-1|mythos-5-1", 10.0, 0.025), (r"fable|mythos", 10.0, 0.1),
+    (r"opus-5-[56]", 4.0, 0.05), (r"opus", 5.0, 0.1),
+    (r"sonnet-5-[56]", 2.0, 0.05), (r"sonnet-5", 2.0, 0.1), (r"sonnet", 3.0, 0.1),
+    (r"haiku-5-5", 0.1, 0.1), (r"haiku", 1.0, 0.1),
+]
+UNIT = 4.0                 # giá đầu vào Opus 5.5/5.6
+W_WRITE_5M, W_WRITE_1H, W_OUT = 1.25, 2.0, 5.0   # giống nhau ở mọi model
+FORMULA = "2"              # cột cong_thuc; dòng cũ (cache đọc 0,1, không theo giá model) đổi sang thì ghi "2~"
+
+
+def price(model, prompt_tokens=0):
+    if model == "<synthetic>":      # dòng do Claude Code tự chèn, không gọi API
+        return 0.0, 0.0
+    for pat, base, read in PRICES:
+        if re.search(pat, model):
+            if "haiku-5-5" in model and prompt_tokens > 100_000:
+                base = 0.5
+            return base, read
+    print(f"Chưa có giá của {model}: tạm tính như Opus 5.6, cần thêm vào PRICES", file=sys.stderr)
+    return UNIT, 0.05
+
+
+def weighted(model, u):
+    inp = u.get("input_tokens", 0) or 0
+    read = u.get("cache_read_input_tokens", 0) or 0
+    cw = u.get("cache_creation_input_tokens", 0) or 0
+    cw1h = (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens", 0) or 0
+    base, w_read = price(model, inp + read + cw)
+    return base / UNIT * (inp + (cw - cw1h) * W_WRITE_5M + cw1h * W_WRITE_1H + read * w_read
+                          + (u.get("output_tokens", 0) or 0) * W_OUT)
+
+
+def upgrade_row(r):
+    """Đổi dòng CSV ghi trước 2026-12-22. Phiên chính: tính lại gần đúng từ số đã lưu.
+    Subagent: không lưu token theo model nên để trống."""
+    if r.get("cong_thuc"):
+        return r
+    calls = {}
+    for part in (r.get("models") or "").split():
+        k, _, v = part.rpartition(":")
+        calls[k] = int(v)
+    main_model = max(calls, key=calls.get) if calls else "claude-opus-5-5"
+    base, w_read = price(main_model)
+    read_k = float(r["token_vao_k"]) * float(r["cache_trung_pct"]) / 100
+    old = float(r["chi_phi_quy_doi_k"])
+    r["chi_phi_quy_doi_k"] = str(round((old - (0.1 - w_read) * read_k) * base / UNIT))
+    if r.get("subagent_goi") not in ("0", "", None):
+        r["subagent_chi_phi_quy_doi_k"] = ""
+    r["cong_thuc"] = FORMULA + "~"
+    return r
+
+
+def load_rows(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = [upgrade_row(r) for r in csv.DictReader(f)]
+    # Đo nhiều lần trong một phiên thì số cộng dồn: chỉ giữ dòng cuối của mỗi phiên.
+    return list({(r.get("du_an"), r["phien"]): r for r in rows}.values())
 
 
 def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def default_transcript():
-    d = os.path.expanduser("~/.claude/projects/" + re.sub(r"[^A-Za-z0-9]", "-", os.getcwd()))
+def default_transcript(project_dir=None):
+    # project_dir: thư mục mở phiên Claude (khác cwd khi làm trong worktree)
+    base = os.path.abspath(project_dir or os.getcwd())
+    d = os.path.expanduser("~/.claude/projects/" + re.sub(r"[^A-Za-z0-9]", "-", base))
     files = sorted(glob.glob(d + "/*.jsonl"), key=os.path.getmtime)
     if not files:
         sys.exit(f"Không tìm thấy transcript trong {d}. Truyền --transcript.")
@@ -81,18 +144,33 @@ def usage_rows(path):
     return list(seen.values())
 
 
+def cache_rewrites(rows):
+    """Lần gọi phải ghi lại phần lớn ngữ cảnh cũ -> (danh sách lần gọi, số lần sau khi nghỉ >= 55 phút)."""
+    rows = sorted(rows, key=lambda r: r[0] or "")
+    hits, idle = [], 0
+    for (t0, _, u0), cur in zip(rows, rows[1:]):
+        t1, _, u1 = cur
+        before = sum(u0.get(k, 0) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        if before >= REWRITE_MIN_CTX and (u1.get("cache_creation_input_tokens", 0) or 0) >= REWRITE_SHARE * before:
+            hits.append(cur)
+            idle += bool(t0 and t1 and ts(t1) - ts(t0) >= timedelta(minutes=55))
+    return hits, idle
+
+
 def session(args):
-    path = args.transcript or default_transcript()
+    path = args.transcript or default_transcript(args.project_dir)
     main = usage_rows(path)
     subs = []
     for sp in glob.glob(os.path.splitext(path)[0] + "/subagents/*.jsonl"):
         subs += usage_rows(sp)
 
-    stamps, prompts, compacts, branches = [], 0, 0, []
+    stamps, prompts, compacts, branches, efforts = [], 0, 0, [], {}
     for d in read_jsonl(path):
         b = d.get("gitBranch")
         if b and b != "HEAD" and b not in branches:
             branches.append(b)
+        if d.get("type") == "assistant" and isinstance(d.get("effort"), str):
+            efforts[d.get("requestId") or d.get("uuid")] = d["effort"]
         if d.get("timestamp"):
             stamps.append(ts(d["timestamp"]))
         prompts += is_human_prompt(d)
@@ -104,27 +182,27 @@ def session(args):
 
     def agg(rows):
         t = dict(input=0, cache_write=0, cache_read=0, output=0, weighted=0.0, calls=len(rows))
-        for _, _, u in rows:
-            cw = u.get("cache_creation_input_tokens", 0) or 0
-            cc = u.get("cache_creation") or {}
-            cw1h = cc.get("ephemeral_1h_input_tokens", 0) or 0
-            cw5m = cw - cw1h
+        for _, mod, u in rows:
             t["input"] += u.get("input_tokens", 0) or 0
-            t["cache_write"] += cw
+            t["cache_write"] += u.get("cache_creation_input_tokens", 0) or 0
             t["cache_read"] += u.get("cache_read_input_tokens", 0) or 0
             t["output"] += u.get("output_tokens", 0) or 0
-            t["weighted"] += ((u.get("input_tokens", 0) or 0) + cw5m * W_WRITE_5M + cw1h * W_WRITE_1H
-                              + (u.get("cache_read_input_tokens", 0) or 0) * W_READ
-                              + (u.get("output_tokens", 0) or 0) * W_OUT)
+            t["weighted"] += weighted(mod, u)
         return t
 
     ctx = [(u.get("input_tokens", 0) or 0) + (u.get("cache_creation_input_tokens", 0) or 0)
            + (u.get("cache_read_input_tokens", 0) or 0) for _, _, u in sorted(main, key=lambda r: r[0] or "")]
     m, s = agg(main), agg(subs)
+    rewrites, rewrites_idle = cache_rewrites(main)
+    rw = agg(rewrites)
     total_in = m["input"] + m["cache_write"] + m["cache_read"]
     models = {}
     for _, mod, _ in main + subs:
         models[mod] = models.get(mod, 0) + 1
+
+    by_effort = {}
+    for e in efforts.values():
+        by_effort[e] = by_effort.get(e, 0) + 1
 
     row = {
         "ngay": stamps[0].astimezone().strftime("%Y-%m-%d") if stamps else "",
@@ -144,24 +222,30 @@ def session(args):
         "token_vao_k": round(total_in / 1000),
         "token_ra_k": round(m["output"] / 1000),
         "chi_phi_quy_doi_k": round(m["weighted"] / 1000),
+        "ghi_lai_cache_lan": rw["calls"],
+        "ghi_lai_cache_sau_nghi": rewrites_idle,
+        "ghi_lai_cache_chi_phi_quy_doi_k": round(rw["weighted"] / 1000),
         "subagent_goi": s["calls"],
         "subagent_chi_phi_quy_doi_k": round(s["weighted"] / 1000),
         "models": " ".join(f"{k}:{v}" for k, v in sorted(models.items())),
+        "effort": " ".join(f"{k}:{v}" for k, v in sorted(by_effort.items())),
+        "cong_thuc": FORMULA,
         "ghi_chu": args.note or "",
     }
     if args.out:
-        new = not os.path.exists(args.out)
         os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-        with open(args.out, "a", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(row))
-            if new:
-                w.writeheader()
-            w.writerow(row)
+        rows = [r for r in load_rows(args.out) if (r.get("du_an"), r["phien"]) != (row["du_an"], row["phien"])]
+        extra = [k for r in rows for k in r if k not in row]     # giữ cột lạ, không xóa số của dự án
+        with open(args.out, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(row) + list(dict.fromkeys(extra)), restval="")
+            w.writeheader()
+            w.writerows(rows + [row])
     for k, v in row.items():
         print(f"{k}: {v}")
     print(f"Đo: khởi động ~{row['ngu_canh_khoi_dong_k']}k · đỉnh ~{row['ngu_canh_dinh_k']}k · "
           f"compact {compacts} · cache {row['cache_trung_pct']}% · chi phí quy đổi {row['chi_phi_quy_doi_k']}k · "
-          f"subagent {s['calls']} lần · làm {row['thoi_gian_lam_phut']} phút")
+          f"ghi lại cache {rw['calls']} lần ({rewrites_idle} sau nghỉ, {row['ghi_lai_cache_chi_phi_quy_doi_k']}k) · "
+          f"subagent {s['calls']} lần ({row['subagent_chi_phi_quy_doi_k']}k) · effort {row['effort'] or '?'} · làm {row['thoi_gian_lam_phut']} phút")
 
 
 def gh(path):
@@ -214,19 +298,16 @@ def work_units(repo, since, limit):
 def github(args):
     since = datetime.now(timezone.utc) - timedelta(days=args.days)
     units = work_units(args.repo, since, args.limit)
-    sess = []
-    if args.sessions and os.path.exists(args.sessions):
-        with open(args.sessions, encoding="utf-8") as f:
-            sess = list(csv.DictReader(f))
+    sess = load_rows(args.sessions) if args.sessions else []
 
     def sessions_of(branch):
         rows = [r for r in sess if branch and branch in (r.get("nhanh") or "").split()]
         if not rows:
             return None
-        share = lambda r, k: int(r[k]) / len((r.get("nhanh") or "x").split())
+        share = lambda r, k: float(r[k] or 0) / len((r.get("nhanh") or "x").split())
         start = min(ts(r["bat_dau"]) for r in rows if r.get("bat_dau")) if any(r.get("bat_dau") for r in rows) else None
         return dict(n=len(rows), mins=round(sum(share(r, "thoi_gian_lam_phut") for r in rows)),
-                    cost=round(sum(share(r, "chi_phi_quy_doi_k") for r in rows)), start=start)
+                    cost=round(sum(share(r, "chi_phi_quy_doi_k") + share(r, "subagent_chi_phi_quy_doi_k") for r in rows)), start=start)
 
     print(f"## {args.repo}: {len(units)} việc đã gộp trong {args.days} ngày\n")
     print("| Việc | Loại | Commit | File (bỏ sổ sách) | Commit đầu→gộp (giờ) | Phiên | Phút làm | Bắt đầu phiên→gộp (giờ) | Chi phí quy đổi (k) |")
@@ -280,11 +361,13 @@ def github(args):
         print("- Chưa có số phiên (docs/metrics/sessions.csv): chưa tính được phút làm và chi phí mỗi việc")
 
 
-ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-sp = ap.add_subparsers(dest="cmd", required=True)
-a = sp.add_parser("session"); a.add_argument("--transcript"); a.add_argument("--project")
-a.add_argument("--out"); a.add_argument("--note"); a.set_defaults(fn=session)
-b = sp.add_parser("github"); b.add_argument("--repo", required=True); b.add_argument("--days", type=int, default=7)
-b.add_argument("--limit", type=int, default=50)
-b.add_argument("--sessions", help="CSV từ lệnh session, để tính chi phí mỗi PR"); b.set_defaults(fn=github)
-args = ap.parse_args(); args.fn(args)
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    a = sp.add_parser("session"); a.add_argument("--transcript"); a.add_argument("--project")
+    a.add_argument("--out"); a.add_argument("--note");
+    a.add_argument("--project-dir", help="thư mục đã mở phiên Claude, nếu đang chạy trong worktree"); a.set_defaults(fn=session)
+    b = sp.add_parser("github"); b.add_argument("--repo", required=True); b.add_argument("--days", type=int, default=7)
+    b.add_argument("--limit", type=int, default=50)
+    b.add_argument("--sessions", help="CSV từ lệnh session, để tính chi phí mỗi PR"); b.set_defaults(fn=github)
+    args = ap.parse_args(); args.fn(args)

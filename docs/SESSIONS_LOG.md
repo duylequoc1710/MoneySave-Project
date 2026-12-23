@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-23-01 – Phiên 2026-12-23-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.15 → 2.4)
 - 2026-12-08-02 – Phiên 2026-12-08-02 – MoneySave · Opus 08 · bỏ skill /tiepnhan
 - 2026-12-08-01 – Phiên 2026-12-08-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.1 → 1.15)
 - 2026-11-17-01 – Phiên 2026-11-17-01 – MoneySave Phiên 06 (tiếp nhận sau v2.18.0)
@@ -21,6 +22,14 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-23-01 – Phiên 2026-12-23-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.15 → 2.4)
+
+1. Làm từ phiên kit: PO chốt kit tự đẩy bản mới xuống các dự án, PO không phải mở từng dự án.
+2. WORKFLOW gọn lại và chuyển sang tiếng Anh (phần chỉ AI đọc); phần ít dùng tách ra `.claude/workflow/`. Thêm `vet_skill.py`, cổng hỏi trước lệnh cài trong `.claude/settings.json`, `.claude/cloud-setup.sh` và `kit-cloud.sh`.
+3. Sửa các chỗ trỏ mục cũ trong `CLAUDE.md`, `08-HANDOVER` §8, `NOW.md`. Đảo quy tắc cũ: **không chọn thêm repo kit khi mở phiên cloud**, vì phiên nhiều repo không chạy hook và cổng hỏi của dự án.
+4. Không đổi code app (vẫn v2.18.1), không đổi dữ liệu hay schema.
+5. Còn lại: PO thay ô Setup script của môi trường `Claudekit` bằng dòng gọi script trong repo, sau khi merge.
 
 ## 2026-12-08-02 – Phiên 2026-12-08-02 – MoneySave · Opus 08 · bỏ skill /tiepnhan
 
