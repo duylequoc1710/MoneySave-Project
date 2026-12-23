@@ -45,6 +45,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - ✅ **[TODO-2]** PO đã xác minh trên máy thật – OK (2026-11-16, T-26).
 - ✅ **[TODO-3]** PO xác nhận bản live v2.16.0 trên Vercel OK (2026-11-16). Từ v2.16.1 có CI GitHub Actions chặn build lỗi trước khi lên `main`.
 - ✅ CI tự động (v2.16.1): `.github/workflows/ci.yml` chạy test/build/lint mỗi lần push/PR – xem tab Actions trên GitHub; badge CI trong README.
+- **[UI đợt 2] Làm lại giao diện:** kế hoạch `12-UI-PLAN-2.md`, bản vẽ `mockups/2026-12-giao-dien-moi.html`. Chờ PO chọn hướng A/B và trả lời L3 (tổng số dư có tính giao dịch tương lai không).
 - Backlog: đính kèm ảnh hoá đơn, đa tiền tệ, khoá PIN/WebAuthn.
 
 ## 7. Cách làm việc với PO
@@ -58,4 +59,4 @@ PO (duyle) giao tiếp tiếng Việt; trả lời tiếng Việt, ngắn gọn;
 6. **Ảnh chụp & ngôn ngữ (PO chốt 2026-11-16):** chỉ chụp/xem ảnh khi cần để sửa chính xác; gửi PO 1–3 ảnh, không gửi bộ đầy đủ. Luôn trả lời PO bằng tiếng Việt, kể cả khi skill viết tiếng Anh. Xưng "tôi", gọi PO là "bạn".
 5. **Kế hoạch hiện hành:** `09-REVIEW-AND-PLAN-2026-11.md` (§5 lát S1…S5). S1/S2/S3/S5 xong; còn S4 (chờ Client ID) và GĐ2 khoá két cũ (09 §6.3).
 7. **Bàn giao (PO chốt 2026-11-19, cập nhật theo WORKFLOW 1.15 ngày 08/12/2026):** theo `.claude/workflow/handoff.md` (mốc ở §8.2) → commit/push, ghi mục mới vào `docs/SESSIONS_LOG.md` kèm dòng `Đo:` (chạy `python3 .claude/kit_metrics.py session --project MoneySave --out docs/metrics/sessions.csv`) và `Giao việc: Sonnet N, Haiku M`, chuyển phần còn giá trị của `docs/NOW.md` vào nhật ký rồi xoá trắng, tạo PR (tiêu đề bắt đầu `feat:`/`fix:`/`docs:`), gửi PO đoạn lời nhắn ngắn để PO mở phiên mới. AI chỉ tự tạo phiên mới (`create_session`) khi phiên đã xong và PR đã merge. Việc đã thống nhất thì làm luôn; chỉ hỏi khi mơ hồ hoặc đụng tiền, đồng bộ/sao lưu, schema, bảo mật, đổi diện mạo lớn.
-8. **Mở phiên mới & đặt tên:** PO tự mở phiên trong app (kho MoneySave-Project, môi trường "MoneySave" nếu đã có) (chỉ chọn repo này, không gắn thêm repo kit) rồi dán lời nhắn bàn giao, hoặc gõ "tiếp nhận" (AI làm theo mục "Receiving" của `.claude/workflow/handoff.md`). Không dùng `/init`. Tên phiên: `MoneySave · Opus NN · <chủ đề>` (phiên 06 là cuối cùng theo kiểu tên cũ, nên phiên tiếp theo là Opus 07); xong đổi thành `✅ Xong — <tên cũ>`.
+8. **Mở phiên mới & đặt tên:** PO tự mở phiên trong app (kho MoneySave-Project, môi trường "MoneySave" nếu đã có) (chỉ chọn repo này, không gắn thêm repo kit) rồi dán lời nhắn bàn giao, hoặc gõ "tiếp nhận" (AI làm theo mục "Receiving" của `.claude/workflow/handoff.md`). Không dùng `/init`. Tên phiên: `MoneySave · Opus NN · <chủ đề>` (23/12/2026 đã đổi tên lại phiên 01–08 theo mẫu này; phiên kế tiếp là Opus 10); xong đổi thành `✅ Xong — <tên cũ>`.
