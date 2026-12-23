@@ -24,8 +24,8 @@ cai_dung_commit() { # <repo> <commit> <tên marketplace> <plugin>
 for mon in "$@"; do
   case "$mon" in
     # Hai commit dưới do scripts/sync_upstream.py của kit cập nhật.
-    ponytail) cai_dung_commit DietrichGebert/ponytail ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10 ponytail ponytail ;;
-    ui-ux-pro-max) cai_dung_commit nextlevelbuilder/ui-ux-pro-max-skill b9f48bb1bfda323a5fc64a9f0fdcb9870183be88 ui-ux-pro-max-skill ui-ux-pro-max ;;
+    ponytail) cai_dung_commit DietrichGebert/ponytail c01848810e995f356b91dfcf5d1d24fa8c5dda67 ponytail ponytail ;;
+    ui-ux-pro-max) cai_dung_commit nextlevelbuilder/ui-ux-pro-max-skill 220148514edcea428b28176f25f9b5e47c702db2 ui-ux-pro-max-skill ui-ux-pro-max ;;
     graphify) if uv tool install graphifyy==0.9.100; then ghi "ĐẠT graphify 0.9.100"; else ghi "LỖI graphify"; fi ;;
     *) ghi "LỖI $mon: kit không có món này" ;;
   esac

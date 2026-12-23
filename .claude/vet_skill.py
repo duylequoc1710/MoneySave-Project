@@ -45,7 +45,9 @@ READ = [
     ("đọc nơi chứa khóa, mật khẩu, ví", R(r"\.ssh\b|id_rsa|id_ed25519|\.aws/|\.netrc|keychain|Login Data|Local Extension Settings|cookies\.sqlite|\.git-credentials|/etc/hosts|wallet", re.I), "code"),
     ("sửa cấu hình Claude hoặc shell", R(r"\.zshrc|\.bashrc|\.zprofile|LaunchAgents|crontab|settings\.json|\.claude\.json|claude_desktop_config"), "code"),
 ]
-HOST = R(r"https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+# Bỏ phần "tên@" đứng trước, vì https://github.com@xau.com thật ra đi tới xau.com. Nhận cả địa chỉ IP.
+HOST = R(r"https?://(?:[^\s/@\"'<>`]*@)?([a-z0-9.-]+\.(?:[a-z]{2,}|\d{1,3})\b)", re.I)
+NEW_HOST = "địa chỉ mạng MỚI so với bản cũ"
 # Chỉ tính khi đứng ở vị trí một lệnh và có tên gói theo sau, để không bắt nhầm lệnh grep.
 INSTALL = R(r"(?:^|[;&]\s*|\n\s*|: \d+:\d+;)((?:sudo\s+)?(?:(?:npx|bunx|uvx)\s+(?:-y\s+)?|skills\s+add\s+|claude\s+plugin\s+install\s+"
             r"|claude\s+plugin\s+marketplace\s+add\s+|claude\s+mcp\s+add\s+|(?:npm|pnpm|yarn|bun)\s+(?:i|install|add)\s+(?:-\S+\s+)*"
@@ -78,8 +80,14 @@ def link_problem(root, p):
 
 
 def hosts(root):
-    return {h.lower() for p in files(root) if not p.is_symlink() and p.suffix.lower() in CODE
-            and not is_test(str(p.relative_to(root))) for h in HOST.findall(body(p))}
+    """{địa chỉ: file đầu tiên có nó}. Tính cả .md và .json: AI làm theo SKILL.md, máy chủ MCP khai trong .json."""
+    found = {}
+    for p in files(root):
+        rel = str(p.relative_to(root))
+        if not p.is_symlink() and p.suffix.lower() in TEXT and not is_test(rel):
+            for h in HOST.findall(body(p)):
+                found.setdefault(h.lower(), rel)
+    return found
 
 
 def runs_by_itself(p, rel):
@@ -141,7 +149,8 @@ def scan(root, old=None):
     danger += [("có node_modules kèm trong gói (chỗ giấu mã của LeaderboardCoup), phải đối chiếu với lockfile", f"{top}: {n} file")
                for top, n in modules.items()]
     if old:
-        read += [("địa chỉ mạng MỚI so với bản cũ", h) for h in sorted(hosts(root) - hosts(Path(old)))]
+        before = hosts(Path(old))
+        read += [(NEW_HOST, f"{h} ở {rel}") for h, rel in sorted(hosts(root).items()) if h not in before]
     return danger, read, by_hand
 
 
@@ -149,7 +158,9 @@ def grouped(found, limit=6):
     groups = {}
     for label, where in found:
         groups.setdefault(label, []).append(where)
-    return [f"- {label} ({len(w)}): {', '.join(w[:limit])}{', …' if len(w) > limit else ''}" for label, w in groups.items()]
+    # Địa chỉ mới luôn in đủ, để không cái nào bị che sau dấu "…".
+    cut = lambda label, w: w if label == NEW_HOST else w[:limit]
+    return [f"- {label} ({len(w)}): {', '.join(cut(label, w))}{', …' if len(cut(label, w)) < len(w) else ''}" for label, w in groups.items()]
 
 
 def report(danger, read, by_hand):

@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)
 - 2026-12-23-03 – Phiên 2026-12-23-03 – MoneySave · Opus 09 · kit 2.5, rà giao diện
 - 2026-12-23-02 – Phiên 2026-12-23-02 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 2.4 → 2.5)
 - 2026-12-23-01 – Phiên 2026-12-23-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.15 → 2.4)
@@ -24,6 +25,11 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)
+
+1. Làm từ phiên kit theo lệnh `/kitsync`: `.claude/vet_skill.py` báo cả địa chỉ mạng mới trong `SKILL.md` và file cấu hình; `.claude/kit-cloud.sh` cài `ponytail` 5.4.0 và `ui-ux-pro-max` bản 16/12 trên cloud, đã thẩm định ở kit. WORKFLOW vẫn 2.5.
+2. Không đổi code app (vẫn v2.18.1), không đổi dữ liệu hay schema. Chưa cài thử hai bản plugin này trên một phiên cloud mới.
 
 ## 2026-12-23-03 – Phiên 2026-12-23-03 – MoneySave · Opus 09 · kit 2.5, rà giao diện
 
