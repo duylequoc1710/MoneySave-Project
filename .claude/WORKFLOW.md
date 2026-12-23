@@ -1,6 +1,6 @@
 # Shared workflow (WORKFLOW)
 
-> Source: `duylequoc1710/my-claude-kit-duyle/workflow/WORKFLOW.md` · **Version 2.4 (2026-12-23)**
+> Source: `duylequoc1710/my-claude-kit-duyle/workflow/WORKFLOW.md` · **Version 2.5 (2026-12-23)**
 > Copied to each project as `.claude/WORKFLOW.md` and loaded by the line `@.claude/WORKFLOW.md` at the top of `CLAUDE.md`. Copy `workflow/guides/*.md` along with it, to `.claude/workflow/` (never with `@`).
 > Do not edit the copies in a project: edit the kit, then sync. The project's `CLAUDE.md` wins over this file; tell the owner about the difference.
 > AI-only text, so in English. When the owner asks what a rule means, explain it in Vietnamese.
