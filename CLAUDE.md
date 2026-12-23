@@ -4,18 +4,19 @@
 
 Ứng dụng quản lý tài chính cá nhân, local-first (React 19 + Vite + Dexie). Mã nguồn nằm trong `app/`, tài liệu trong `docs/` (bắt đầu từ `docs/00-INDEX.md`). **Trước khi làm việc: đọc `docs/08-HANDOVER.md` (§2 trạng thái, §5 cảnh báo, §8 quy tắc) và mục mới nhất (đầu file) của `docs/SESSIONS_LOG.md`.**
 
-Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merge, bàn giao, đặt tên phiên, Opus/Sonnet) nằm trong `.claude/WORKFLOW.md` – không sửa file đó trong dự án. File này chỉ ghi phần riêng của MoneySave và các chỗ khác quy tắc chung.
+Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merge, bàn giao, đặt tên phiên, Opus/Sonnet) nằm trong `.claude/WORKFLOW.md` và `.claude/workflow/` (hướng dẫn đọc khi gặp việc) – không sửa các file đó trong dự án; kit tự đẩy bản mới bằng PR. File này chỉ ghi phần riêng của MoneySave và các chỗ khác quy tắc chung.
 
 ## Triển khai
 
-**Kiểu A** (xem `.claude/WORKFLOW.md`): webapp trên Vercel (https://moneysavedl.vercel.app), dữ liệu trên Firebase (và IndexedDB trên máy người dùng). Vercel theo dõi `main` và tự triển khai khi merge – sau khi merge chỉ báo "bản mới sẽ lên trong vài phút". Không có GitHub Pages (đã bỏ).
+**Kiểu A** (xem `.claude/workflow/project-setup.md`): webapp trên Vercel (https://moneysavedl.vercel.app), dữ liệu trên Firebase (và IndexedDB trên máy người dùng). Vercel theo dõi `main` và tự triển khai khi merge – sau khi merge chỉ báo "bản mới sẽ lên trong vài phút". Không có GitHub Pages (đã bỏ).
 
 ## Nơi làm việc
 
-**Mac + cloud** (xem `.claude/WORKFLOW.md`): code và test chạy được trên Linux nên làm chủ yếu trên cloud; bàn giao qua nhánh trên GitHub. Thư mục trên Mac (`/Users/duyle/Sources/MoneySave-Project`) chỉ là bản sao, không tự cập nhật.
+**Mac + cloud** (xem `.claude/workflow/mac-cloud.md`): code và test chạy được trên Linux nên làm chủ yếu trên cloud; bàn giao qua nhánh trên GitHub. Thư mục trên Mac (`/Users/duyle/Sources/MoneySave-Project`) chỉ là bản sao, không tự cập nhật.
 
 - **Việc chỉ làm trên Mac/máy thật:** thao tác dữ liệu thật trong trình duyệt (nhập/khôi phục sao lưu, xem IndexedDB), file `app/.env.local`.
 - **Cố ý không lên git:** `.env*` (tạo lại từ `app/.env.example`), `node_modules` (`npm ci`).
+- **Môi trường cloud `Claudekit`:** chỉ gắn repo này (gắn thêm repo thì hook và cổng hỏi trước lệnh cài không chạy). Ô Setup script gọi `.claude/cloud-setup.sh`, cài `ponytail`, `ui-ux-pro-max` đúng bản kit đã thẩm định; kết quả ở `~/.claude/kit-setup`.
 - **MCP cần dùng:** không dùng MCP riêng.
 
 ## Lệnh thường dùng (chạy trong `app/`)
@@ -41,7 +42,7 @@ Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merg
 - **Bàn giao ghi thêm** `docs/08-HANDOVER.md` §2/§6 (trạng thái tổng của app), ngoài mục mới trong `docs/SESSIONS_LOG.md`.
 - **Không dùng graphify** (code nhỏ, không cần).
 - **Giao việc:** theo WORKFLOW; riêng logic tiền, đồng bộ/sao lưu, schema thì Opus tự làm hoặc review từng dòng.
-- **PO tự mở phiên mới:** dán lời nhắn bàn giao (hoặc gõ "tiếp nhận"); AI nhận theo mục "Nhận gọn" của WORKFLOW. Không dùng `/init` (tạo lại `CLAUDE.md`).
+- **PO tự mở phiên mới:** dán lời nhắn bàn giao (hoặc gõ "tiếp nhận"); AI nhận theo mục "Receiving" của `.claude/workflow/handoff.md`. Không dùng `/init` (tạo lại `CLAUDE.md`).
 
 ## Skill trong dự án
 

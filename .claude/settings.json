@@ -4,9 +4,23 @@
       {
         "matcher": "compact",
         "hooks": [
-          { "type": "command", "command": "cat \"$CLAUDE_PROJECT_DIR/docs/NOW.md\" 2>/dev/null || true" }
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/docs/NOW.md\" 2>/dev/null || true"
+          }
         ]
       }
+    ]
+  },
+  "permissions": {
+    "ask": [
+      "Bash(npx skills *)",
+      "Bash(npx add-skill *)",
+      "Bash(skills add *)",
+      "Bash(claude plugin install *)",
+      "Bash(claude plugin update *)",
+      "Bash(claude plugin marketplace add *)",
+      "Bash(claude mcp add *)"
     ]
   }
 }
