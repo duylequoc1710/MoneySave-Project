@@ -4,7 +4,7 @@
 
 ## Mục Lục
 
-- 2026-12-23-03 – Phiên 2026-12-23-03 – MoneySave · Opus 09 · kit 2.5, kế hoạch làm lại giao diện
+- 2026-12-23-03 – Phiên 2026-12-23-03 – MoneySave · Opus 09 · kit 2.5, rà giao diện
 - 2026-12-23-02 – Phiên 2026-12-23-02 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 2.4 → 2.5)
 - 2026-12-23-01 – Phiên 2026-12-23-01 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 1.15 → 2.4)
 - 2026-12-08-02 – Phiên 2026-12-08-02 – MoneySave · Opus 08 · bỏ skill /tiepnhan
@@ -25,12 +25,12 @@
 - 2026-10-24-01 – Session 2026-10-24-01
 
 
-## 2026-12-23-03 – Phiên 2026-12-23-03 – MoneySave · Opus 09 · kit 2.5, kế hoạch làm lại giao diện
+## 2026-12-23-03 – Phiên 2026-12-23-03 – MoneySave · Opus 09 · kit 2.5, rà giao diện
 
 1. Kiểm kit: phiên mở lúc 2.4, `main` đã có 2.5 (PR #7) → kéo về, khớp.
 2. Đổi tên phiên 01–06 và 08 về mẫu `✅ Xong — MoneySave · Opus NN · <chủ đề>` (07 đã đúng); phiên này là Opus 09. Ba phiên phụ kiểm tra plugin/kho (đã lưu trữ) giữ tên cũ.
-3. Rà giao diện v2.18.1 bằng số đo, viết `12-UI-PLAN-2.md` và bản vẽ so sánh hiện tại / A / B. Chưa đổi code app, dữ liệu hay schema.
-4. **Lưu ý cho AI tiếp theo:** chờ PO chọn A/B. L3 (tổng số dư tính cả giao dịch tương lai) là logic tiền, không tự sửa. T-42 (lịch chọn ngày trên iPhone) vẫn chờ PO thử.
+3. Rà giao diện v2.18.1, đưa PO kế hoạch và bản vẽ hai hướng. **PO không duyệt phần nào**, sẽ tự đề xuất các thay đổi nhỏ → đã gỡ kế hoạch và bản vẽ (còn trong lịch sử nhánh). Không đổi code app, dữ liệu hay schema.
+4. **Lưu ý cho AI tiếp theo:** làm đúng thay đổi nhỏ PO nêu, không mở rộng. Lỗi thấy khi rà ghi ở `08-HANDOVER` §6, chưa sửa. T-42 (lịch chọn ngày trên iPhone) vẫn chờ PO thử.
 
 ## 2026-12-23-02 – Phiên 2026-12-23-02 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 2.4 → 2.5)
 

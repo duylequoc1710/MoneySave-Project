@@ -45,7 +45,8 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - ✅ **[TODO-2]** PO đã xác minh trên máy thật – OK (2026-11-16, T-26).
 - ✅ **[TODO-3]** PO xác nhận bản live v2.16.0 trên Vercel OK (2026-11-16). Từ v2.16.1 có CI GitHub Actions chặn build lỗi trước khi lên `main`.
 - ✅ CI tự động (v2.16.1): `.github/workflows/ci.yml` chạy test/build/lint mỗi lần push/PR – xem tab Actions trên GitHub; badge CI trong README.
-- **[UI đợt 2] Làm lại giao diện:** kế hoạch `12-UI-PLAN-2.md`, bản vẽ `mockups/2026-12-giao-dien-moi.html`. Chờ PO chọn hướng A/B và trả lời L3 (tổng số dư có tính giao dịch tương lai không).
+- **[UI] PO không duyệt làm lại giao diện (23/12/2026):** bỏ cả hai hướng A/B, giữ giao diện hiện tại; chỉ làm các thay đổi nhỏ do PO đề xuất. Không tự đề xuất lại kế hoạch lớn.
+- **Lỗi thấy khi rà v2.18.1, chưa sửa, chờ PO:** (1) Khoản định kỳ: chữ bị ép 6–8 dòng, nhãn "Hàng tháng" đè nút "Chi ngay" ở màn 375–390px; (2) "Gần đây" ở Tổng quan hiện giao dịch tương lai trước (`recentTxs`); (3) Tổng số dư cộng cả giao dịch tương lai (`computeTotalBalance`), logic tiền nên phải hỏi PO; (4) tab "THÁNG TRƯỚC" xuống hai dòng, chữ "Save" trong logo khó đọc trên nền sáng.
 - Backlog: đính kèm ảnh hoá đơn, đa tiền tệ, khoá PIN/WebAuthn.
 
 ## 7. Cách làm việc với PO
