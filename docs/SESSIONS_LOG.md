@@ -34,7 +34,14 @@
 3. PO duyệt bản dựng trang Báo cáo → đã làm vào `PeriodReport` màn chính (lịch trên "Tiền đi đâu?"). Nét riêng, tránh giống app mẫu: thanh heo đất, vạch "mức thường", giữ màu và biểu tượng nhóm của người dùng.
 4. Kit: repo kit có lần đẩy 24/12, sau lần giao 23/12; không gắn repo kit vào phiên này nên chưa biết nội dung.
 5. v2.19.0 merge 25/12 (PR #10). v2.20.0: Tổng quan hiện "Còn tiêu được" + "Đang có trong ví"; PO chọn phương án hai con số, trả góp trừ kỳ tới. Quy tắc: `01-SRS` FR-61. Merge 25/12 (PR #11).
-6. v2.20.1: trừ thêm tiền đã dành cho mục tiêu tiết kiệm (PO chốt).
+6. v2.20.1: trừ thêm tiền đã dành cho mục tiêu tiết kiệm (PO chốt). PO nói "merge" 25/12 (PR #12).
+7. **Lưu ý cho AI tiếp theo:**
+   - Waiting on PO: compare "Còn tiêu được" breakdown with real numbers (T-46/T-47); Drive reminder on two real devices (T-43..T-45). Not tested here: real Google Drive, real devices.
+   - UI: only the period report, spending calendar and Overview balance were redesigned. PO liked the report style (big number, piggy bar, user's own category colours). PO asked "bắt đầu làm giao diện chưa?" at the end: ask which screen comes next, show a mock-up first, one screen per slice.
+   - "Tổng cộng" in the wallet picker, Ledger and "Ví của tôi" page still use the full balance (future transactions included, excluded cards left out), so they differ from Overview on purpose. Ask PO before changing.
+   - Not fixed, found in review: at 320px long top-level category names are cut with an ellipsis in the report.
+   - Session tested with Playwright by seeding IndexedDB via `import('/src/db.ts')` on the Vite dev server.
+8. Đo: khởi động ~90k · đỉnh ~361k · compact 1 · cache 97.8% · chi phí quy đổi 2613k · ghi lại cache 0 lần · subagent 2 lần (54k) · effort medium · làm 40 phút · suite < 1 phút. Giao việc: Sonnet 1 (soi ảnh trang Báo cáo); logic tiền Opus tự làm.
 
 ## 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)
 
