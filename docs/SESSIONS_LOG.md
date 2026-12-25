@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
 - 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
 - 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
 - 2026-12-25-01 – Phiên 2026-12-25-01 – MoneySave · Opus 10 · Chỉnh nhỏ giao diện
@@ -29,21 +30,40 @@
 - 2026-10-24-01 – Session 2026-10-24-01
 
 
+## 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
+
+1. Cùng PR #18 (v2.25.0): bàn phím số không mất số, rung nhẹ, phản hồi khi chạm (FR-69/T-57). PO nói "merge" 25/12.
+2. Màu Android: app được cài từ Samsung Internet (S25 Ultra), chế độ tối của trình duyệt này ép tối trang; PO xác nhận "màu đã đúng" (25/12). Không sửa code.
+3. **Lưu ý cho AI tiếp theo:**
+   - PR #18 is merged. Waiting on PO: try fast typing and vibration on the real S25 Ultra. No automated keypad test in the repo yet (checked with a throwaway Playwright script).
+   - Android colours are solved (Samsung Internet dark mode, see the 2026-12-25-03 entry). No app code change; try the touch fixes in Samsung Internet too.
+   - An `@supports not (color-mix)` fallback was built, matched the normal colours in a simulated old engine, then dropped before commit: PO runs Chrome 159, so it fixed nothing. Do not rebuild it unless a real old device shows up.
+   - Keypad digits act on `pointerdown`; XONG and suggestion chips stay on `click` on purpose (closing on pointerdown lets the tap fall through to the form).
+   - Clickable elements that are not `button`/`a`/`role=button` need class `tap` for press feedback.
+
 ## 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
 
 1. v2.23.0 (PR #15), PO duyệt bản dựng rồi giao merge 25/12: 4 hộp thoại theo kiểu mới (FR-65/T-52).
 2. Sửa hai lỗi cũ theo PO: thẻ quá hạn hiện đúng hạn cũ (FR-66/T-53); rời "Chuyển tiền" thì tự tắt "Không tính vào báo cáo".
 3. PO góp ý "Ghi ngay" cạnh công tắc thiếu thẩm mỹ → thành chữ bấm được cạnh ngày.
 4. v2.24.0 (PR #16): PO chốt "chỉ ẩn khoản cân đối số dư" khỏi danh sách giao dịch, số dư vẫn tính (FR-67/T-54). Đã merge.
-5. v2.24.1: PO đồng ý nút trả thẻ chỉ điền phần đến hạn (FR-66/T-55). Chờ PO nói "merge".
-6. **Lưu ý cho AI tiếp theo:**
+5. v2.24.1: PO đồng ý nút trả thẻ chỉ điền phần đến hạn (FR-66/T-55). Đã merge (PR #17).
+6. v2.25.0: PO chê làm lắt nhắt → làm mới toàn bộ hộp thoại còn lại trong một lần (FR-68/T-56). PR #18, CI đạt. **PO: chưa merge**, bàn giao phiên mới.
+7. PO thử máy thật 25/12: iPhone đẹp cả hai giao diện; Android thì sáng/tối nhạt, thẻ không có ánh màu, sáng bị xám bạc; bấm nhanh trên bàn phím số bị mất số; muốn rung nhẹ khi bấm. Đã dựng lại lỗi, chưa sửa.
+8. **Lưu ý cho AI tiếp theo:**
+   - Branch `claude/clever-darwin-l4q7fy`, PR #18 (v2.25.0) is open as a draft and must NOT be merged until PO says "merge". Continue on top of it; the fixes below can ship in the same release.
+   - **Missed digits (reproduced with CDP touch events on the real `Keypad`):** `components/Keypad.tsx` listens to `click`. Two overlapping fingers -> 0 of 6 digits; finger sliding 18px -> 0 of 6; clean single taps, edge taps and gap taps are fine. Fix: act on `onPointerDown` (primary button only), keep `onClick` only for keyboard/screen reader (`e.detail === 0`) so nothing is entered twice; `touch-action: none` on the key grid; check that XONG closing on pointerdown does not click through to what is under it (keep XONG on click if it does). `handleKeyPress` reads `cleanVal` from the last render: verify two quick events do not overwrite each other. This is money input: re-run the overlap/slide cases, and test each digit enters exactly once.
+   - **Haptics:** `navigator.vibrate?.(10)` on key press works on Android only. Safari on iPhone has no official vibration API: tell PO, do not promise it. Press feedback for the rest: `:active` exists only on `.btn/.icon-btn/.seg/.nav/keypad`; rows (`.rp-link`, `.dl-row`, `.ov-link`, `.quick-cats`, `.dl-terms`, `.dl-sel`, `.ios-switch`, `.dl-ib`) have none.
+   - **Android colours: SOLVED by PO, not an app bug (25/12).** Phone is a Galaxy S25 Ultra; MoneySave had been installed from Samsung Internet, not Chrome 159 as first said. Its own dark mode re-darkens the page (white cards -> #1f1f1f with "Sáng" on) even though the app opts out with `color-scheme: light only`. No colour work needed; do not change app colours for this. Remaining work is only touch: missed digits, vibration, press feedback; also try it in Samsung Internet. If PO moves to the Chrome install: data is per browser, so sign in, let it sync and compare transaction/wallet counts before removing the old one.
+   - **Old-engine theory (superseded, see above):** 58 lines in `index.css` plus inline styles use `color-mix()`, which needs Chromium/WebView 111+ (03/2023). In older engines `color-mix(... var())` is invalid at computed time, so the background becomes transparent: no tint on `.rp-hero`, light cards take the grey page colour, nav and chips lose their fill. Simulated by replacing `color-mix(` in served files. A plain declaration placed before it does NOT help because of `var()`; use an `@supports not (color: color-mix(in srgb, red, red))` block. iPhone look must not change (PO likes it). First ask PO for the phone model, which browser, and its version; if the engine is 111+, the cause is different (browser force-dark, or a low-contrast screen where the 12% tint on #f3f5f8 is invisible).
    - Transfer fees saved with the transfer's "Không tính vào báo cáo" on are expenses with the flag, so they are hidden too (told PO).
    - Waiting on PO: check v2.23.0 on a real iPhone; older items in the 2026-12-25-02 entry.
    - `previousStatementDebt` now excludes unbilled installment principal. Limits: an installment conversion fee is not in the card debt unless recorded as its own expense, so it is not in the due amount; an early full payoff must be marked paid (all cycles) or the due amount reads low.
    - PO (25/12): transactions marked "Không tính vào báo cáo" are deliberate balance adjustments between accounts, not mistakes. Never flag, "repair" or bulk-clear them.
-   - Sub-modals (goal form, allocate, deposit, installment convert, category, budget, recurring forms) are still old style: ask PO first.
+   - PO (25/12): do a whole family of changes in one release; do not propose leftovers piecemeal.
+   - All dialogs now use `.sheet dl`. Lists: `PickRow` in `.card.dl-list`. `NumericInputBox` variant `field` and `InAppSelect` variant `pill` are gone.
    - Shared pieces: CSS `.dl*`, `SheetHead`, `variant="row"` on `InAppSelect`/`NumericInputBox`, `label` on `DateInput`. Sticky footer needs the negative `bottom` (sheet padding).
-7. Đo: khởi động ~85k · đỉnh ~340k · compact 0 · cache 97.3% · chi phí quy đổi 1475k · ghi lại cache 0 lần · subagent 1 lần · effort medium · làm 28 phút · suite < 1 phút. Giao việc: Sonnet 1 (soi ảnh giao diện), Haiku 0.
+9. Đo: khởi động ~85k · đỉnh ~364k · compact 2 · cache 96.8% · chi phí quy đổi 3570k · ghi lại cache 0 lần (0 sau nghỉ, 0k) · subagent 4 lần (123k) · effort medium:104 · làm 79 phút · suite < 1 phút. Giao việc: Sonnet 2 (soi ảnh giao diện), Haiku 0.
 
 ## 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
 

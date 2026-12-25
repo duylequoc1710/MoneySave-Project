@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Category, TxType } from '../db'
 import { groupCategoriesHierarchy } from '../lib'
+import { PickRow } from './ListRows'
+import SheetHead from './SheetHead'
 
 interface CategoryPickerModalProps {
   type: TxType
@@ -24,28 +26,29 @@ export default function CategoryPickerModal({
 
   if (typeof document === 'undefined') return null
 
+  const row = (c: Category, hint?: string) => (
+    <PickRow
+      key={c.id}
+      icon={c.icon || '🏷️'}
+      color={c.color}
+      title={c.name}
+      hint={hint}
+      on={selectedId === c.id}
+      onClick={() => {
+        onSelect(c)
+        onClose()
+      }}
+    />
+  )
+
   return createPortal(
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 100 }}>
       <div
-        className="sheet cat-picker-sheet"
+        className="sheet dl"
         onClick={e => e.stopPropagation()}
-        style={{
-          maxHeight: '80dvh',
-          display: 'flex',
-          flexDirection: 'column',
-          paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
-        }}
       >
-        {/* Header */}
-        <div className="ml-tx-header" style={{ marginBottom: 12 }}>
-          <button type="button" className="ml-tx-cancel-btn" onClick={onClose}>
-            Đóng
-          </button>
-          <div className="ml-tx-title">Chọn Nhóm Giao Dịch</div>
-          <div style={{ width: 50 }} />
-        </div>
+        <SheetHead title="Chọn nhóm" onClose={onClose} />
 
-        {/* Tab chuyển đổi Thu / Chi nếu cần */}
         <div className="seg" style={{ marginBottom: 12 }}>
           <button
             type="button"
@@ -63,113 +66,15 @@ export default function CategoryPickerModal({
           </button>
         </div>
 
-        {/* Danh sách nhóm cuộn mượt mà */}
-        <div
-          className="cat-picker-scroll"
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            paddingRight: 2,
-            WebkitOverflowScrolling: 'touch',
-          }}
-        >
-          {list.length === 0 && (
-            <div className="empty" style={{ padding: '24px 0', textAlign: 'center' }}>
-              Chưa có nhóm nào trong mục này
-            </div>
-          )}
-
-          {/* Các nhóm cha và nhóm con */}
+        <div className="card dl-list">
+          {list.length === 0 && <div className="empty" style={{ padding: '24px 0' }}>Chưa có nhóm nào.</div>}
           {parentGroups.map(grp => (
-            <div key={grp.parent.id} className="cat-picker-group">
-              {/* Nhóm cha */}
-              <div
-                className={`cat-picker-item parent-item ${selectedId === grp.parent.id ? 'selected' : ''}`}
-                onClick={() => {
-                  onSelect(grp.parent)
-                  onClose()
-                }}
-              >
-                <div
-                  className="ico round"
-                  style={{
-                    background: (grp.parent.color || 'var(--acc)') + '25',
-                    color: grp.parent.color || 'var(--acc)',
-                  }}
-                >
-                  {grp.parent.icon || '🏷️'}
-                </div>
-                <div className="grow">
-                  <b style={{ fontSize: 15 }}>{grp.parent.name}</b>
-                  <span className="mut" style={{ fontSize: 12, marginLeft: 6 }}>
-                    (Nhóm chung)
-                  </span>
-                </div>
-                {selectedId === grp.parent.id && <span className="cat-check">✓</span>}
-              </div>
-
-              {/* Các nhóm con thụt lề */}
-              <div className="cat-picker-children">
-                {grp.children.map(ch => (
-                  <div
-                    key={ch.id}
-                    className={`cat-picker-item child-item ${selectedId === ch.id ? 'selected' : ''}`}
-                    onClick={() => {
-                      onSelect(ch)
-                      onClose()
-                    }}
-                  >
-                    <div
-                      className="ico round child-ico"
-                      style={{
-                        background: (ch.color || 'var(--acc)') + '20',
-                        color: ch.color || 'var(--acc)',
-                      }}
-                    >
-                      {ch.icon || '🏷️'}
-                    </div>
-                    <div className="grow">
-                      <span style={{ fontSize: 15 }}>{ch.name}</span>
-                    </div>
-                    {selectedId === ch.id && <span className="cat-check">✓</span>}
-                  </div>
-                ))}
-              </div>
+            <div key={grp.parent.id} className="ov-row">
+              {row(grp.parent, 'Nhóm chung')}
+              <div className="cat-picker-children">{grp.children.map(ch => row(ch))}</div>
             </div>
           ))}
-
-          {/* Các nhóm độc lập */}
-          {independent.length > 0 && (
-            <div className="cat-picker-group">
-              {parentGroups.length > 0 && (
-                <div className="cat-group-label">Nhóm khác / Chưa phân loại</div>
-              )}
-              {independent.map(c => (
-                <div
-                  key={c.id}
-                  className={`cat-picker-item ${selectedId === c.id ? 'selected' : ''}`}
-                  onClick={() => {
-                    onSelect(c)
-                    onClose()
-                  }}
-                >
-                  <div
-                    className="ico round"
-                    style={{
-                      background: (c.color || 'var(--acc)') + '25',
-                      color: c.color || 'var(--acc)',
-                    }}
-                  >
-                    {c.icon || '🏷️'}
-                  </div>
-                  <div className="grow">
-                    <span style={{ fontSize: 15 }}>{c.name}</span>
-                  </div>
-                  {selectedId === c.id && <span className="cat-check">✓</span>}
-                </div>
-              ))}
-            </div>
-          )}
+          {independent.map(c => row(c))}
         </div>
       </div>
     </div>,

@@ -6,6 +6,7 @@ import { vi } from 'date-fns/locale'
 import type { Category, Fund, Tx } from '../db'
 import { dailyFlow, filterReportableTxs, money, moneySigned, monthKey } from '../lib'
 import FlowCalendar from './FlowCalendar'
+import SheetHead from './SheetHead'
 
 /** Lịch chi tiêu: mỗi ngày một ô ghi chênh lệch tiền vào − tiền ra (kiểu lịch PnL); cùng cách lọc với Báo cáo giai đoạn. */
 export default function FlowCalendarModal({
@@ -39,14 +40,8 @@ export default function FlowCalendarModal({
 
   return createPortal(
     <div className="sheetbg" style={{ zIndex: 70 }} onClick={onClose}>
-      <div className="sheet" role="dialog" aria-label="Lịch chi tiêu" onClick={e => e.stopPropagation()}>
-        <div className="ledger-topbar" style={{ marginBottom: 10 }}>
-          <button type="button" className="close-pill-btn" onClick={onClose}>
-            Đóng
-          </button>
-          <b style={{ fontSize: 17 }}>Lịch chi tiêu</b>
-          <span style={{ width: 48 }} />
-        </div>
+      <div className="sheet dl" role="dialog" aria-label="Lịch chi tiêu" onClick={e => e.stopPropagation()}>
+        <SheetHead title="Lịch chi tiêu" onClose={onClose} />
 
         <div className="date-month-nav">
           <button type="button" className="date-nav-arrow" onClick={() => setMonth(m => addMonths(m, -1))} aria-label="Tháng trước">

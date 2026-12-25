@@ -4,6 +4,7 @@ import { ChevronRight, PiggyBank, Repeat, Target } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { startOfMonth } from 'date-fns'
 import DateInput from '../components/DateInput'
+import SheetHead from '../components/SheetHead'
 import CategoryPickerModal from '../components/CategoryPickerModal'
 import { InAppSelect, fundsToSelectOptions } from '../components/InAppSelectModal'
 import { NumericInputBox } from '../components/Keypad'
@@ -445,171 +446,51 @@ function BudgetFormModal({
 
   return (
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 90 }}>
-      <div
-        className="sheet"
-        onClick={e => e.stopPropagation()}
-        style={{
-          maxWidth: 480,
-          margin: '0 auto',
-          padding: '16px 16px calc(24px + env(safe-area-inset-bottom))',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 14,
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title={existingBudget ? 'Sửa ngân sách' : 'Đặt ngân sách'} onClose={onClose} />
+        <NumericInputBox
+          variant="hero"
+          label="Hạn mức mỗi tháng"
+          value={limitStr}
+          onChange={val => {
+            setErr('')
+            setLimitStr(val)
           }}
-        >
-          <button
-            type="button"
-            className="close-pill-btn"
-            style={{ whiteSpace: 'nowrap' }}
-            onClick={onClose}
-          >
-            Huỷ
+          suggestions={BUDGET_QUICK_AMOUNTS}
+        />
+        <div className="card dl-rows">
+          <button type="button" className="dl-row" onClick={() => setShowCatPicker(true)}>
+            <span className="lb">Nhóm</span>
+            <span className="vl">{selCat ? `${selCat.icon} ${getCategoryFullName(selCat, cats)}` : 'Chọn nhóm'}</span>
+            <ChevronRight size={20} aria-hidden />
           </button>
-          <b style={{ fontSize: 16, whiteSpace: 'nowrap' }}>
-            {existingBudget ? 'Chỉnh sửa ngân sách' : 'Đặt ngân sách tháng'}
-          </b>
-          <button
-            type="button"
-            className="close-pill-btn"
-            style={{ color: 'var(--acc)', fontWeight: 700, whiteSpace: 'nowrap' }}
-            onClick={handleSave}
-          >
-            Lưu
-          </button>
-        </div>
-
-        {/* 1. Chọn nhóm giao dịch muốn đặt ngân sách */}
-        <div className="fld">
-          <span>Chọn nhóm chi tiêu muốn đặt ngân sách</span>
-          <div
-            className="ml-select-tile"
-            onClick={() => setShowCatPicker(true)}
-            role="button"
-            tabIndex={0}
-          >
-            <div
-              className="ico round"
-              style={{
-                background: (selCat?.color || 'var(--acc)') + '25',
-                color: selCat?.color || 'var(--acc)',
-                width: 38,
-                height: 38,
-                fontSize: 18,
-              }}
-            >
-              {selCat?.icon || '🏷️'}
-            </div>
-            <div className="grow" style={{ marginLeft: 8, minWidth: 0 }}>
-              <b style={{ fontSize: 15, display: 'block' }}>
-                {selCat ? getCategoryFullName(selCat, cats) : 'Chọn nhóm chi tiêu'}
-              </b>
-              <small className="mut">
-                Đã chi trong tháng {curMonthLabel}: <b>{money(currentSpent)}</b>
-              </small>
-            </div>
-            <span className="mut" style={{ fontSize: 18 }}>
-              <ChevronRight size={20} />
+          <div className="dl-row">
+            <span className="lb">Đã chi {curMonthLabel}</span>
+            <span className={`vl ${currentSpent > evaluateKeypadExpression(limitStr) ? 'exp' : ''}`}>{money(currentSpent)}</span>
+          </div>
+          <div className="dl-row">
+            <span className="vl l">
+              Lặp lại tháng sau
+              <small>{repeatNextMonth ? 'Dùng hạn mức này cho các tháng kế tiếp' : `Chỉ áp dụng ${curMonthLabel}`}</small>
             </span>
-          </div>
-        </div>
-
-        {/* 2. Nhập số tiền hạn mức */}
-        <div className="fld">
-          <span>Hạn mức ngân sách tối đa (₫)</span>
-          <NumericInputBox
-            value={limitStr}
-            onChange={val => {
-              setErr('')
-              setLimitStr(val)
-            }}
-            placeholder="Ví dụ: 3,000,000"
-            suffix="₫"
-            suggestions={BUDGET_QUICK_AMOUNTS}
-            variant="box"
-          />
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-            {BUDGET_QUICK_AMOUNTS.map(amt => {
-              const formatted = formatDigitsWithCommas(String(amt))
-              const isSelected = Math.round(evaluateKeypadExpression(limitStr)) === amt
-              return (
-                <button
-                  key={amt}
-                  type="button"
-                  className="pill-tag"
-                  onClick={() => {
-                    setErr('')
-                    setLimitStr(String(amt))
-                  }}
-                  style={{
-                    cursor: 'pointer',
-                    padding: '6px 10px',
-                    fontSize: 12,
-                    border: isSelected ? '1px solid var(--acc)' : '1px solid var(--bd)',
-                    color: isSelected ? 'var(--acc)' : 'var(--fg)',
-                    background: isSelected
-                      ? 'color-mix(in srgb, var(--acc) 14%, transparent)'
-                      : 'var(--card)',
-                  }}
-                >
-                  {formatted} ₫
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* 3. Tuỳ chọn lặp lại cho tháng tiếp theo */}
-        <div
-          className="card"
-          style={{
-            background: 'color-mix(in srgb, var(--fg) 4%, transparent)',
-            padding: '12px 14px',
-            marginTop: 6,
-            marginBottom: 12,
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 14 }}>
-                🔁 Lặp lại cho tháng tiếp theo
-              </div>
-              <small className="mut" style={{ display: 'block', marginTop: 2 }}>
-                {repeatNextMonth
-                  ? 'Tự động áp dụng hạn mức này cho các tháng kế tiếp'
-                  : `Chỉ áp dụng trong tháng ${curMonthLabel}, không lặp lại tháng sau`}
-              </small>
-            </div>
             <button
               type="button"
               className={`ios-switch ${repeatNextMonth ? 'on' : ''}`}
+              aria-pressed={repeatNextMonth}
               onClick={() => setRepeatNextMonth(v => !v)}
-              aria-label="Lặp lại cho tháng tiếp theo"
+              aria-label="Lặp lại tháng sau"
             />
           </div>
         </div>
-
-        {err && <p className="exp" style={{ marginBottom: 10, fontSize: 13 }}>{err}</p>}
-
-        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-          {existingBudget && (
-            <button type="button" className="btn dng" onClick={handleDelete}>
-              Xoá ngân sách
-            </button>
-          )}
-          <button
-            type="button"
-            className="btn pri"
-            style={{ flex: 1, padding: '12px 16px', fontSize: 15 }}
-            onClick={handleSave}
-          >
-            Lưu ngân sách
+        {existingBudget && (
+          <button type="button" className="ov-link exp dl-full" onClick={handleDelete}>
+            Xoá ngân sách này
+          </button>
+        )}
+        <div className="dl-foot">
+          {err && <p className="exp" role="alert">{err}</p>}
+          <button type="button" className="btn pri" onClick={handleSave}>
+            Lưu
           </button>
         </div>
 
@@ -699,147 +580,116 @@ function RecurringForm({
 
   return (
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 90 }}>
-      <div className="sheet" onClick={e => e.stopPropagation()}>
-        <h1>{rec ? 'Sửa giao dịch định kỳ' : 'Cài đặt giao dịch định kỳ'}</h1>
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title={rec ? 'Sửa khoản định kỳ' : 'Thêm khoản định kỳ'} onClose={onClose} />
         <div className="seg">
           {(['expense', 'income', 'transfer'] as TxType[]).map(t => (
             <button
               key={t}
+              type="button"
               className={type === t ? 'on' : ''}
               onClick={() => {
                 setType(t)
                 setCategoryId('')
               }}
             >
-              {t === 'expense' ? 'Chi cố định' : t === 'income' ? 'Thu cố định' : 'Chuyển quỹ'}
+              {t === 'expense' ? 'Chi tiêu' : t === 'income' ? 'Thu nhập' : 'Chuyển tiền'}
             </button>
           ))}
         </div>
-        <label className="fld">
-          <span>Tên hóa đơn / Khoản định kỳ</span>
-          <input
-            value={name}
-            onChange={e => setName(e.target.value)}
-            placeholder="VD: Tiền nhà, Điện, Internet FPT, Netflix..."
-          />
-        </label>
-        <div className="fld">
-          <span>Số tiền cố định (₫)</span>
-          <NumericInputBox
-            variant="field"
-            value={amount}
-            onChange={setAmount}
-            placeholder="0"
-            suffix="₫"
-          />
-        </div>
-        {type !== 'transfer' && (
-          <div className="fld">
-            <span>Nhóm giao dịch</span>
-            <div
-              className="ml-select-tile"
-              onClick={() => setShowCatPicker(true)}
-              role="button"
-              tabIndex={0}
-            >
-              <div
-                className="ico round"
-                style={{
-                  background: (selCat?.color || 'var(--acc)') + '25',
-                  color: selCat?.color || 'var(--acc)',
-                  width: 36,
-                  height: 36,
-                  fontSize: 18,
-                }}
-              >
-                {selCat?.icon || '🏷️'}
-              </div>
-              <div className="grow" style={{ marginLeft: 8 }}>
-                <b style={{ fontSize: 15, display: 'block' }}>{selCat?.name || 'Chọn nhóm'}</b>
-              </div>
-              <span className="mut" style={{ fontSize: 18 }}>
-                <ChevronRight size={20} />
-              </span>
-            </div>
-          </div>
-        )}
-        <div className="fld">
-          <span>{type === 'transfer' ? 'Từ quỹ' : 'Trích từ Quỹ / Thẻ'}</span>
+        <NumericInputBox
+          variant="hero"
+          label="Số tiền mỗi kỳ"
+          color={`var(--${type === 'expense' ? 'exp' : type === 'income' ? 'inc' : 'info'})`}
+          value={amount}
+          onChange={v => {
+            setAmount(v)
+            setErr('')
+          }}
+        />
+        <div className="card dl-rows">
+          <label className="dl-row">
+            <span className="lb">Tên</span>
+            <input
+              value={name}
+              onChange={e => {
+                setName(e.target.value)
+                setErr('')
+              }}
+              placeholder="VD: Tiền nhà"
+            />
+          </label>
+          {type !== 'transfer' && (
+            <button type="button" className="dl-row" onClick={() => setShowCatPicker(true)}>
+              <span className="lb">Nhóm</span>
+              <span className="vl">{selCat ? `${selCat.icon} ${selCat.name}` : 'Chọn nhóm'}</span>
+              <ChevronRight size={20} aria-hidden />
+            </button>
+          )}
           <InAppSelect
-            title={type === 'transfer' ? 'Chọn quỹ nguồn' : 'Chọn Quỹ / Thẻ thanh toán'}
+            label={type === 'transfer' ? 'Từ ví' : type === 'income' ? 'Nhận vào' : 'Trả bằng'}
+            title={type === 'transfer' ? 'Chọn ví nguồn' : 'Chọn ví / thẻ'}
             value={fid ?? 0}
             options={fundsToSelectOptions(funds)}
             onChange={v => setFundId(Number(v))}
           />
-        </div>
-        {type === 'transfer' && (
-          <div className="fld">
-            <span>Đến quỹ</span>
+          {type === 'transfer' && (
             <InAppSelect
-              title="Chọn quỹ nhận"
+              label="Đến ví / thẻ"
+              title="Chọn ví / thẻ nhận"
               value={toFundId === '' ? 0 : Number(toFundId)}
               options={fundsToSelectOptions(
                 funds.filter(f => f.id !== fid),
                 undefined,
-                { emptyOption: { value: 0, label: '— Chọn quỹ nhận —', icon: '👛' } }
+                { emptyOption: { value: 0, label: 'Chọn ví / thẻ nhận', icon: '👛' } }
               )}
-              onChange={v => setToFundId(v === 0 ? '' : Number(v))}
+              onChange={v => {
+                setToFundId(v === 0 ? '' : Number(v))
+                setErr('')
+              }}
             />
-          </div>
-        )}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <div className="fld">
-            <span>Tần suất lặp</span>
-            <InAppSelect<RecFrequency>
-              title="Chọn tần suất lặp"
-              value={frequency}
-              options={[
-                { value: 'monthly', label: 'Hàng tháng', icon: '🗓️', subLabel: 'Lặp cố định theo ngày trong tháng' },
-                { value: 'weekly', label: 'Hàng tuần', icon: '📅', subLabel: 'Lặp mỗi 7 ngày' },
-                { value: 'daily', label: 'Hàng ngày', icon: '⏰', subLabel: 'Lặp mỗi ngày' },
-                { value: 'yearly', label: 'Hàng năm', icon: '🎉', subLabel: 'Lặp mỗi năm 1 lần' },
-              ]}
-              onChange={v => setFrequency(v)}
-            />
-          </div>
-          {frequency === 'monthly' ? (
-            <div className="fld">
-              <span>Ngày tự động chi (1-31)</span>
-              <NumericInputBox
-                variant="field"
-                value={dayOfMonth}
-                onChange={setDayOfMonth}
-                placeholder="1-31"
-                suffix="ngày"
-                suggestions={[1, 5, 10, 15, 25, 30]}
-                minVal={1}
-                maxVal={31}
-              />
-            </div>
-          ) : (
-            <div />
           )}
         </div>
-        <div className="fld">
-          <span>Bắt đầu áp dụng từ ngày</span>
-          <DateInput value={startDate} onChange={setStartDate} />
-        </div>
-        <label className="fld">
-          <span>Ghi chú thêm</span>
-          <input value={note} onChange={e => setNote(e.target.value)} placeholder="Ghi chú tự động đính kèm..." />
-        </label>
-        {err && <p className="exp" style={{ marginBottom: 10 }}>{err}</p>}
-        <div style={{ display: 'flex', gap: 8 }}>
-          {rec && (
-            <button className="btn dng" onClick={del}>
-              Xoá
-            </button>
+        <div className="card dl-rows">
+          <InAppSelect<RecFrequency>
+            label="Lặp lại"
+            title="Chọn tần suất lặp"
+            value={frequency}
+            options={[
+              { value: 'monthly', label: 'Hàng tháng', icon: '🗓️' },
+              { value: 'weekly', label: 'Hàng tuần', icon: '📅' },
+              { value: 'daily', label: 'Hàng ngày', icon: '⏰' },
+              { value: 'yearly', label: 'Hàng năm', icon: '🎉' },
+            ]}
+            onChange={v => setFrequency(v)}
+          />
+          {frequency === 'monthly' && (
+            <NumericInputBox
+              variant="row"
+              label="Ngày trong tháng"
+              value={dayOfMonth}
+              onChange={setDayOfMonth}
+              suffix=""
+              suggestions={[1, 5, 10, 15, 25, 30]}
+              minVal={1}
+              maxVal={31}
+            />
           )}
-          <button className="btn" style={{ flex: 1 }} onClick={onClose}>
-            Huỷ
+          <DateInput label="Bắt đầu từ" value={startDate} onChange={setStartDate} />
+          <label className="dl-row">
+            <span className="lb">Ghi chú</span>
+            <input value={note} onChange={e => setNote(e.target.value)} placeholder="Không bắt buộc" />
+          </label>
+        </div>
+        {rec && (
+          <button type="button" className="ov-link exp dl-full" onClick={del}>
+            Xoá khoản định kỳ này
           </button>
-          <button className="btn pri" style={{ flex: 2 }} onClick={save}>
-            Lưu cài đặt
+        )}
+        <div className="dl-foot">
+          {err && <p className="exp" role="alert">{err}</p>}
+          <button type="button" className="btn pri" onClick={save}>
+            Lưu
           </button>
         </div>
 

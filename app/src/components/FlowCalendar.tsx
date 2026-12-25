@@ -73,7 +73,7 @@ export default function FlowCalendar({
           {dayTxs.map(t => {
             const c = cMap.get(t.categoryId ?? -1)
             return (
-              <div className="row" key={t.id} style={{ cursor: 'pointer' }} onClick={() => onSelectTx(t)}>
+              <div className="row tap" key={t.id} style={{ cursor: 'pointer' }} onClick={() => onSelectTx(t)}>
                 <div className="ico round" style={{ background: (c?.color ?? '#64748b') + '28' }}>{c?.icon ?? '❓'}</div>
                 <div className="grow">
                   <b>{c?.name ?? 'Không nhóm'}</b>

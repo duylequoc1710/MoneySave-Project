@@ -10,7 +10,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - Quy trình: theo kit WORKFLOW 2.5 (23/12/2026) – nhật ký `docs/SESSIONS_LOG.md`, sổ tay `docs/NOW.md`, plugin cài bằng `.claude/cloud-setup.sh`, đúng bản kit đã thẩm định.
 - Git: working tree sạch, không có thay đổi chưa đẩy (đã kiểm tra 2026-11-04).
 - PO đã đổi rule Firebase (két `moneysave_users`), xác nhận 2 thiết bị đồng bộ khớp (2026-11-16). Giai đoạn 2 khoá két cũ: **PO báo đã hoàn tất (2026-11-16)** theo 09 §6.3 – rule chỉ còn `moneysave_users`. Nếu có lỗi đồng bộ: kiểm tra rule, hoàn tác theo 06 mục 5. Bước tuỳ chọn còn lại: xoá nhánh `moneysave_vaults` trên tab Data sau vài tuần ổn định.
-- `npm test`: 98/98 pass (nhánh v2.24.1 chờ merge). `main` = v2.24.0 (25/12/2026; trước đó v2.23.0, v2.22.0, v2.21.0, v2.20.1; v2.18.1: sửa lịch chọn ngày màn hẹp – 2026-12-08; v2.18.0: số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
+- `npm test`: 98/98 pass. `main` = v2.25.0 (25/12/2026; trước đó v2.24.1, v2.24.0, v2.23.0, v2.22.0, v2.21.0, v2.20.1; v2.18.1: sửa lịch chọn ngày màn hẹp – 2026-12-08; v2.18.0: số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
 - Tính năng hoàn thành đến v2.8.0: xem `../CHANGELOG.md`, `06-ROADMAP.md`, `01-SRS.md` (FR-01…FR-39).
 
 ## 3. Cấu trúc thư mục
@@ -49,8 +49,11 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - **[v2.19.0] Lịch chi tiêu, nhắc sao lưu Drive đa thiết bị, lỗi hiển thị:** đã merge 25/12, chờ PO thử hai thiết bị thật (T-43…T-45). Trang Báo cáo mới: PO duyệt bản dựng 25/12, yêu cầu lịch trên "Tiền đi đâu?" và pha nét riêng.
 - **[v2.20.0] "Còn tiêu được":** PO chốt 25/12 thay cho "Tổng số dư chỉ đến hôm nay" (sợ cảm giác dư dả khi còn nợ thẻ); trả góp chỉ trừ kỳ tới. `computeTotalBalance` vẫn dùng ở ô chọn ví ("Tổng cộng"). v2.20.1 trừ cả tiền đã dành cho mục tiêu tiết kiệm (PO chốt). Chờ PO đối chiếu số thật.
 - **[v2.24.0] Ẩn khoản cân đối số dư khỏi danh sách (FR-67):** đã lên `main` (PR #16).
-- **[v2.24.1] Nút trả thẻ chỉ điền phần đến hạn (FR-66):** PO đồng ý 25/12, chờ PO nói "merge".
-- **[v2.23.0] Hộp thoại theo kiểu mới:** PO duyệt bản dựng 25/12, đã lên `main` (PR #15), kèm thẻ quá hạn FR-66. Các hộp thoại con (tạo kế hoạch, phân bổ/nạp tiền, chuyển trả góp, nhóm, ngân sách, định kỳ) vẫn kiểu cũ.
+- **[v2.24.1] Nút trả thẻ chỉ điền phần đến hạn (FR-66):** đã lên `main` (PR #17).
+- **[v2.25.0] Mọi hộp thoại theo kiểu mới (FR-68):** đã lên `main` (PR #18).
+- **[v2.25.0] Cảm giác chạm (FR-69):** bàn phím số, rung nhẹ, phản hồi khi chạm đã lên `main` (PR #18), chờ PO thử máy Android thật.
+- **[Xong, không phải lỗi app] Màu trên Android:** PO xác nhận 25/12: app được cài từ Samsung Internet (S25 Ultra), chế độ tối của trình duyệt này ép tối trang. Không cần sửa màu.
+- **[v2.23.0] Hộp thoại theo kiểu mới:** PO duyệt bản dựng 25/12, đã lên `main` (PR #15), kèm thẻ quá hạn FR-66.
 - **[v2.22.0] Sổ, Ví, Ngân sách theo kiểu mới:** PO giao "làm tiếp các giao diện cho hoàn thiện rồi merge" 25/12. Cả 5 trang chính đã cùng kiểu; dòng danh sách dùng chung ở `components/ListRows.tsx`. Các hộp thoại (thêm giao dịch, sửa ví, chi tiết thẻ…) chưa làm lại.
 - **[v2.21.0] Tổng quan, Smart Insights, Cài đặt theo kiểu mới:** PO nói "merge" 25/12 (PR #13). Bản sao trên máy chỉ giữ 14 ngày, luôn còn 5 bản (PO duyệt). Chờ PO thử sao lưu/khôi phục Google Drive thật. Bản xem thử theo nhánh tự nạp dữ liệu mẫu, chặn tài khoản thật (`previewDemo.ts`).
 - Backlog: đính kèm ảnh hoá đơn, đa tiền tệ, khoá PIN/WebAuthn.

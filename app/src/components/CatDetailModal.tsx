@@ -1,6 +1,7 @@
-import { ChevronLeft } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import type { Category, Fund, Tx } from '../db'
 import { money } from '../lib'
+import SheetHead from './SheetHead'
 
 interface CatDetailModalProps {
   c: Category
@@ -32,150 +33,71 @@ export default function CatDetailModal({
 
   return (
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 65 }}>
-      <div
-        className="sheet cat-detail-sheet"
-        onClick={e => e.stopPropagation()}
-        style={{
-          maxWidth: 440,
-          margin: '0 auto',
-          paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
-        }}
-      >
-        {/* Header */}
-        <div className="ml-tx-header" style={{ marginBottom: 16 }}>
-          <button type="button" className="ml-tx-cancel-btn" onClick={onClose}>
-            <ChevronLeft size="1.1em" aria-hidden /> Đóng
-          </button>
-          <div className="ml-tx-title">Chi Tiết Nhóm</div>
-          <button
-            type="button"
-            className="ml-tx-cancel-btn"
-            style={{ color: 'var(--acc)', fontWeight: 700 }}
-            onClick={() => {
-              onClose()
-              onEdit(c)
-            }}
-          >
-            Sửa
-          </button>
-        </div>
-
-        {/* Hero Card */}
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '16px 12px 20px',
-            background: 'color-mix(in srgb, var(--fg) 3%, transparent)',
-            borderRadius: 18,
-            marginBottom: 16,
-            border: '1px solid var(--bd)',
-          }}
-        >
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
-              background: (c.color || 'var(--acc)') + '25',
-              color: c.color || 'var(--acc)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 32,
-              marginBottom: 10,
-              boxShadow: `0 4px 16px ${c.color || '#28c76f'}33`,
-            }}
-          >
-            {c.icon || '🏷️'}
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title="Chi tiết nhóm" onClose={onClose} />
+        <div className="card rp-hero" style={{ '--tone': c.color || 'var(--acc)' } as CSSProperties}>
+          <div className="dl-id" style={{ marginBottom: 0 }}>
+            <span className="ico round" style={{ background: (c.color || '#28c76f') + '28' }}>{c.icon || '🏷️'}</span>
+            <span>
+              <strong>{c.name}</strong>
+              <small>{isExp ? 'Khoản chi tiêu' : 'Khoản thu nhập'}</small>
+            </span>
           </div>
-          <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 6 }}>{c.name}</div>
-          <span
-            style={{
-              display: 'inline-block',
-              fontSize: 12,
-              fontWeight: 600,
-              padding: '4px 10px',
-              borderRadius: 99,
-              background: isExp ? 'color-mix(in srgb, var(--exp) 15%, transparent)' : 'color-mix(in srgb, var(--inc) 15%, transparent)',
-              color: isExp ? 'var(--exp)' : 'var(--inc)',
-            }}
-          >
-            {isExp ? 'Khoản chi tiêu' : 'Khoản thu nhập'}
-          </span>
         </div>
-
-        {/* Thông tin cấu hình nhóm */}
-        <div className="card" style={{ padding: '4px 14px', marginBottom: 16 }}>
-          <div className="row" style={{ padding: '10px 0' }}>
-            <span className="mut" style={{ fontSize: 14 }}>Cấp bậc nhóm</span>
-            <b>{parent ? `↳ Con của: ${parent.icon} ${parent.name}` : children.length > 0 ? `Nhóm cha (${children.length} nhóm con)` : 'Nhóm độc lập'}</b>
+        <div className="card dl-rows">
+          <div className="dl-row">
+            <span className="lb">{isExp ? 'Tổng đã chi' : 'Tổng đã thu'}</span>
+            <span className={`vl ${isExp ? 'exp' : 'inc'}`}>
+              {money(totalAmount)}
+              <small>{catTxs.length} giao dịch</small>
+            </span>
           </div>
-
-          {children.length > 0 && (
-            <div style={{ padding: '6px 0 10px', borderTop: '1px dashed var(--bd)' }}>
-              <span className="mut" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>
-                Các nhóm con trực thuộc:
+          {parent && (
+            <div className="dl-row">
+              <span className="lb">Nằm trong nhóm</span>
+              <span className="vl">
+                {parent.icon} {parent.name}
               </span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            </div>
+          )}
+          {children.length > 0 && (
+            <div className="dl-row">
+              <span className="lb">Nhóm con</span>
+              <span className="vl">
                 {children.map(ch => (
-                  <span
-                    key={ch.id}
-                    style={{
-                      fontSize: 12,
-                      padding: '4px 8px',
-                      borderRadius: 8,
-                      background: 'color-mix(in srgb, var(--fg) 6%, transparent)',
-                      border: '1px solid var(--bd)',
-                    }}
-                  >
+                  <span key={ch.id} style={{ display: 'block' }}>
                     {ch.icon} {ch.name}
                   </span>
                 ))}
-              </div>
+              </span>
             </div>
           )}
-
-          <div className="row" style={{ padding: '10px 0', borderTop: '1px solid var(--bd)' }}>
-            <span className="mut" style={{ fontSize: 14 }}>Quỹ chi mặc định</span>
-            <b>{fund ? `${fund.icon} ${fund.name}` : 'Mặc định theo ví'}</b>
-          </div>
-
-          <div className="row" style={{ padding: '10px 0', borderTop: '1px solid var(--bd)' }}>
-            <span className="mut" style={{ fontSize: 14 }}>Số giao dịch đã ghi</span>
-            <b>{catTxs.length} giao dịch</b>
-          </div>
-
-          <div className="row" style={{ padding: '10px 0', borderTop: '1px solid var(--bd)', borderBottom: 0 }}>
-            <span className="mut" style={{ fontSize: 14 }}>Tổng tiền phát sinh</span>
-            <b style={{ color: isExp ? 'var(--exp)' : 'var(--inc)', fontSize: 15 }}>
-              {money(totalAmount)}
-            </b>
+          <div className="dl-row">
+            <span className="lb">Ví mặc định</span>
+            <span className="vl">{fund ? `${fund.icon} ${fund.name}` : 'Không gán'}</span>
           </div>
         </div>
-
-        {/* 2 Nút tác vụ an toàn: Phải qua bước xác nhận này mới mở form sửa hoặc xoá */}
-        <div style={{ display: 'flex', gap: 10 }}>
+        {/* Xem trước rồi mới sửa hoặc xoá, tránh chạm nhầm */}
+        <div className="dl-foot">
           <button
             type="button"
             className="btn dng"
-            style={{ padding: '12px 16px', borderRadius: 14 }}
             onClick={() => {
               onClose()
               onDel(c)
             }}
           >
-            🗑️ Xoá
+            Xoá
           </button>
           <button
             type="button"
             className="btn pri"
-            style={{ flex: 1, padding: '12px 20px', borderRadius: 14, fontSize: 15 }}
             onClick={() => {
               onClose()
               onEdit(c)
             }}
           >
-            ✏️ Chỉnh sửa nhóm này
+            Sửa nhóm
           </button>
         </div>
       </div>

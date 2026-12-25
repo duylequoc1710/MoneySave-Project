@@ -20,7 +20,7 @@ import {
   money,
   ymd,
 } from '../lib'
-import DatePickerModal from './DatePickerModal'
+import DateInput from './DateInput'
 import SheetHead from './SheetHead'
 import { InAppSelect, fundsToSelectOptions } from './InAppSelectModal'
 import { NumericInputBox } from './Keypad'
@@ -588,7 +588,6 @@ function SavingsGoalFormModal({
     initial.targetDate || ymd(addMonths(new Date(), 6)),
   )
   const [note, setNote] = useState(initial.note || '')
-  const [pickDateField, setPickDateField] = useState<'start' | 'target' | null>(null)
 
   const targetAmount = parseNumberInput(targetRaw)
   const allocatedAmount = parseNumberInput(allocatedRaw)
@@ -731,265 +730,111 @@ function SavingsGoalFormModal({
   }
 
   return (
-    <div
-      className="sheetbg"
-      style={{ zIndex: 90 }}
-      onClick={onClose}
-    >
-      <form
-        className="sheet"
-        style={{ maxHeight: '90dvh', overflowY: 'auto' }}
-        onClick={e => e.stopPropagation()}
-        onSubmit={handleSave}
-      >
-        <div className="ledger-topbar" style={{ marginBottom: 12 }}>
-          <button type="button" className="close-pill-btn" onClick={onClose}>
-            Huỷ
-          </button>
-          <b style={{ fontSize: 16 }}>
-            {isEdit ? 'Sửa kế hoạch' : '🎯 Tạo kế hoạch mới'}
-          </b>
-          <button type="submit" className="close-pill-btn" style={{ color: 'var(--acc)' }}>
-            Lưu
-          </button>
-        </div>
+    <div className="sheetbg" style={{ zIndex: 90 }} onClick={onClose}>
+      <form className="sheet dl" onClick={e => e.stopPropagation()} onSubmit={handleSave}>
+        <SheetHead title={isEdit ? 'Sửa kế hoạch' : 'Tạo kế hoạch'} onClose={onClose} />
 
-        {/* Gợi ý mẫu nhanh */}
         {!isEdit && (
-          <div style={{ marginBottom: 12 }}>
-            <span style={{ fontSize: 12, color: 'var(--mut)', display: 'block', marginBottom: 6 }}>
-              Chọn nhanh mẫu kế hoạch
-            </span>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {GOAL_PRESETS.map(p => (
-                <button
-                  key={p.name}
-                  type="button"
-                  className="btn"
-                  style={{
-                    padding: '6px 10px',
-                    fontSize: 13,
-                    borderRadius: 99,
-                    borderColor: name === p.name ? 'var(--acc)' : undefined,
-                    background:
-                      name === p.name
-                        ? 'color-mix(in srgb, var(--acc) 16%, var(--card))'
-                        : undefined,
-                  }}
-                  onClick={() => {
-                    setName(p.name)
-                    setIcon(p.icon)
-                    setColor(p.color)
-                    setTargetRaw(formatNumberInput(String(p.suggestedTarget)))
-                  }}
-                >
-                  {p.icon} {p.name}
-                </button>
-              ))}
-            </div>
+          <div className="quick-cats" style={{ margin: '0 0 12px' }} aria-label="Mẫu kế hoạch">
+            {GOAL_PRESETS.map(p => (
+              <button
+                key={p.name}
+                type="button"
+                className={name === p.name ? 'on' : ''}
+                onClick={() => {
+                  setName(p.name)
+                  setIcon(p.icon)
+                  setColor(p.color)
+                  setTargetRaw(formatNumberInput(String(p.suggestedTarget)))
+                }}
+              >
+                {p.icon} {p.name}
+              </button>
+            ))}
           </div>
         )}
 
-        <label className="fld">
-          <span>Tên mục tiêu / kế hoạch</span>
-          <input
-            value={name}
-            onChange={e => setName(e.target.value)}
-            placeholder="VD: Du lịch Nhật Bản, Mua Macbook, Khóa học IELTS..."
-            required
-          />
-        </label>
+        <NumericInputBox
+          variant="hero"
+          label="Số tiền mục tiêu"
+          color={color}
+          value={targetRaw}
+          onChange={setTargetRaw}
+          suggestions={[5000000, 10000000, 20000000, 30000000, 50000000]}
+        />
 
-        <div className="fld" style={{ marginBottom: 6 }}>
-          <span>Số tiền mục tiêu (₫)</span>
-          <NumericInputBox
-            value={targetRaw}
-            onChange={setTargetRaw}
-            placeholder="VD: 15,000,000"
-            suffix="₫"
-            suggestions={[5000000, 10000000, 20000000, 30000000, 50000000]}
-            variant="box"
-          />
-        </div>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-          {[5_000_000, 10_000_000, 20_000_000, 30_000_000, 50_000_000, 100_000_000].map(v => (
-            <button
-              key={v}
-              type="button"
-              className="btn"
-              style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99 }}
-              onClick={() => setTargetRaw(formatNumberInput(String(v)))}
-            >
-              {v >= 1_000_000 ? `${v / 1_000_000}tr` : money(v)}
-            </button>
-          ))}
-        </div>
-
-        <div className="fld">
-          <span>
-            Số tiền đã phân bổ vào kế hoạch (₫){' '}
-            {unallocatedBalance > 0 && (
-              <small className="inc" style={{ fontWeight: 400 }}>
-                (Chưa phân bổ: {money(unallocatedBalance)})
-              </small>
-            )}
-          </span>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <NumericInputBox
-                variant="field"
-                value={allocatedRaw}
-                onChange={setAllocatedRaw}
-                placeholder="0"
-                suffix="₫"
-                allowZeroDisplay
-              />
-            </div>
-            {unallocatedBalance > 0 && (
+        <div className="card dl-rows">
+          <label className="dl-row">
+            <span className="lb">Tên</span>
+            <input value={name} onChange={e => setName(e.target.value)} placeholder="VD: Du lịch Nhật" />
+          </label>
+          <NumericInputBox variant="row" label="Đã có" value={allocatedRaw} onChange={setAllocatedRaw} allowZeroDisplay />
+          {unallocatedBalance > 0 && (
+            <div className="dl-row">
+              <span className="lb">Chưa phân bổ</span>
+              <span className="vl">{money(unallocatedBalance)}</span>
               <button
                 type="button"
-                className="btn"
-                style={{ whiteSpace: 'nowrap', fontSize: 12 }}
+                className="dl-sel"
                 onClick={() => {
-                  const maxUse =
-                    targetAmount > 0
-                      ? Math.min(unallocatedBalance, targetAmount)
-                      : unallocatedBalance
+                  const maxUse = targetAmount > 0 ? Math.min(unallocatedBalance, targetAmount) : unallocatedBalance
                   setAllocatedRaw(formatNumberInput(String(maxUse)))
                 }}
               >
-                Lấy số dư rỗi
+                Dùng
               </button>
-            )}
-          </div>
+            </div>
+          )}
+          <label className="dl-row">
+            <span className="lb">Ghi chú</span>
+            <input value={note} onChange={e => setNote(e.target.value)} placeholder="Không bắt buộc" />
+          </label>
         </div>
 
-        {/* Thời gian bắt đầu & hoàn thành */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <div className="fld" style={{ marginBottom: 6 }}>
-            <span>Ngày bắt đầu</span>
-            <button
-              type="button"
-              className="btn"
-              style={{ width: '100%', textAlign: 'left', padding: '10px 12px' }}
-              onClick={() => setPickDateField('start')}
-            >
-              📅 {fmtDmy(startDate)}
-            </button>
-          </div>
-          <div className="fld" style={{ marginBottom: 6 }}>
-            <span>Hạn đạt mục tiêu</span>
-            <button
-              type="button"
-              className="btn"
-              style={{ width: '100%', textAlign: 'left', padding: '10px 12px' }}
-              onClick={() => setPickDateField('target')}
-            >
-              🏁 {fmtDmy(targetDate)}
-            </button>
-          </div>
+        <div className="card dl-rows">
+          <DateInput label="Bắt đầu" value={startDate} onChange={setStartDate} />
+          <DateInput label="Hoàn thành" value={targetDate} onChange={setTargetDate} />
         </div>
-
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-          <small className="mut" style={{ alignSelf: 'center', fontSize: 12 }}>
-            Kỳ hạn nhanh:
-          </small>
+        <div className="quick-cats" style={{ margin: '0 0 12px' }} aria-label="Kỳ hạn nhanh">
           {[3, 6, 12, 18, 24].map(m => (
-            <button
-              key={m}
-              type="button"
-              className="btn"
-              style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99 }}
-              onClick={() => applyQuickMonths(m)}
-            >
+            <button key={m} type="button" onClick={() => applyQuickMonths(m)}>
               {m} tháng
             </button>
           ))}
         </div>
 
-        {/* Xem trước lộ trình tính toán tự động */}
         {targetAmount > 0 && (
-          <div
-            style={{
-              marginBottom: 12,
-              padding: '10px 12px',
-              borderRadius: 12,
-              background: 'rgba(16, 185, 129, 0.09)',
-              border: '1px solid rgba(16, 185, 129, 0.3)',
-              fontSize: 13,
-              lineHeight: 1.5,
-            }}
-          >
-            <div>
-              📊 <b>Tóm tắt lộ trình ({previewAnalysis.totalMonths} tháng):</b>
+          <div className="card dl-rows">
+            <div className="dl-row">
+              <span className="lb">Cần để dành</span>
+              <span className="vl inc">{money(previewAnalysis.monthlyNeededNow)}/tháng</span>
             </div>
-            <div>
-              • Còn cần tích lũy: <b>{money(previewAnalysis.remainingAmount)}</b> trong{' '}
-              <b>{previewAnalysis.remainingMonths} tháng</b> tới.
-            </div>
-            <div>
-              • Định mức đều đặn:{' '}
-              <b className="inc">{money(previewAnalysis.monthlyNeededNow)} / tháng</b> để cán đích
-              đúng hạn <b>{fmtDmy(targetDate)}</b>.
+            <div className="dl-row">
+              <span className="lb">Còn thiếu</span>
+              <span className="vl">
+                {money(previewAnalysis.remainingAmount)}
+                <small>trong {previewAnalysis.remainingMonths} tháng tới</small>
+              </span>
             </div>
           </div>
         )}
 
-        <div className="fld">
-          <span>Biểu tượng</span>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div className="card">
+          <div className="dl-icons" role="group" aria-label="Biểu tượng">
             {GOAL_ICONS.map(ic => (
-              <button
-                type="button"
-                key={ic}
-                className="btn"
-                style={{
-                  padding: '6px 10px',
-                  fontSize: 18,
-                  borderColor: icon === ic ? 'var(--acc)' : undefined,
-                  background:
-                    icon === ic
-                      ? 'color-mix(in srgb, var(--acc) 18%, var(--card))'
-                      : undefined,
-                }}
-                onClick={() => setIcon(ic)}
-              >
+              <button type="button" key={ic} className={icon === ic ? 'on' : ''} aria-pressed={icon === ic} onClick={() => setIcon(ic)}>
                 {ic}
               </button>
             ))}
           </div>
+          <Colors v={color} on={setColor} />
         </div>
 
-        <Colors v={color} on={setColor} />
-
-        <label className="fld" style={{ marginTop: 10 }}>
-          <span>Ghi chú (tuỳ chọn)</span>
-          <input
-            value={note}
-            onChange={e => setNote(e.target.value)}
-            placeholder="VD: Trích 10% lương hàng tháng..."
-          />
-        </label>
-
-        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-          <button type="button" className="btn" style={{ flex: 1 }} onClick={onClose}>
-            Huỷ
-          </button>
-          <button type="submit" className="btn pri" style={{ flex: 1 }}>
-            Lưu kế hoạch
+        <div className="dl-foot">
+          <button type="submit" className="btn pri">
+            Lưu
           </button>
         </div>
-
-        {pickDateField && (
-          <DatePickerModal
-            value={pickDateField === 'start' ? startDate : targetDate}
-            onClose={() => setPickDateField(null)}
-            onChange={d => {
-              if (pickDateField === 'start') setStartDate(d)
-              else setTargetDate(d)
-            }}
-          />
-        )}
       </form>
     </div>
   )
@@ -1225,205 +1070,105 @@ function AllocateToGoalModal({
 
   return (
     <div className="sheetbg" style={{ zIndex: 90 }} onClick={onClose}>
-      <form
-        className="sheet"
-        onClick={e => e.stopPropagation()}
-        onSubmit={handleSubmit}
-      >
-        <div className="ledger-topbar" style={{ marginBottom: 12 }}>
-          <button type="button" className="close-pill-btn" onClick={onClose}>
-            Huỷ
-          </button>
-          <b style={{ fontSize: 16 }}>
-            {mode === 'add' ? `➕ Phân bổ: ${goal.name}` : `➖ Rút bớt: ${goal.name}`}
-          </b>
-          <button type="submit" className="close-pill-btn" style={{ color: 'var(--acc)' }}>
-            Xong
-          </button>
-        </div>
+      <form className="sheet dl" onClick={e => e.stopPropagation()} onSubmit={handleSubmit}>
+        <SheetHead title={mode === 'add' ? 'Thêm tiền' : 'Rút tiền'} onClose={onClose} />
 
-        <div
-          style={{
-            padding: '10px 12px',
-            borderRadius: 10,
-            background: 'var(--bg)',
-            border: '1px solid var(--bd)',
-            fontSize: 13,
-            marginBottom: 12,
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 }}>
-            <span className="mut">Hiện có trong kế hoạch:</span>
-            <b>
-              {money(goal.allocatedAmount)} / {money(goal.targetAmount)} ({info.progressPct}%)
-            </b>
-          </div>
-          {!info.isCompleted && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, flexWrap: 'wrap', gap: 4 }}>
-              <span className="mut">Định mức cần tích lũy tháng này:</span>
-              <b className="inc">{money(info.monthlyNeededNow)}</b>
-            </div>
-          )}
-        </div>
-
-        {mode === 'add' ? (
-          <>
-            <div className="seg">
-              <button
-                type="button"
-                className={sourceType === 'unallocated' ? 'on' : ''}
-                onClick={() => setSourceType('unallocated')}
-              >
-                🐷 Số dư rỗi ({money(unallocatedBalance)})
+        <NumericInputBox
+          variant="hero"
+          label={`${mode === 'add' ? 'Thêm vào' : 'Rút từ'} ${goal.icon} ${goal.name}`}
+          color={mode === 'add' ? 'var(--acc)' : 'var(--warn)'}
+          value={amountRaw}
+          onChange={setAmountRaw}
+          suggestions={[200000, 500000, 1000000, 2000000, 5000000]}
+        />
+        <div className="quick-cats dl-chips">
+          {(mode === 'add'
+            ? [
+                ['Tháng này', info.monthlyNeededNow],
+                ['Đủ mục tiêu', info.remainingAmount],
+                ['Hết phần chưa phân bổ', sourceType === 'unallocated' ? unallocatedBalance : 0],
+              ] as const
+            : [['Rút hết', goal.allocatedAmount]] as const
+          )
+            .filter(([, v]) => v > 0)
+            .map(([label, v]) => (
+              <button key={label} type="button" className={amount === v ? 'on' : ''} onClick={() => setAmountRaw(formatNumberInput(String(v)))}>
+                {label} · {money(v)}
               </button>
-              {otherWallets.length > 0 && (
-                <button
-                  type="button"
-                  className={sourceType === 'other_wallet' ? 'on' : ''}
-                  onClick={() => setSourceType('other_wallet')}
-                >
-                  📥 Trích từ ví khác
+            ))}
+        </div>
+
+        {otherWallets.length > 0 && (
+          <div className="seg">
+            {mode === 'add' ? (
+              <>
+                <button type="button" className={sourceType === 'unallocated' ? 'on' : ''} onClick={() => setSourceType('unallocated')}>
+                  Chưa phân bổ
                 </button>
-              )}
-            </div>
-
-            {sourceType === 'other_wallet' && (
-              <div className="fld">
-                <span>Chọn ví nguồn để chuyển sang {activeSavingsFund?.name ?? 'Quỹ Tiết Kiệm'}</span>
-                <InAppSelect<number>
-                  title="Chọn ví nguồn trích tiền"
-                  value={fromWalletId}
-                  options={otherWallets.map(w => ({
-                    value: w.id!,
-                    label: w.name,
-                    subLabel: `Số dư: ${money(balanceOfFund(w))}`,
-                    rightText: money(balanceOfFund(w)),
-                    rightClassName: balanceOfFund(w) < 0 ? 'exp' : 'inc',
-                    icon: w.icon,
-                    color: w.color,
-                  }))}
-                  onChange={v => setFromWalletId(Number(v))}
-                />
-              </div>
-            )}
-          </>
-        ) : (
-          <>
-            <div className="seg">
-              <button
-                type="button"
-                className={withdrawTargetType === 'to_savings' ? 'on' : ''}
-                onClick={() => setWithdrawTargetType('to_savings')}
-              >
-                🐷 Về số dư rỗi ({activeSavingsFund?.name ?? 'Quỹ Tiết Kiệm'})
-              </button>
-              {otherWallets.length > 0 && (
+                <button type="button" className={sourceType === 'other_wallet' ? 'on' : ''} onClick={() => setSourceType('other_wallet')}>
+                  Từ ví khác
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className={withdrawTargetType === 'to_savings' ? 'on' : ''} onClick={() => setWithdrawTargetType('to_savings')}>
+                  Về ví tiết kiệm
+                </button>
                 <button
                   type="button"
                   className={withdrawTargetType === 'to_other_wallet' ? 'on' : ''}
                   onClick={() => setWithdrawTargetType('to_other_wallet')}
                 >
-                  📤 Rút ra ví khác
+                  Ra ví khác
                 </button>
-              )}
-            </div>
-
-            {withdrawTargetType === 'to_other_wallet' && (
-              <div className="fld">
-                <span>Chọn ví nhận tiền rút từ mục tiêu</span>
-                <InAppSelect<number>
-                  title="Chọn ví nhận tiền"
-                  value={fromWalletId}
-                  options={otherWallets.map(w => ({
-                    value: w.id!,
-                    label: w.name,
-                    subLabel: `Số dư hiện tại: ${money(balanceOfFund(w))}`,
-                    rightText: money(balanceOfFund(w)),
-                    rightClassName: balanceOfFund(w) < 0 ? 'exp' : 'inc',
-                    icon: w.icon,
-                    color: w.color,
-                  }))}
-                  onChange={v => setFromWalletId(Number(v))}
-                />
-              </div>
+              </>
             )}
-          </>
+          </div>
         )}
 
-        <div className="fld" style={{ marginBottom: 6 }}>
-          <span>Số tiền {mode === 'add' ? 'phân bổ' : 'rút bớt'} (₫)</span>
-          <NumericInputBox
-            value={amountRaw}
-            onChange={setAmountRaw}
-            placeholder="Nhập số tiền..."
-            suffix="₫"
-            suggestions={[200000, 500000, 1000000, 2000000, 5000000]}
-            variant="box"
-          />
-        </div>
-
-        {/* Chip chọn nhanh */}
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-          {mode === 'add' ? (
-            <>
-              {info.monthlyNeededNow > 0 && (
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99 }}
-                  onClick={() => setAmountRaw(formatNumberInput(String(info.monthlyNeededNow)))}
-                >
-                  Định mức tháng ({money(info.monthlyNeededNow)})
-                </button>
-              )}
-              {info.remainingAmount > 0 && (
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99 }}
-                  onClick={() => setAmountRaw(formatNumberInput(String(info.remainingAmount)))}
-                >
-                  Đủ 100% ({money(info.remainingAmount)})
-                </button>
-              )}
-              {sourceType === 'unallocated' && unallocatedBalance > 0 && (
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99 }}
-                  onClick={() => setAmountRaw(formatNumberInput(String(unallocatedBalance)))}
-                >
-                  Tất cả số dư rỗi ({money(unallocatedBalance)})
-                </button>
-              )}
-            </>
+        <div className="card dl-rows">
+          {(mode === 'add' ? sourceType === 'other_wallet' : withdrawTargetType === 'to_other_wallet') ? (
+            <InAppSelect<number>
+              label={mode === 'add' ? 'Từ ví' : 'Đến ví'}
+              title={mode === 'add' ? 'Chọn ví nguồn' : 'Chọn ví nhận'}
+              value={fromWalletId}
+              options={otherWallets.map(w => ({
+                value: w.id!,
+                label: w.name,
+                rightText: money(balanceOfFund(w)),
+                rightClassName: balanceOfFund(w) < 0 ? 'exp' : 'inc',
+                icon: w.icon,
+                color: w.color,
+              }))}
+              onChange={v => setFromWalletId(Number(v))}
+            />
           ) : (
-            <button
-              type="button"
-              className="btn"
-              style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99 }}
-              onClick={() => setAmountRaw(formatNumberInput(String(goal.allocatedAmount)))}
-            >
-              Rút toàn bộ ({money(goal.allocatedAmount)})
-            </button>
+            <div className="dl-row">
+              <span className="lb">Chưa phân bổ</span>
+              <span className="vl">
+                {money(unallocatedBalance)}
+                <small>trong {activeSavingsFund?.name ?? 'Ví Tiết Kiệm'}</small>
+              </span>
+            </div>
           )}
+          <div className="dl-row">
+            <span className="lb">Mục tiêu đang có</span>
+            <span className="vl">
+              {money(goal.allocatedAmount)}
+              <small>
+                {info.progressPct}% của {money(goal.targetAmount)}
+              </small>
+            </span>
+          </div>
+          <label className="dl-row">
+            <span className="lb">Ghi chú</span>
+            <input value={note} onChange={e => setNote(e.target.value)} placeholder="Không bắt buộc" />
+          </label>
         </div>
 
-        <label className="fld">
-          <span>Ghi chú (tuỳ chọn)</span>
-          <input
-            value={note}
-            onChange={e => setNote(e.target.value)}
-            placeholder="VD: Trích tiết kiệm tháng 11..."
-          />
-        </label>
-
-        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-          <button type="button" className="btn" style={{ flex: 1 }} onClick={onClose}>
-            Huỷ
-          </button>
-          <button type="submit" className="btn pri" style={{ flex: 1 }}>
-            {mode === 'add' ? 'Xác nhận phân bổ' : 'Xác nhận rút'}
+        <div className="dl-foot">
+          <button type="submit" className="btn pri">
+            {mode === 'add' ? 'Thêm tiền' : 'Rút tiền'}
           </button>
         </div>
       </form>
@@ -1542,91 +1287,43 @@ function DepositToSavingsModal({
 
   return (
     <div className="sheetbg" style={{ zIndex: 90 }} onClick={onClose}>
-      <form
-        className="sheet"
-        onClick={e => e.stopPropagation()}
-        onSubmit={handleSubmit}
-      >
-        <div className="ledger-topbar" style={{ marginBottom: 12 }}>
-          <button type="button" className="close-pill-btn" onClick={onClose}>
-            Huỷ
-          </button>
-          <b style={{ fontSize: 16 }}>📥 Nạp vào Quỹ Tiết Kiệm</b>
-          {otherWallets.length > 0 ? (
-            <button type="submit" className="close-pill-btn" style={{ color: 'var(--acc)' }}>
-              Nạp
-            </button>
-          ) : (
-            <span style={{ width: 48 }} />
-          )}
-        </div>
-
-        <p className="mut" style={{ fontSize: 13, marginBottom: 12 }}>
-          Trích tiền từ các quỹ ví khác chuyển vào <b>{activeSavingsFund?.name ?? 'Ví Tiết Kiệm'}</b> và phân bổ cho kế hoạch.
-        </p>
+      <form className="sheet dl" onClick={e => e.stopPropagation()} onSubmit={handleSubmit}>
+        <SheetHead title="Nạp tiết kiệm" onClose={onClose} />
 
         {otherWallets.length === 0 ? (
           <div className="empty" style={{ padding: '14px 0' }}>
-            Bạn cần có ít nhất 2 ví tiền mặt để chuyển khoản sang Ví Tiết Kiệm.
+            Cần có thêm một ví tiền mặt để chuyển sang Ví Tiết Kiệm.
           </div>
         ) : (
           <>
-            <div className="fld">
-              <span>Trích tiền từ ví nào?</span>
+            <NumericInputBox
+              variant="hero"
+              label={`Chuyển vào ${activeSavingsFund?.name ?? 'Ví Tiết Kiệm'}`}
+              value={amountRaw}
+              onChange={setAmountRaw}
+              suggestions={[500000, 1000000, 2000000, 3000000, 5000000]}
+            />
+            <div className="card dl-rows">
               <InAppSelect<number>
-                title="Chọn ví nguồn trích tiền"
+              label="Từ ví"
+                title="Chọn ví nguồn"
                 value={fromWalletId}
                 options={otherWallets.map(w => ({
                   value: w.id!,
                   label: w.name,
-                  subLabel: `Số dư: ${money(balanceOfFund(w))}`,
                   rightText: money(balanceOfFund(w)),
                   rightClassName: balanceOfFund(w) < 0 ? 'exp' : 'inc',
                   icon: w.icon,
                   color: w.color,
                 }))}
                 onChange={v => setFromWalletId(Number(v))}
-              />
-            </div>
-
-            <div className="fld" style={{ marginBottom: 6 }}>
-              <span>Số tiền chuyển vào Quỹ Tiết Kiệm (₫)</span>
-              <NumericInputBox
-                value={amountRaw}
-                onChange={setAmountRaw}
-                placeholder="VD: 2,000,000"
-                suffix="₫"
-                suggestions={[500000, 1000000, 2000000, 3000000, 5000000]}
-                variant="box"
-              />
-            </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-              {[500_000, 1_000_000, 2_000_000, 3_000_000, 5_000_000, 10_000_000].map(v => (
-                <button
-                  key={v}
-                  type="button"
-                  className="btn"
-                  style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99 }}
-                  onClick={() => setAmountRaw(formatNumberInput(String(v)))}
-                >
-                  {v >= 1_000_000 ? `${v / 1_000_000}tr` : '500k'}
-                </button>
-              ))}
-            </div>
-
-            <div className="fld">
-              <span>Phân bổ ngay vào kế hoạch nào?</span>
+                />
               <InAppSelect<number>
-                title="Chọn kế hoạch phân bổ"
+                label="Dành cho"
+                title="Chọn kế hoạch"
                 value={targetGoalId}
                 options={[
-                  {
-                    value: 0,
-                    label: 'Để trong Số dư chưa phân bổ của Quỹ Tiết Kiệm',
-                    subLabel: 'Chưa gán cho mục tiêu cụ thể nào',
-                    icon: '🐷',
-                    color: '#10b981',
-                  },
+                  { value: 0, label: 'Chưa phân bổ', subLabel: 'Để chung trong ví tiết kiệm', icon: '🐷', color: '#10b981' },
                   ...goals
                     .filter(g => g.id != null)
                     .map(g => ({
@@ -1639,29 +1336,18 @@ function DepositToSavingsModal({
                 ]}
                 onChange={v => setTargetGoalId(Number(v))}
               />
+              <label className="dl-row">
+                <span className="lb">Ghi chú</span>
+                <input value={note} onChange={e => setNote(e.target.value)} placeholder="Không bắt buộc" />
+              </label>
             </div>
-
-            <label className="fld">
-              <span>Ghi chú (tuỳ chọn)</span>
-              <input
-                value={note}
-                onChange={e => setNote(e.target.value)}
-                placeholder="VD: Trích lương tháng 11 tiết kiệm..."
-              />
-            </label>
+            <div className="dl-foot">
+              <button type="submit" className="btn pri">
+                Nạp tiền
+              </button>
+            </div>
           </>
         )}
-
-        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-          <button type="button" className="btn" style={{ flex: 1 }} onClick={onClose}>
-            Đóng
-          </button>
-          {otherWallets.length > 0 && (
-            <button type="submit" className="btn pri" style={{ flex: 1 }}>
-              Xác nhận nạp
-            </button>
-          )}
-        </div>
       </form>
     </div>
   )

@@ -1,10 +1,12 @@
-import { ChevronRight } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Search, X } from 'lucide-react'
+import { Fragment, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import { type Category, type Fund, type RecurringTx, type SavingsGoal, type Tx } from '../db'
 import { fmtDmy, money } from '../lib'
 import { type SearchableFeature, normalizeQuery, searchFeatures, searchPlans, searchTxs } from '../search'
+import { PickRow, TxRow } from './ListRows'
+import SheetHead from './SheetHead'
 
 interface AppFeatureItem extends SearchableFeature {
   icon: string
@@ -182,263 +184,87 @@ export default function GlobalSearchModal({
   return createPortal(
     <div className="sheetbg" style={{ zIndex: 110 }} onClick={onClose}>
       <div
-        className="sheet"
-        style={{
-          maxHeight: '88vh',
-          display: 'flex',
-          flexDirection: 'column',
-          paddingBottom: 'calc(16px + env(safe-area-inset-bottom))',
-        }}
+        className="sheet dl"
         onClick={e => e.stopPropagation()}
       >
-        <div className="ledger-topbar" style={{ marginBottom: 12 }}>
-          <button type="button" className="close-pill-btn" onClick={onClose}>
-            Đóng
-          </button>
-          <b style={{ fontSize: 17 }}>Tìm kiếm toàn diện</b>
-          <span style={{ width: 48 }} />
-        </div>
+        <SheetHead title="Tìm kiếm" onClose={onClose} />
 
-        {/* Ô nhập tìm kiếm (không autoFocus theo yêu cầu 1c để không tự bật bàn phím) */}
-        <div style={{ padding: '0 4px', marginBottom: 12 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '10px 14px',
-              borderRadius: 14,
-              border: '1.5px solid var(--bd)',
-              background: 'color-mix(in srgb, var(--card) 94%, #000)',
-            }}
-          >
-            <span style={{ fontSize: 17, opacity: 0.7 }}>🔍</span>
-            <input
-              type="text"
-              value={q}
-              onChange={e => setQ(e.target.value)}
-              placeholder="Tìm chức năng, giao dịch, ghi chú, số tiền..."
-              style={{
-                flex: 1,
-                border: 0,
-                background: 'transparent',
-                outline: 'none',
-                fontSize: 15,
-                fontWeight: 600,
-                color: 'var(--fg)',
-              }}
-            />
-            {q && (
-              <button
-                type="button"
-                onClick={() => setQ('')}
-                aria-label="Xoá nội dung tìm kiếm"
-                style={{
-                  background: 'none',
-                  border: 0,
-                  fontSize: 14,
-                  color: 'var(--mut)',
-                  cursor: 'pointer',
-                  padding: '2px 6px',
-                }}
-              >
-                ✕
-              </button>
-            )}
-          </div>
-        </div>
+        {/* Không autoFocus để không tự bật bàn phím */}
+        <label className="card dl-search">
+          <Search size={20} className="mut" aria-hidden />
+          <input type="text" value={q} onChange={e => setQ(e.target.value)} placeholder="Giao dịch, ghi chú, số tiền…" aria-label="Tìm kiếm" />
+          {q && (
+            <button type="button" className="dl-ib" onClick={() => setQ('')} aria-label="Xoá nội dung tìm kiếm">
+              <X size={18} aria-hidden />
+            </button>
+          )}
+        </label>
 
-        {/* Tab phân loại kết quả */}
-        <div className="seg" style={{ margin: '0 4px 12px' }}>
-          <button
-            type="button"
-            className={activeTab === 'all' ? 'on' : ''}
-            onClick={() => setActiveTab('all')}
-          >
+        <div className="seg">
+          <button type="button" className={activeTab === 'all' ? 'on' : ''} onClick={() => setActiveTab('all')}>
             Tất cả
           </button>
-          <button
-            type="button"
-            className={activeTab === 'features' ? 'on' : ''}
-            onClick={() => setActiveTab('features')}
-          >
-            Chức năng {matchedFeatures.length > 0 && `(${matchedFeatures.length})`}
+          <button type="button" className={activeTab === 'txs' ? 'on' : ''} onClick={() => setActiveTab('txs')}>
+            Giao dịch
           </button>
-          <button
-            type="button"
-            className={activeTab === 'txs' ? 'on' : ''}
-            onClick={() => setActiveTab('txs')}
-          >
-            Giao dịch {matchedTxs.length > 0 && `(${matchedTxs.length})`}
+          <button type="button" className={activeTab === 'notes' ? 'on' : ''} onClick={() => setActiveTab('notes')}>
+            Kế hoạch
           </button>
-          <button
-            type="button"
-            className={activeTab === 'notes' ? 'on' : ''}
-            onClick={() => setActiveTab('notes')}
-          >
-            Kế hoạch {matchedNotes.length > 0 && `(${matchedNotes.length})`}
+          <button type="button" className={activeTab === 'features' ? 'on' : ''} onClick={() => setActiveTab('features')}>
+            Lối tắt
           </button>
         </div>
 
-        {/* Nội dung kết quả cuộn mượt */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '0 4px' }}>
-          {/* Section 1: Chức năng ứng dụng */}
-          {(activeTab === 'all' || activeTab === 'features') && matchedFeatures.length > 0 && (
-            <div style={{ marginBottom: 16 }}>
-              <div className="mut" style={{ fontSize: 12, fontWeight: 700, margin: '4px 6px 8px' }}>
-                CHỨC NĂNG ỨNG DỤNG
+        {(
+          [
+            ['features', 'Lối tắt', matchedFeatures],
+            ['notes', 'Kế hoạch', matchedNotes],
+          ] as const
+        )
+          .filter(([tab, , list]) => (activeTab === 'all' || activeTab === tab) && list.length > 0)
+          .map(([tab, label, list]) => (
+            <Fragment key={tab}>
+              <div className="rp-head">
+                <b>{label}</b>
+                <small className="mut">{list.length}</small>
               </div>
-              <div className="card" style={{ padding: '2px 14px' }}>
-                {matchedFeatures.map(f => (
-                  <div
-                    key={f.id}
-                    className="row"
-                    onClick={f.action}
-                    style={{ cursor: 'pointer', padding: '10px 0' }}
-                  >
-                    <div
-                      className="ico round"
-                      style={{
-                        background: 'color-mix(in srgb, var(--acc) 18%, transparent)',
-                        width: 38,
-                        height: 38,
-                        fontSize: 18,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {f.icon}
-                    </div>
-                    <div className="grow" style={{ minWidth: 0 }}>
-                      <b style={{ fontSize: 15, display: 'block' }}>{f.title}</b>
-                      <small className="mut" style={{ fontSize: 12 }}>{f.subtitle}</small>
-                    </div>
-                    <span className="mut" style={{ fontSize: 17 }}><ChevronRight size="1em" aria-hidden /></span>
-                  </div>
+              <div className="card dl-list">
+                {list.map(f => (
+                  <PickRow key={f.id} icon={f.icon} color="var(--acc)" title={f.title} hint={f.subtitle} onClick={f.action} />
                 ))}
               </div>
-            </div>
-          )}
+            </Fragment>
+          ))}
 
-          {/* Section 2: Kế hoạch & Hóa đơn liên quan */}
-          {(activeTab === 'all' || activeTab === 'notes') && matchedNotes.length > 0 && (
-            <div style={{ marginBottom: 16 }}>
-              <div className="mut" style={{ fontSize: 12, fontWeight: 700, margin: '4px 6px 8px' }}>
-                KẾ HOẠCH & GHI CHÚ
-              </div>
-              <div className="card" style={{ padding: '2px 14px' }}>
-                {matchedNotes.map(n => (
-                  <div
-                    key={n.id}
-                    className="row"
-                    onClick={n.action}
-                    style={{ cursor: 'pointer', padding: '10px 0' }}
-                  >
-                    <div
-                      className="ico round"
-                      style={{
-                        background: 'rgba(59, 130, 246, 0.16)',
-                        width: 38,
-                        height: 38,
-                        fontSize: 18,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {n.icon}
-                    </div>
-                    <div className="grow" style={{ minWidth: 0 }}>
-                      <b style={{ fontSize: 15, display: 'block' }}>{n.title}</b>
-                      <small className="mut" style={{ fontSize: 12 }}>{n.subtitle}</small>
-                    </div>
-                    <span className="mut" style={{ fontSize: 17 }}><ChevronRight size="1em" aria-hidden /></span>
-                  </div>
-                ))}
-              </div>
+        {(activeTab === 'all' || activeTab === 'txs') && (
+          <>
+            <div className="rp-head">
+              <b>Giao dịch</b>
+              {cleanQuery && <small className="mut">{matchedTxs.length}</small>}
             </div>
-          )}
-
-          {/* Section 3: Giao dịch & Ghi chú liên quan */}
-          {(activeTab === 'all' || activeTab === 'txs') && (
-            <div>
-              <div className="mut" style={{ fontSize: 12, fontWeight: 700, margin: '4px 6px 8px' }}>
-                GIAO DỊCH LIÊN QUAN {cleanQuery && `(${matchedTxs.length})`}
-              </div>
-              {cleanQuery ? (
-                matchedTxs.length === 0 ? (
-                  <div className="empty" style={{ padding: '20px 0' }}>
-                    Không tìm thấy giao dịch nào khớp với "{q}"
-                  </div>
-                ) : (
-                  <div className="card" style={{ padding: '2px 14px' }}>
-                    {matchedTxs.map(t => {
-                      const c = cMap.get(t.categoryId ?? -1)
-                      const f = fMap.get(t.fundId)
-                      const isT = t.type === 'transfer'
-                      const isSavings = t.savingsAction != null
-                      return (
-                        <div
-                          key={t.id}
-                          className="row"
-                          onClick={() => {
-                            onClose()
-                            onSelectTx(t)
-                          }}
-                          style={{ cursor: 'pointer', padding: '10px 0' }}
-                        >
-                          <div
-                            className="ico round"
-                            style={{
-                              background: isSavings
-                                ? '#10b98124'
-                                : (c?.color ?? '#64748b') + '28',
-                              position: 'relative',
-                              width: 38,
-                              height: 38,
-                              fontSize: 18,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {isSavings ? (t.savingsGoalIcon || '🎯') : isT ? '🔁' : (c?.icon ?? '❓')}
-                          </div>
-                          <div className="grow" style={{ minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <b style={{ fontSize: 15 }}>
-                                {isSavings
-                                  ? (t.savingsAction === 'allocate' ? `Phân bổ: ${t.savingsGoalName}` : `Rút: ${t.savingsGoalName}`)
-                                  : isT
-                                    ? 'Chuyển quỹ'
-                                    : (c?.name ?? 'Không nhóm')}
-                              </b>
-                              <span className="pill-tag" style={{ fontSize: 12 }}>{fmtDmy(t.date)}</span>
-                            </div>
-                            <small className="mut" style={{ display: 'block', fontSize: 12, marginTop: 2 }}>
-                              {f?.name ?? ''}{t.note ? ' · ' + t.note : ''}
-                            </small>
-                          </div>
-                          <b
-                            className={t.type === 'income' || t.savingsAction === 'allocate' ? 'inc' : t.type === 'expense' ? 'exp' : 'mut'}
-                            style={{ fontSize: 15, flexShrink: 0 }}
-                          >
-                            {money(t.amount)}
-                          </b>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )
-              ) : (
-                <div className="card" style={{ padding: '16px', textAlign: 'center' }}>
-                  <span style={{ fontSize: 28, display: 'block', marginBottom: 6 }}>🔎</span>
-                  <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 4 }}>
-                    Nhập từ khoá để tìm kiếm giao dịch
-                  </div>
-                  <small className="mut">
-                    Có thể tìm theo tên danh mục, ví nguồn, số tiền, ngày giao dịch hoặc nội dung ghi chú.
-                  </small>
+            <div className="card dl-list">
+              {matchedTxs.length === 0 || !cleanQuery ? (
+                <div className="empty" style={{ padding: '20px 0' }}>
+                  {cleanQuery ? `Không có giao dịch nào khớp "${q}"` : 'Nhập tên nhóm, ví, số tiền, ngày hoặc ghi chú để tìm.'}
                 </div>
+              ) : (
+                matchedTxs.map(t => (
+                  <TxRow
+                    key={t.id}
+                    t={t}
+                    cats={cMap}
+                    funds={fMap}
+                    day={fmtDmy(t.date)}
+                    onClick={() => {
+                      onClose()
+                      onSelectTx(t)
+                    }}
+                  />
+                ))
               )}
             </div>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>,
     document.body,

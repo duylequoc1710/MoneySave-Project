@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import SheetHead from './SheetHead'
 
 /** Dòng bấm được trong Cài đặt: biểu tượng, tên, mô tả ngắn. */
 export function SettingsRow({ icon: Icon, color, title, hint, disabled, onClick }: {
@@ -29,14 +30,8 @@ export function SettingsRow({ icon: Icon, color, title, hint, disabled, onClick 
 export function SettingsSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return createPortal(
     <div className="sheetbg" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
-        <div className="ledger-topbar" style={{ marginBottom: 14 }}>
-          <button type="button" className="close-pill-btn" onClick={onClose}>
-            Đóng
-          </button>
-          <b style={{ fontSize: 17 }}>{title}</b>
-          <span style={{ width: 64 }} />
-        </div>
+      <div className="sheet dl" role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
+        <SheetHead title={title} onClose={onClose} />
         {children}
       </div>
     </div>,

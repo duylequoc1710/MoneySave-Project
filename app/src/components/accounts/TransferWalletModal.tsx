@@ -2,6 +2,7 @@ import { useState } from 'react'
 import DateInput from '../DateInput'
 import { InAppSelect, fundsToSelectOptions } from '../InAppSelectModal'
 import { NumericInputBox } from '../Keypad'
+import SheetHead from '../SheetHead'
 import { evaluateKeypadExpression, ymd } from '../../lib'
 import { db, type Category, type Fund } from '../../db'
 
@@ -72,145 +73,87 @@ export function TransferWalletModal({
 
   return (
     <div className="sheetbg" onClick={onClose}>
-      <div className="sheet" onClick={e => e.stopPropagation()}>
-        <div className="ledger-topbar" style={{ marginBottom: 14 }}>
-          <button className="close-pill-btn" onClick={onClose}>
-            Huỷ
-          </button>
-          <b style={{ fontSize: 17 }}>Chuyển Tiền Đến Ví Khác</b>
-          <button className="close-pill-btn" style={{ color: 'var(--acc)' }} onClick={save}>
-            Xong
-          </button>
-        </div>
-
-        <div className="mut" style={{ fontWeight: 600, margin: '8px 4px' }}>
-          Từ
-        </div>
-        <div className="card" style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div>
-            <div className="mut" style={{ fontSize: 12, marginBottom: 6 }}>
-              Số tiền chuyển (₫)
-            </div>
-            <NumericInputBox
-              value={amount}
-              onChange={setAmount}
-              placeholder="0"
-              suffix="₫"
-              variant="box"
-            />
-          </div>
-
-          <div>
-            <div className="mut" style={{ fontSize: 12, marginBottom: 6 }}>
-              Ví nguồn
-            </div>
-            <InAppSelect
-              title="Chọn ví nguồn"
-              value={fromFund?.id ?? fromFundId}
-              options={fundsToSelectOptions(activeFunds)}
-              onChange={v => setFromFundId(Number(v))}
-            />
-          </div>
-
-          <div className="row" style={{ padding: '8px 0' }}>
-            <div className="ico round" style={{ background: '#f9731628', width: 32, height: 32, fontSize: 16 }}>
-              📤
-            </div>
-            <div className="grow">
-              <span>Tiền chuyển đi</span>
-            </div>
-          </div>
-
-          <div className="row" style={{ padding: '6px 0' }}>
-            <div className="ico round" style={{ background: '#64748b22', width: 32, height: 32, fontSize: 15 }}>
-              ☰
-            </div>
-            <div className="grow">
-              <input
-                placeholder="Ghi chú"
-                value={note}
-                onChange={e => setNote(e.target.value)}
-                style={{ background: 'transparent', border: 0, width: '100%', outline: 'none' }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mut" style={{ fontWeight: 600, margin: '12px 4px 8px' }}>
-          Đến
-        </div>
-        <div className="card" style={{ padding: '12px 16px' }}>
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title="Chuyển tiền" onClose={onClose} />
+        <NumericInputBox
+          variant="hero"
+          label="Số tiền chuyển"
+          color="var(--info)"
+          value={amount}
+          onChange={v => {
+            setAmount(v)
+            setErr('')
+          }}
+        />
+        <div className="card dl-rows">
           <InAppSelect
-            title="Chọn Ví nhận"
+            label="Từ ví"
+            title="Chọn ví nguồn"
+            value={fromFund?.id ?? fromFundId}
+            options={fundsToSelectOptions(activeFunds)}
+            onChange={v => setFromFundId(Number(v))}
+          />
+          <InAppSelect
+            label="Đến ví"
+            title="Chọn ví nhận"
             value={toFundId === '' ? 0 : Number(toFundId)}
             options={fundsToSelectOptions(
               activeFunds.filter(f => f.id !== fromFundId),
               undefined,
-              { emptyOption: { value: 0, label: '— Chọn Ví nhận —', icon: '👛' } }
+              { emptyOption: { value: 0, label: 'Chọn ví nhận', icon: '👛' } }
             )}
-            onChange={v => setToFundId(v === 0 ? '' : Number(v))}
+            onChange={v => {
+              setToFundId(v === 0 ? '' : Number(v))
+              setErr('')
+            }}
           />
+          <DateInput label="Ngày" value={date} onChange={setDate} />
+          <label className="dl-row">
+            <span className="lb">Ghi chú</span>
+            <input value={note} onChange={e => setNote(e.target.value)} placeholder="VD: Góp tiền nhà" />
+          </label>
         </div>
-
-        <div className="mut" style={{ fontWeight: 600, margin: '12px 4px 8px' }}>
-          Tuỳ chọn
-        </div>
-        <div className="card" style={{ padding: '4px 16px' }}>
-          <div className="row" style={{ alignItems: 'center', padding: '6px 0' }}>
-            <div className="grow">
-              <DateInput
-                value={date}
-                onChange={setDate}
-                style={{ width: '100%' }}
-              />
-            </div>
-          </div>
-
-          <div className="row" style={{ alignItems: 'center' }}>
-            <div className="grow">
-              <div style={{ fontWeight: 500, fontSize: 16 }}>Không tính vào báo cáo</div>
-              <small className="mut" style={{ whiteSpace: 'normal' }}>
-                Giao dịch chuyển và nhận sẽ được loại khỏi báo cáo ở cả hai ví
-              </small>
-            </div>
+        <div className="card dl-rows">
+          <div className="dl-row">
+            <span className="vl l">
+              Không tính vào báo cáo<small>Áp dụng cho cả hai ví</small>
+            </span>
             <button
               type="button"
               className={`ios-switch ${excludeFromReport ? 'on' : ''}`}
+              aria-pressed={excludeFromReport}
               onClick={() => setExcludeFromReport(v => !v)}
               aria-label="Không tính vào báo cáo"
             />
           </div>
-
-          <div className="row" style={{ alignItems: 'center' }}>
-            <div className="grow">
-              <div style={{ fontWeight: 500, fontSize: 16 }}>Thêm phí chuyển khoản</div>
-            </div>
+          <div className="dl-row">
+            <span className="vl l">
+              Có phí chuyển khoản<small>Ghi thêm một khoản chi</small>
+            </span>
             <button
               type="button"
               className={`ios-switch ${addFee ? 'on' : ''}`}
+              aria-pressed={addFee}
               onClick={() => setAddFee(v => !v)}
-              aria-label="Thêm phí chuyển khoản"
+              aria-label="Có phí chuyển khoản"
             />
           </div>
-
           {addFee && (
-            <div style={{ padding: '8px 0 12px' }}>
-              <div className="mut" style={{ fontSize: 12, marginBottom: 6 }}>
-                Phí chuyển khoản (₫)
-              </div>
-              <NumericInputBox
-                variant="field"
-                placeholder="VD: 3,300"
-                value={feeAmount}
-                onChange={setFeeAmount}
-                suffix="₫"
-                suggestions={[1100, 2200, 3300, 5500, 11000]}
-              />
-            </div>
+            <NumericInputBox
+              variant="row"
+              label="Phí"
+              value={feeAmount}
+              onChange={setFeeAmount}
+              suggestions={[1100, 2200, 3300, 5500, 11000]}
+            />
           )}
         </div>
-
-        {err && <p className="exp" style={{ marginTop: 8 }}>{err}</p>}
+        <div className="dl-foot">
+          {err && <p className="exp" role="alert">{err}</p>}
+          <button type="button" className="btn pri" onClick={save}>
+            Chuyển tiền
+          </button>
+        </div>
       </div>
     </div>
   )

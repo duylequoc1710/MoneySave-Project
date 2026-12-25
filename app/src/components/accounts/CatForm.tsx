@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { db, type Category, type Fund } from '../../db'
 import { InAppSelect, fundsToSelectOptions } from '../InAppSelectModal'
+import SheetHead from '../SheetHead'
 import { Colors } from './Colors'
 
 export function CatForm({
@@ -62,156 +63,107 @@ export function CatForm({
 
   return (
     <div className="sheetbg" onClick={onClose}>
-      <div className="sheet" onClick={e => e.stopPropagation()}>
-        <h1>{c.id ? 'Sửa nhóm' : 'Thêm nhóm'}</h1>
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title={c.id ? 'Sửa nhóm' : 'Thêm nhóm'} onClose={onClose} />
         {!c.id && (
           <div className="seg">
             {(['expense', 'income'] as const).map(t => (
               <button
                 key={t}
+                type="button"
                 className={v.type === t ? 'on' : ''}
                 onClick={() => {
                   setV({ ...v, type: t, parentId: null })
                   setSelectedChildIds([])
                 }}
               >
-                {t === 'expense' ? 'Chi' : 'Thu'}
+                {t === 'expense' ? 'Chi tiêu' : 'Thu nhập'}
               </button>
             ))}
           </div>
         )}
-        <label className="fld">
-          <span>Tên nhóm</span>
-          <input value={v.name} onChange={e => setV({ ...v, name: e.target.value })} />
-        </label>
-        <label className="fld">
-          <span>Biểu tượng (emoji)</span>
-          <input value={v.icon} onChange={e => setV({ ...v, icon: e.target.value })} />
-        </label>
-
-        {/* Cấu hình Nhóm cha & Nhóm con */}
-        <div className="fld">
-          <span>Thuộc nhóm cha (Tùy chọn)</span>
+        <div className="card rp-hero" style={{ '--tone': v.color } as CSSProperties}>
+          <div className="dl-id">
+            <span className="ico round" style={{ background: v.color + '28' }}>{v.icon || '🏷️'}</span>
+            <span>
+              <strong>{v.name || 'Nhóm mới'}</strong>
+              <small>{v.type === 'expense' ? 'Khoản chi tiêu' : 'Khoản thu nhập'}</small>
+            </span>
+          </div>
+          <Colors v={v.color} on={col => setV({ ...v, color: col })} />
+        </div>
+        <div className="card dl-rows">
+          <label className="dl-row">
+            <span className="lb">Tên</span>
+            <input value={v.name} onChange={e => setV({ ...v, name: e.target.value })} placeholder="VD: Ăn sáng" />
+          </label>
+          <label className="dl-row">
+            <span className="lb">Biểu tượng</span>
+            <input value={v.icon} onChange={e => setV({ ...v, icon: e.target.value })} />
+          </label>
           <InAppSelect<number>
-            title="Chọn nhóm cha đại diện"
+            label="Nằm trong nhóm"
+            title="Chọn nhóm cha"
             value={v.parentId ?? 0}
             options={[
-              {
-                value: 0,
-                label: '(Không có - Đây là nhóm cha độc lập)',
-                icon: '📂',
-                subLabel: 'Nhóm cấp 1 hiển thị độc lập',
-              },
+              { value: 0, label: 'Không', icon: '📂', subLabel: 'Là nhóm riêng, có thể chứa nhóm con' },
               ...potentialParents
                 .filter(p => p.id != null)
-                .map(p => ({
-                  value: p.id!,
-                  label: p.name,
-                  icon: p.icon,
-                  color: p.color,
-                  subLabel: 'Nhóm cha đại diện',
-                })),
+                .map(p => ({ value: p.id!, label: p.name, icon: p.icon, color: p.color })),
             ]}
             onChange={nextVal => setV({ ...v, parentId: nextVal === 0 ? null : Number(nextVal) })}
           />
-        </div>
-
-        {/* Nếu đây là nhóm cha: hiển thị checklist để chọn nhanh các nhóm con */}
-        {!v.parentId && candidatesForChildren.length > 0 && (
-          <div
-            style={{
-              margin: '8px 0 14px',
-              padding: 12,
-              background: 'var(--bg)',
-              borderRadius: 12,
-              border: '1px solid var(--bd)',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <b style={{ fontSize: 13 }}>📂 Gán các nhóm con vào nhóm này:</b>
-              <small className="mut">{selectedChildIds.length} nhóm đã chọn</small>
-            </div>
-            <p className="mut" style={{ fontSize: 12, margin: '0 0 8px' }}>
-              Tick chọn các nhóm chi tiêu sẽ nằm dưới nhóm đại diện này:
-            </p>
-            <div
-              style={{
-                maxHeight: 160,
-                overflowY: 'auto',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
-                gap: 6,
-              }}
-            >
-              {candidatesForChildren.map(other => {
-                const isChecked = selectedChildIds.includes(other.id!)
-                return (
-                  <label
-                    key={other.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '6px 8px',
-                      borderRadius: 8,
-                      background: isChecked ? 'rgba(43, 194, 85, 0.15)' : 'transparent',
-                      border: isChecked ? '1px solid var(--acc)' : '1px solid var(--bd)',
-                      fontSize: 13,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => {
-                        setSelectedChildIds(prev =>
-                          isChecked ? prev.filter(x => x !== other.id) : [...prev, other.id!]
-                        )
-                      }}
-                    />
-                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {other.icon} {other.name}
-                    </span>
-                  </label>
-                )
-              })}
-            </div>
-          </div>
-        )}
-
-        <div className="fld">
-          <span>Gán mặc định vào Quỹ / Thẻ</span>
           <InAppSelect<number>
-            title="Gán mặc định vào Quỹ / Thẻ"
+            label="Ví mặc định"
+            title="Chọn ví / thẻ mặc định"
             value={v.fundId ?? 0}
             options={fundsToSelectOptions(funds, undefined, {
-              emptyOption: {
-                value: 0,
-                label: 'Không gán mặc định',
-                icon: '➖',
-                subLabel: 'Giữ nguyên quỹ đang chọn khi thêm giao dịch',
-              },
+              emptyOption: { value: 0, label: 'Không gán', icon: '➖', subLabel: 'Giữ ví đang chọn khi thêm giao dịch' },
             })}
             onChange={nextVal => setV({ ...v, fundId: nextVal === 0 ? null : Number(nextVal) })}
           />
         </div>
-        <Colors v={v.color} on={col => setV({ ...v, color: col })} />
-        <div style={{ display: 'flex', gap: 8 }}>
-          {c.id && (
-            <button
-              className="btn dng"
-              onClick={() => {
-                onDel(c)
-                onClose()
-              }}
-            >
-              Xoá
-            </button>
-          )}
-          <button className="btn" style={{ flex: 1 }} onClick={onClose}>
-            Huỷ
+
+        {/* Nhóm cha: chạm để gom các nhóm con vào */}
+        {!v.parentId && candidatesForChildren.length > 0 && (
+          <>
+            <div className="rp-head">
+              <b>Nhóm con</b>
+              <small className="mut">Đã chọn {selectedChildIds.length}</small>
+            </div>
+            <div className="quick-cats dl-chips">
+              {candidatesForChildren.map(other => {
+                const isChecked = selectedChildIds.includes(other.id!)
+                return (
+                  <button
+                    key={other.id}
+                    type="button"
+                    className={isChecked ? 'on' : ''}
+                    aria-pressed={isChecked}
+                    onClick={() => setSelectedChildIds(prev => (isChecked ? prev.filter(x => x !== other.id) : [...prev, other.id!]))}
+                  >
+                    {other.icon} {other.name}
+                  </button>
+                )
+              })}
+            </div>
+          </>
+        )}
+
+        {c.id && (
+          <button
+            type="button"
+            className="ov-link exp dl-full"
+            onClick={() => {
+              onDel(c)
+              onClose()
+            }}
+          >
+            Xoá nhóm này
           </button>
-          <button className="btn pri" style={{ flex: 2 }} onClick={save}>
+        )}
+        <div className="dl-foot">
+          <button type="button" className="btn pri" disabled={!v.name.trim()} onClick={save}>
             Lưu
           </button>
         </div>
