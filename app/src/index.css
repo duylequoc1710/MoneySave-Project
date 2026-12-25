@@ -445,18 +445,6 @@ h2 {
   height: 44px;
   transform: translate(-50%, -50%);
 }
-.ml-balance-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-.ml-total-num {
-  white-space: nowrap;
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
 .icon-btn {
   background: transparent;
   border: 0;
@@ -529,24 +517,13 @@ h2 {
 .mut {
   color: var(--mut);
 }
-.ring-badge {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 4px solid var(--exp);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 14px;
-  margin: 0 auto;
-}
 .report-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-bottom: 1px solid var(--bd);
   margin-bottom: 12px;
 }
-.report-tab {
+.report-tabs .report-tab {
   padding: 4px 8px 10px;
   cursor: pointer;
   border-bottom: 2px solid transparent;
@@ -558,37 +535,11 @@ h2 {
 .report-tab b {
   font-size: 18px;
 }
-.report-tab.active-exp {
+.report-tabs .active-exp {
   border-bottom-color: var(--exp);
 }
-.report-tab.active-inc {
+.report-tabs .active-inc {
   border-bottom-color: var(--info);
-}
-.trend-callout {
-  background: color-mix(in srgb, var(--fg) 7%, transparent);
-  border-radius: 12px;
-  padding: 8px 12px;
-  margin-bottom: 8px;
-  font-size: 13px;
-}
-.report-BottomNav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-  padding-top: 6px;
-}
-.dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--bd);
-  margin: 0 4px;
-  cursor: pointer;
-}
-.dot.on {
-  background: var(--fg);
 }
 /* Ledger MoneySave styles */
 .ledger-topbar {
@@ -660,9 +611,6 @@ h2 {
 @media (max-width: 390px) {
   main {
     padding: 12px 12px calc(170px + env(safe-area-inset-bottom));
-  }
-  .ml-total-num {
-    font-size: 24px;
   }
   .nav a {
     font-size: 12px;
@@ -1279,25 +1227,8 @@ h2 {
   font-size: 20px;
   cursor: pointer;
 }
-.spendable-btn {
-  display: block;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--txt);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-}
 .spend-row small {
   white-space: normal;
-}
-.spendable-btn > * {
-  display: flex;
-  align-items: center;
-  gap: 2px;
 }
 .ledger-actions {
   display: grid;
@@ -1329,6 +1260,7 @@ h2 {
   min-height: 44px;
 }
 .rp-link small,
+.ov-hero small,
 .rp-tile small {
   display: block;
   color: var(--mut);
@@ -1369,7 +1301,7 @@ h2 {
 .rp-pig-row .rp-track {
   background: color-mix(in srgb, var(--acc) 45%, var(--card));
 }
-.rp-pig-row .rp-track > div {
+.rp-pig-row .rp-track > :first-child {
   background: color-mix(in srgb, var(--fg) 55%, var(--card));
 }
 .rp-pig-row .rp-track > .over {
@@ -1461,6 +1393,129 @@ h2 {
 .rp-legend i {
   left: 4px;
   top: 2px;
+}
+/* Trang Tổng quan – dùng lại khung rp-* của trang Báo cáo */
+.ov-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+.ov-top > div {
+  display: flex;
+}
+.ov-hero {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.ov-link {
+  background: none;
+  border: 0;
+}
+.ov-pace {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ov-pace small,
+.ov-legend small {
+  font-size: 13px;
+}
+.ov-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.ov-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.ov-tip .rp-link {
+  flex: 1;
+}
+.ov-tip b {
+  font-size: 14px;
+}
+.ov-row + .ov-row {
+  border-top: 1px solid var(--bd);
+}
+.si-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 14px;
+}
+.si-facts > div + div {
+  border-top: 1px solid var(--bd);
+}
+.si-facts b {
+  white-space: nowrap;
+}
+.si-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.si-row .rp-name {
+  white-space: nowrap;
+}
+.si-row small {
+  font-size: 13px;
+}
+.si-row .btn {
+  flex: none;
+  white-space: nowrap;
+}
+/* Trang Cài đặt: dòng bấm được */
+.set-row {
+  width: 100%;
+  background: none;
+  border-width: 0 0 1px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.set-snap {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+.set-row small,
+.set-snap small {
+  white-space: normal;
+}
+.set-snap b {
+  display: block;
+}
+.set-snap b:not(.set-email)::first-letter {
+  text-transform: uppercase;
+}
+.set-email {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ov-due {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
 }
 .group-stat-box {
   background: color-mix(in srgb, var(--fg) 6%, transparent);

@@ -403,6 +403,13 @@ export function formatKeypadDisplay(raw: string): string {
 export const ymd = (d: Date) => format(d, 'yyyy-MM-dd')
 export const monthKey = (d: Date) => format(d, 'yyyy-MM')
 export const monthLabel = (d: Date) => format(d, 'MM/yyyy')
+/** Thời điểm ngắn: "hôm nay 14:39", "24/12 08:12", khác năm nay → "24/12/2025 08:12". */
+export function viDateTime(ms: number, now = new Date()): string {
+  const d = new Date(ms)
+  const day = ymd(d) === ymd(now) ? 'hôm nay' : format(d, d.getFullYear() === now.getFullYear() ? 'dd/MM' : 'dd/MM/yyyy')
+  return `${day} ${format(d, 'HH:mm')}`
+}
+
 /** Chuyển 'YYYY-MM-DD' (lưu trữ) sang 'dd/MM/yyyy' (hiển thị) */
 export const fmtDmy = (s: string) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)

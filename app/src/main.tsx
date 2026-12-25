@@ -77,6 +77,8 @@ document.addEventListener('visibilitychange', () => {
 // nếu seed/định kỳ ghi dữ liệu sau khi hook đã gắn, máy sẽ bị coi là "vừa chỉnh sửa" và có thể đẩy
 // dữ liệu cũ/mặc định đè lên Cloud. Snapshot hằng ngày chỉ tốn thời gian 1 lần/ngày.
 async function initApp() {
+  // Chỉ bản xem thử theo nhánh trên Vercel (tên miền có "-git-claude-"): nạp dữ liệu mẫu, cắt mạng tới tài khoản thật
+  if (/-git-claude-.*\.vercel\.app$/.test(location.hostname)) await (await import('./previewDemo')).setupPreviewDemo()
   await seedIfEmpty()
   // Bản sao an toàn hằng ngày (trước khi bất kỳ tiến trình tự động nào ghi dữ liệu)
   await ensureDailySnapshot(() => exportAll())

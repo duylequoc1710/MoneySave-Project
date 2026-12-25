@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { pickSnapshotToReplace } from './safetyBackup.ts'
+import { pickSnapshotsToPrune, pickSnapshotToReplace } from './safetyBackup.ts'
 import { describeBackup } from './db.ts'
 
 describe('Bản sao an toàn: gộp theo ngày (pickSnapshotToReplace)', () => {
@@ -22,6 +22,24 @@ describe('Bản sao an toàn: gộp theo ngày (pickSnapshotToReplace)', () => {
   it('Bản "event" (khôi phục/xoá sạch) luôn tạo mới; bản cũ không có kind không bao giờ bị ghi đè', () => {
     assert.equal(pickSnapshotToReplace([{ id: 1, createdAt: morning, kind: 'event' }], 'event', now), null)
     assert.equal(pickSnapshotToReplace([{ id: 1, createdAt: morning }], 'sync', now), null)
+  })
+})
+
+describe('Bản sao an toàn: dọn bản cũ (pickSnapshotsToPrune)', () => {
+  const now = new Date(2026, 11, 25, 15, 0).getTime()
+  const at = (days: number, id: number) => ({ id, createdAt: now - days * 86400_000 })
+  it('Quá 14 ngày thì dọn, bản trong 14 ngày thì giữ', () => {
+    const list = [0, 1, 2, 3, 4, 5, 14, 15, 40].map((d, i) => at(d, i + 1))
+    assert.deepEqual(pickSnapshotsToPrune(list, now), [8, 9])
+  })
+  it('Luôn giữ 5 bản mới nhất dù rất cũ, không phụ thuộc thứ tự đầu vào', () => {
+    const old = [90, 30, 70, 50, 60, 40, 80].map((d, i) => at(d, i + 1))
+    assert.deepEqual(pickSnapshotsToPrune(old, now), [7, 1])
+    assert.deepEqual(pickSnapshotsToPrune(old.slice(0, 5), now), [])
+  })
+  it('Trong 14 ngày vẫn tối đa 15 bản', () => {
+    const list = Array.from({ length: 18 }, (_, i) => at(i / 2, i + 1))
+    assert.deepEqual(pickSnapshotsToPrune(list, now), [16, 17, 18])
   })
 })
 

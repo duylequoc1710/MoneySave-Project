@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
 - 2026-12-25-01 – Phiên 2026-12-25-01 – MoneySave · Opus 10 · Chỉnh nhỏ giao diện
 - 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)
 - 2026-12-23-03 – Phiên 2026-12-23-03 – MoneySave · Opus 09 · kit 2.5, rà giao diện
@@ -26,6 +27,19 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
+
+1. v2.21.0 (PR #13), PO nói "merge" 25/12: Tổng quan theo kiểu trang Báo cáo, Smart Insights dạng "nhãn – số", Cài đặt gọn. Không đổi cách tính tiền, không đổi schema.
+2. PO duyệt xoá bản sao an toàn trên máy cũ hơn 14 ngày (tối đa 15, luôn giữ 5 bản mới nhất): `pickSnapshotsToPrune`, FR-63/T-50. Drive vẫn giữ 30 bản.
+3. Bản xem thử theo nhánh (`previewDemo.ts`): chỉ chạy ở tên miền `-git-claude-`, tự nạp dữ liệu mẫu, chặn kết nối tài khoản thật.
+4. **Lưu ý cho AI tiếp theo:**
+   - Waiting on PO: real Google Drive backup + restore from the new Settings layout; "Còn tiêu được" vs real numbers (T-46/T-47); Drive reminder on two devices (T-43..T-45).
+   - Not tested here: real iPhone, real Drive, live Vercel site (host blocked by the cloud network).
+   - Vercel posted no commit status on any PR #13 push although earlier PRs had one; `main` had one. Cause unknown.
+   - Not fixed: date+time truncated in "Giao dịch gần đây" on phones; some hints ellipsised at 320px.
+   - One screen per slice, mock-up first. Remaining screens in old style: Ledger, Accounts, Budgets.
+5. Đo: khởi động ~90k · đỉnh ~356k · compact 1 · cache 97.6% · chi phí quy đổi 1909k · ghi lại cache 0 lần · subagent 0 lần · effort medium · làm 46 phút · suite < 1 phút. Giao việc: Sonnet 0, Haiku 0.
 
 ## 2026-12-25-01 – Phiên 2026-12-25-01 – MoneySave · Opus 10 · Chỉnh nhỏ giao diện
 
