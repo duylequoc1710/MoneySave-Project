@@ -4,6 +4,12 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.24.0] – 2026-12-25
+### 🧾 Khoản cân đối số dư không lẫn vào danh sách
+- Khoản thu/chi bật "Không tính vào báo cáo" không còn hiện trong danh sách ngày của Sổ giao dịch và "Giao dịch gần đây"; tổng từng ngày cũng không cộng.
+- Cuối Sổ giao dịch có mục "Không tính vào báo cáo (n) · Xem" để tra, sửa, xoá. Khi tìm kiếm, mục này tự mở.
+- Chuyển tiền và tiết kiệm vẫn hiện như cũ. Số dư, báo cáo và dữ liệu đã lưu không đổi.
+
 ## [v2.23.0] – 2026-12-25
 ### 🎨 Hộp thoại theo kiểu mới (PO duyệt bản dựng)
 - **Thêm / sửa giao dịch**: số tiền trong thẻ lớn, nhóm – ví – ngày – ghi chú thành các dòng trong một khung. Định kỳ, không tính vào báo cáo, phí chuyển khoản gom vào "Tuỳ chọn thêm"; đang gập vẫn ghi rõ tuỳ chọn nào đang bật. Nút Lưu bám đáy.

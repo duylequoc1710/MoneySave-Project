@@ -472,6 +472,11 @@ export function filterReportableTxs(txs: Tx[], funds: Fund[], fundFilter = 0): T
   })
 }
 
+/** Khoản thu/chi cân đối số dư (bật "Không tính vào báo cáo"): ẩn khỏi danh sách giao dịch, số dư vẫn tính. Chuyển tiền và tiết kiệm không thuộc loại này. */
+export function isBalanceAdjustment(t: Tx): boolean {
+  return t.type !== 'transfer' && !!t.excludeFromReport
+}
+
 /** Tiền vào / tiền ra từng ngày (bỏ chuyển quỹ, vì không làm đổi tổng tiền). Truyền vào giao dịch đã lọc bằng filterReportableTxs. */
 export function dailyFlow(txs: Tx[], month: string): Map<string, { inc: number; exp: number }> {
   const m = new Map<string, { inc: number; exp: number }>()

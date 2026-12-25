@@ -14,6 +14,7 @@ import {
   computeTotalBalance,
   effectOn,
   filterReportableTxs,
+  isBalanceAdjustment,
   getIncludedFunds,
   groupCategoriesHierarchy,
   getCategoryFullName,
@@ -242,6 +243,14 @@ describe('Tính năng Ví: Không tính vào tổng (excludeFromTotal) & Không 
     // Nhưng khi xem báo cáo của riêng ví Investing (fundFilter = 2) thì giao dịch id=2 được hiển thị
     const reportInvesting = filterReportableTxs(txs, funds, 2)
     assert.deepEqual(reportInvesting.map(t => t.id), [2])
+  })
+
+  it('Chỉ ẩn khoản thu/chi cân đối số dư khỏi danh sách; chuyển tiền và tiết kiệm vẫn hiện, số dư giữ nguyên', () => {
+    const transfer: Tx = { ...txs[0], id: 4, type: 'transfer', toFundId: 2, excludeFromReport: true }
+    const saving: Tx = { ...transfer, id: 5, toFundId: 1, savingsAction: 'allocate' }
+    const all = [...txs, transfer, saving]
+    assert.deepEqual(all.filter(isBalanceAdjustment).map(t => t.id), [3])
+    assert.equal(computeTotalBalance(funds, all, 0), 59_871_584) // vẫn cộng khoản điều chỉnh 1,871,584
   })
 })
 

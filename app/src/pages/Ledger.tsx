@@ -11,6 +11,7 @@ import {
   getMonthTabLabel,
   getFlowFundIds,
   getIncludedFunds,
+  isBalanceAdjustment,
   money,
   moneySigned,
   monthLabel,
@@ -43,6 +44,7 @@ export default function Ledger() {
   }))
   const [showTimeModal, setShowTimeModal] = useState(false)
   const [q, setQ] = useState('')
+  const [showAdjust, setShowAdjust] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
   const [fundFilter, setFundFilter] = useState(0) // 0 = Tổng cộng
   const [viewingTx, setViewingTx] = useState<Tx | null>(null)
@@ -143,12 +145,14 @@ export default function Ledger() {
     )
   }, [allTxs, from, to, activeFundIds, flowFundIds, fundFilter, q, cMap])
 
-  const days = useMemo(() => {
+  const { days, adjustments } = useMemo(() => {
     const m = new Map<string, Tx[]>()
     const sorted = [...shown].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
-    sorted.forEach(t => m.set(t.date, [...(m.get(t.date) ?? []), t]))
-    return [...m.entries()]
+    sorted.filter(t => !isBalanceAdjustment(t)).forEach(t => m.set(t.date, [...(m.get(t.date) ?? []), t]))
+    return { days: [...m.entries()], adjustments: sorted.filter(isBalanceAdjustment) }
   }, [shown])
+  // Đang tìm kiếm thì mở sẵn, để không báo thiếu kết quả
+  const adjustOpen = showAdjust || !!q
 
   const tabLeft = addMonths(cur, -1)
   const tabCenter = cur
@@ -362,7 +366,7 @@ export default function Ledger() {
           </div>
         </div>
 
-        {days.length === 0 && (
+        {shown.length === 0 && (
           <EmptyState
             icon={ReceiptText}
             title={`Chưa có giao dịch (${resolvedRange.label})`}
@@ -392,6 +396,27 @@ export default function Ledger() {
             </section>
           )
         })}
+
+        {/* Khoản cân đối số dư: không lẫn vào danh sách ngày, vẫn tra và sửa được ở đây */}
+        {adjustments.length > 0 && (
+          <section>
+            <div className="rp-head lg-day">
+              <b className="mut">Không tính vào báo cáo ({adjustments.length})</b>
+              {!q && (
+                <button type="button" className="link-green ov-link" aria-expanded={adjustOpen} onClick={() => setShowAdjust(v => !v)}>
+                  {adjustOpen ? 'Ẩn' : 'Xem'}
+                </button>
+              )}
+            </div>
+            {adjustOpen && (
+              <div className="card" style={{ padding: '2px 14px' }}>
+                {adjustments.map(t => (
+                  <TxRow key={t.id} t={t} cats={cMap} funds={fMap} day={fmtDmy(t.date).slice(0, from.slice(0, 4) === to.slice(0, 4) ? 5 : 10)} onClick={() => setViewingTx(t)} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       {viewingTx && (
