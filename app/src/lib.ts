@@ -32,6 +32,8 @@ export function applyTheme(mode: ThemeMode) {
   }
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', mode)
+    // Báo trình duyệt giao diện đang dùng để phần khung ngoài trang (dải điều hướng Android) có thể theo
+    document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!.content = mode === 'system' ? 'dark light' : mode
   }
 }
 

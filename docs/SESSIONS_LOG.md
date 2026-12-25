@@ -34,12 +34,16 @@
 
 1. Cùng PR #18 (v2.25.0): bàn phím số không mất số, rung nhẹ, phản hồi khi chạm (FR-69/T-57). PO nói "merge" 25/12.
 2. Màu Android: app được cài từ Samsung Internet (S25 Ultra), chế độ tối của trình duyệt này ép tối trang; PO xác nhận "màu đã đúng" (25/12). Không sửa code.
-3. **Lưu ý cho AI tiếp theo:**
+3. v2.25.1 (PR #19), PO nói "merge" 25/12: dải điều hướng dưới đáy Android theo giao diện tối (FR-70/T-58). Phần Samsung Internet là phép thử, chưa xác nhận.
+4. **Lưu ý cho AI tiếp theo:**
+   - **White bottom strip (PO, S25 Ultra, Samsung Internet with its dark mode Off, app on "Tối"):** strip is #f6f6f6, matching neither manifest colour (black background, green theme at that time) nor any page colour. v2.25.1 sets `<meta name="color-scheme">` to the chosen theme; no Samsung documentation found, so it may do nothing. If PO says it is still white, do not guess again: tell PO Samsung Internet does not let the app change it and suggest installing from Chrome (data is per browser: sign in, sync, compare counts first). Do not use `display: fullscreen` (hides the status bar).
+   - Chrome >= 156 paints that strip from the manifest `theme_color` (reports from other projects, not checked on a device here), hence black; the status bar follows `<meta name="theme-color">` (still green).
    - PR #18 is merged. Waiting on PO: try fast typing and vibration on the real S25 Ultra. No automated keypad test in the repo yet (checked with a throwaway Playwright script).
    - Android colours are solved (Samsung Internet dark mode, see the 2026-12-25-03 entry). No app code change; try the touch fixes in Samsung Internet too.
    - An `@supports not (color-mix)` fallback was built, matched the normal colours in a simulated old engine, then dropped before commit: PO runs Chrome 159, so it fixed nothing. Do not rebuild it unless a real old device shows up.
    - Keypad digits act on `pointerdown`; XONG and suggestion chips stay on `click` on purpose (closing on pointerdown lets the tap fall through to the form).
    - Clickable elements that are not `button`/`a`/`role=button` need class `tap` for press feedback.
+5. Đo: khởi động ~90k · đỉnh ~299k · compact 0 · cache 98.3% · chi phí quy đổi 1473k · ghi lại cache 0 lần (0 sau nghỉ, 0k) · subagent 2 lần (4k) · effort medium:58 · làm 20 phút. suite < 1 phút. Giao việc: Sonnet 0, Haiku 0.
 
 ## 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
 
