@@ -308,7 +308,7 @@ export default function Ledger() {
         </div>
       ) : (
         <div className="active-range-banner">
-          <span onClick={() => setShowTimeModal(true)} style={{ cursor: 'pointer' }}>
+          <span className="tap" onClick={() => setShowTimeModal(true)} style={{ cursor: 'pointer' }}>
             <CalendarDays size="1.1em" /> Khoảng lọc: <b>{resolvedRange.label}</b>
           </span>
           <button

@@ -506,7 +506,7 @@ export default function PeriodReport({
       </div>
     ) : (
       <div className="active-range-banner">
-        <span onClick={() => setShowTimeModal(true)} style={{ cursor: 'pointer' }}>
+        <span className="tap" onClick={() => setShowTimeModal(true)} style={{ cursor: 'pointer' }}>
           📅 <b>{resolvedRange.label}</b>
         </span>
         <button
@@ -596,7 +596,7 @@ export default function PeriodReport({
                 return (
                   <div key={b.label} style={{ borderBottom: '1px solid var(--bd)' }}>
                     <div
-                      className="row"
+                      className="row tap"
                       style={{ borderBottom: 0, cursor: 'pointer', alignItems: 'flex-start' }}
                       onClick={() => setExpandedKey(isOpen ? null : key)}
                     >
@@ -627,7 +627,7 @@ export default function PeriodReport({
                                 key={t.id}
                                 onClick={() => setViewingTx(t)}
                                 style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '6px 0', cursor: 'pointer' }}
-                                className="mut"
+                                className="mut tap"
                               >
                                 <span>
                                   {cMap.get(t.categoryId ?? -1)?.name ?? 'Giao dịch'} {t.note ? `(${t.note})` : ''}
@@ -791,7 +791,7 @@ export default function PeriodReport({
                     return (
                       <div key={c.id} style={{ borderBottom: '1px solid var(--bd)' }}>
                         <div
-                          className="row"
+                          className="row tap"
                           style={{ borderBottom: 0, cursor: 'pointer' }}
                           onClick={() => setExpandedKey(isOpen ? null : key)}
                         >
@@ -892,7 +892,7 @@ export default function PeriodReport({
                     return (
                       <div key={b.label} style={{ borderBottom: '1px solid var(--bd)' }}>
                         <div
-                          className="row"
+                          className="row tap"
                           style={{ borderBottom: 0, cursor: 'pointer' }}
                           onClick={() => setExpandedKey(isOpen ? null : key)}
                         >
@@ -1212,6 +1212,7 @@ export default function PeriodReport({
                   const f = fMap.get(t.fundId)
                   return (
                     <div
+                      className="tap"
                       key={t.id}
                       onClick={() => setViewingTx(t)}
                       style={{

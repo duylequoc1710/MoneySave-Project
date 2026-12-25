@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
 - 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
 - 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
 - 2026-12-25-01 – Phiên 2026-12-25-01 – MoneySave · Opus 10 · Chỉnh nhỏ giao diện
@@ -28,6 +29,16 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
+
+1. Cùng PR #18 (v2.25.0): bàn phím số không mất số, rung nhẹ, phản hồi khi chạm (FR-69/T-57). **PO: chưa merge.**
+2. Màu Android: PO xác nhận điện thoại ép tối trang. Chưa sửa code.
+3. **Lưu ý cho AI tiếp theo:**
+   - PO's reply on the 4 switch-off steps arrived with the placeholder unfilled ("<bước nào có tác dụng / chưa được>"). Ask for the result again before writing any colour code.
+   - An `@supports not (color-mix)` fallback was built, matched the normal colours in a simulated old engine, then dropped before commit: PO runs Chrome 159, so it fixed nothing. Do not rebuild it unless a real old device shows up.
+   - Keypad digits act on `pointerdown`; XONG and suggestion chips stay on `click` on purpose (closing on pointerdown lets the tap fall through to the form).
+   - Clickable elements that are not `button`/`a`/`role=button` need class `tap` for press feedback.
 
 ## 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
 

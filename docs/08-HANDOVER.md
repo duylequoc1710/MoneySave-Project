@@ -51,7 +51,8 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - **[v2.24.0] Ẩn khoản cân đối số dư khỏi danh sách (FR-67):** đã lên `main` (PR #16).
 - **[v2.24.1] Nút trả thẻ chỉ điền phần đến hạn (FR-66):** đã lên `main` (PR #17).
 - **[v2.25.0] Mọi hộp thoại theo kiểu mới (FR-68):** PR #18 (nháp), PO chưa cho merge.
-- **[Chưa làm] Cảm giác chạm (PO báo 25/12):** bàn phím số mất số khi bấm nhanh, rung nhẹ, phản hồi khi chạm. (Màu nhạt trên Android: do chế độ tối của Samsung Internet, không phải lỗi app.) Nguyên nhân và cách sửa: mục 2026-12-25-03 trong `docs/SESSIONS_LOG.md`.
+- **[v2.25.0] Cảm giác chạm (FR-69):** bàn phím số, rung nhẹ, phản hồi khi chạm đã xong trong PR #18, chờ PO thử máy Android thật.
+- **[Xong, không phải lỗi app] Màu trên Android:** PO xác nhận 25/12: app được cài từ Samsung Internet (S25 Ultra), chế độ tối của trình duyệt này ép tối trang. Không cần sửa màu.
 - **[v2.23.0] Hộp thoại theo kiểu mới:** PO duyệt bản dựng 25/12, đã lên `main` (PR #15), kèm thẻ quá hạn FR-66.
 - **[v2.22.0] Sổ, Ví, Ngân sách theo kiểu mới:** PO giao "làm tiếp các giao diện cho hoàn thiện rồi merge" 25/12. Cả 5 trang chính đã cùng kiểu; dòng danh sách dùng chung ở `components/ListRows.tsx`. Các hộp thoại (thêm giao dịch, sửa ví, chi tiết thẻ…) chưa làm lại.
 - **[v2.21.0] Tổng quan, Smart Insights, Cài đặt theo kiểu mới:** PO nói "merge" 25/12 (PR #13). Bản sao trên máy chỉ giữ 14 ngày, luôn còn 5 bản (PO duyệt). Chờ PO thử sao lưu/khôi phục Google Drive thật. Bản xem thử theo nhánh tự nạp dữ liệu mẫu, chặn tài khoản thật (`previewDemo.ts`).
