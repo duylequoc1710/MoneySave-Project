@@ -122,8 +122,8 @@ export default function Overview() {
   // Chỉ các ví "Tính vào tổng" (!excludeFromTotal) mới được đưa vào Tổng số dư & Báo cáo tổng hợp
   const includedFunds = useMemo(() => getIncludedFunds(funds, 0).filter(f => !f.archived), [funds])
   const spendable = useMemo(
-    () => computeSpendable(funds, txs, upcomingRecurringTxs(recurrings, funds, txs, ymd(today), ymd(endOfMonth(today))), today),
-    [funds, txs, recurrings, today],
+    () => computeSpendable(funds, txs, upcomingRecurringTxs(recurrings, funds, txs, ymd(today), ymd(endOfMonth(today))), savingsGoals, today),
+    [funds, txs, recurrings, savingsGoals, today],
   )
   const reportableTxs = useMemo(() => filterReportableTxs(txs, funds, 0), [txs, funds])
 

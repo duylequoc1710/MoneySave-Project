@@ -4,6 +4,13 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.20.1] – 2026-12-25
+### 🐷 "Còn tiêu được" trừ cả tiền đã dành tiết kiệm
+- Bảng trừ thêm dòng **Đã dành tiết kiệm** = tiền đã phân bổ cho các mục tiêu, nằm trong ví tính vào tổng. Ví tiết kiệm "Không tính vào tổng" vốn chưa được cộng nên không trừ. Không trừ quá số tiền ví đang có.
+- +1 test → 92/92. Không đổi schema, không sửa giao dịch.
+
+---
+
 ## [v2.20.0] – 2026-12-25
 ### 💰 Tổng quan: "Còn tiêu được" thay "Tổng số dư"
 - Con số to nhất = tiền trong ví − nợ mọi thẻ tín dụng − khoản chi đã ghi trước − khoản định kỳ còn lại trong tháng; âm thì chuyển đỏ. Dưới đó là **Đang có trong ví** (đến hôm nay). Bấm vào để xem bảng trừ.

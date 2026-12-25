@@ -8,6 +8,7 @@ export default function SpendableModal({ data, hidden, onClose }: { data: Spenda
     ['Nợ thẻ tín dụng', 'Mọi thẻ, trả góp chỉ tính kỳ tới', data.cardDebt],
     ['Khoản chi đã ghi trước', 'Giao dịch có ngày sau hôm nay', data.scheduled],
     ['Khoản định kỳ', 'Còn lại trong tháng này', data.recurring],
+    ['Đã dành tiết kiệm', 'Tiền đã phân bổ cho các mục tiêu', data.savings],
   ] as const
   return createPortal(
     <div className="sheetbg" style={{ zIndex: 70 }} onClick={onClose}>

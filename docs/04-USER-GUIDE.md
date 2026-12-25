@@ -121,7 +121,7 @@ Tính năng phân cấp danh mục chi tiêu chuẩn phương pháp quản lý n
 * **Cập nhật app:** app tự kiểm tra và nạp bản mới khi mở hoặc quay lại; nếu vẫn thấy bản cũ, vuốt tắt rồi mở lại.
 
 ## 10. Thẻ tín dụng, đồng bộ & an toàn dữ liệu (2026-10-26)
-* **Còn tiêu được (Tổng quan):** tiền trong ví sau khi trừ nợ thẻ, khoản chi ghi trước và khoản định kỳ còn lại trong tháng. Trả góp chỉ trừ kỳ tới. Bấm vào để xem từng khoản.
+* **Còn tiêu được (Tổng quan):** tiền trong ví sau khi trừ nợ thẻ, khoản chi ghi trước khoản định kỳ còn lại trong tháng và tiền đã dành cho mục tiêu tiết kiệm. Trả góp chỉ trừ kỳ tới. Bấm vào để xem từng khoản.
 * **Thẻ tín dụng + "Không tính vào tổng":** dư nợ thẻ không tính vào số "Tổng cộng" ở Sổ giao dịch, nhưng vẫn được trừ khỏi "Còn tiêu được", và **chi tiêu bằng thẻ vẫn hiện trong báo cáo tổng và Sổ giao dịch**. Khi tất toán thẻ (Chuyển quỹ) khoản tiền mới rời khỏi ví thanh toán.
 * **Chi trong kỳ sao kê:** tính từ sau ngày chốt kỳ trước đến ngày chốt kỳ tới, gồm cả giao dịch bạn đã ghi trước (ví dụ dồn về ngày 01 tháng sau).
 * **Số dư đầu của thẻ:** để **0** nếu chưa nợ, **số âm** nếu đang nợ sẵn. Số dương làm Dư nợ luôn hiện 0 ₫ (app sẽ cảnh báo).
