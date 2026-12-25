@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, Cloud, DatabaseBackup, FileDown, FileSpreadsheet, KeyRound, Lock, LockKeyhole, Moon, Palette, RefreshCw, ScrollText, SearchCheck, ShieldCheck, Smartphone, Sun, Settings as SettingsIcon } from 'lucide-react'
+import { ChevronRight, FileDown, FileSpreadsheet, FileText, FolderPen, KeyRound, LifeBuoy, LogOut, Moon, RefreshCw, SearchCheck, ShieldCheck, Smartphone, Sun, Settings as SettingsIcon, Wrench } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { format } from 'date-fns'
 import { db, type Category, type Fund, type Tx } from '../db'
 import {
   applyTheme,
   buildExcelXml,
   getStoredTheme,
   type ThemeMode,
+  viDateTime,
 } from '../lib'
 import SafetySnapshotsCard from '../components/SafetySnapshotsCard'
 import { canPickSaveFile, downloadFile, getRememberedFileName } from '../backupFile'
 import { runBackup, runRestoreFromFile } from '../components/backupActions'
-import DriveBackupRows from '../components/DriveBackupCard'
+import { DriveBackupRow, DriveDisconnectRow, DriveRestoreRow } from '../components/DriveBackupCard'
+import { SettingsRow, SettingsSheet } from '../components/SettingsRow'
 import { auditData, type DataIssue } from '../dataAudit'
 import {
   subscribeSyncState,
@@ -40,6 +41,7 @@ export default function Settings() {
   })
   const [authUser, setAuthUser] = useState<AuthUser | null>(getAuthUser())
   const [showAuthModal, setShowAuthModal] = useState(false)
+  const [sheet, setSheet] = useState<'account' | 'restore' | 'tools' | null>(null)
   const [auditIssues, setAuditIssues] = useState<DataIssue[] | null>(null)
 
   useEffect(() => {
@@ -53,8 +55,11 @@ export default function Settings() {
   const funds = useLiveQuery(() => db.funds.toArray(), [], NO_FUNDS)
   const cats = useLiveQuery(() => db.categories.toArray(), [], NO_CATS)
   const txs = useLiveQuery(() => db.txs.toArray(), [], NO_TXS)
-  const recurringsCount = useLiveQuery(() => db.recurrings.count(), [], 0)
-  const budgetsCount = useLiveQuery(() => db.budgets.count(), [], 0)
+
+  function closeSheet() {
+    setSheet(null)
+    setAuditIssues(null)
+  }
 
   function handleThemeChange(next: ThemeMode) {
     setTheme(next)
@@ -108,81 +113,41 @@ export default function Settings() {
         <h1 style={{ margin: 0 }}><SettingsIcon size="1em" /> Cài đặt</h1>
       </div>
 
-      {/* 1. TÀI KHOẢN & ĐỒNG BỘ NHIỀU THIẾT BỊ */}
-      <h2><Cloud size="1.1em" /> TÀI KHOẢN & ĐỒNG BỘ</h2>
+      {/* 1. Tài khoản & đồng bộ */}
       <div className="card">
         {authUser ? (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: '50%',
-                  background: 'var(--acc)',
-                  color: 'var(--on-acc)',
-                  fontWeight: 700,
-                  fontSize: 18,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
+          <div className="row" style={{ padding: 0 }}>
+            <button type="button" className="rp-link set-snap" onClick={() => setSheet('account')}>
+              <span className="ico round" style={{ background: 'var(--acc)', color: 'var(--on-acc)', fontWeight: 700 }}>
                 {authUser.email.slice(0, 1).toUpperCase()}
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis' }}>{authUser.email}</div>
-                <div
-                  className={syncSnap.status === 'error' ? 'exp' : syncSnap.status === 'synced' ? 'inc' : 'mut'}
-                  style={{ fontSize: 13, marginTop: 2 }}
-                >
+              </span>
+              <span className="grow">
+                <b className="set-email">{authUser.email}</b>
+                <small className={syncSnap.status === 'error' ? 'exp' : ''}>
                   {syncSnap.status === 'syncing'
-                    ? '🔄 Đang đồng bộ...'
+                    ? 'Đang đồng bộ…'
                     : syncSnap.status === 'error'
-                      ? '⚠️ Đồng bộ lỗi'
+                      ? 'Đồng bộ lỗi'
                       : syncSnap.lastSyncedAt
-                        ? `✅ Đã đồng bộ lúc ${format(new Date(syncSnap.lastSyncedAt), 'HH:mm dd/MM/yyyy')}`
-                        : '⏳ Sẵn sàng đồng bộ'}
-                </div>
-              </div>
-            </div>
-            <small className="mut" style={{ display: 'block', margin: '10px 0', lineHeight: 1.45 }}>
-              Tự động đồng bộ giữa các thiết bị đăng nhập tài khoản này (dữ liệu được mã hoá trước khi gửi lên Cloud).
-            </small>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" className="btn on" style={{ fontSize: 13, padding: '6px 12px' }} onClick={handleSyncNow}>
-                <RefreshCw size="1.1em" /> Đồng bộ ngay
-              </button>
-              <button
-                type="button"
-                className="btn"
-                style={{ fontSize: 13, padding: '6px 12px' }}
-                onClick={() => {
-                  signOutUser()
-                  setSyncMsg('Đã đăng xuất. Dữ liệu vẫn nằm trên máy này (chế độ chỉ lưu trên máy).')
-                }}
-              >
-                Đăng xuất
-              </button>
-            </div>
-          </>
-        ) : (
-          <div style={{ textAlign: 'center', padding: '4px 0' }}>
-            <div style={{ marginBottom: 4 }}><LockKeyhole size={28} className="mut" /></div>
-            <b style={{ fontSize: 15 }}>Chưa đăng nhập – dữ liệu chỉ lưu trên máy này</b>
-            <p className="mut" style={{ fontSize: 13, margin: '4px 0 12px', lineHeight: 1.4 }}>
-              Đăng nhập bằng Email & Mật khẩu để tự động đồng bộ giữa điện thoại và máy tính.
-            </p>
-            <button
-              type="button"
-              className="btn on"
-              style={{ width: '100%', padding: '11px', fontSize: 15, fontWeight: 700, borderRadius: 12 }}
-              onClick={() => setShowAuthModal(true)}
-            >
-              <KeyRound size="1.1em" /> Đăng nhập hoặc Đăng ký
+                        ? `Đã đồng bộ ${viDateTime(syncSnap.lastSyncedAt)}`
+                        : 'Sẵn sàng đồng bộ'}
+                </small>
+              </span>
+            </button>
+            <button type="button" className="icon-btn" onClick={handleSyncNow} aria-label="Đồng bộ ngay" title="Đồng bộ ngay">
+              <RefreshCw size={22} />
             </button>
           </div>
+        ) : (
+          <>
+            <b>Chưa đăng nhập</b>
+            <p className="mut" style={{ fontSize: 13, margin: '2px 0 12px' }}>
+              Dữ liệu chỉ lưu trên máy này. Đăng nhập để đồng bộ giữa điện thoại và máy tính.
+            </p>
+            <button type="button" className="btn pri" style={{ width: '100%' }} onClick={() => setShowAuthModal(true)}>
+              <KeyRound size="1.1em" /> Đăng nhập hoặc Đăng ký
+            </button>
+          </>
         )}
 
         {(syncMsg || syncSnap.lastError) && (
@@ -192,10 +157,9 @@ export default function Settings() {
         )}
       </div>
 
-      {/* 2. GIAO DIỆN */}
-      <h2><Palette size="1.1em" /> GIAO DIỆN</h2>
+      {/* 2. Giao diện */}
       <div className="card">
-        <div className="seg">
+        <div className="seg" style={{ margin: 0 }}>
           <button type="button" className={theme === 'dark' ? 'on' : ''} onClick={() => handleThemeChange('dark')}>
             <Moon size="1.1em" /> Tối
           </button>
@@ -208,44 +172,57 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* 3. DỮ LIỆU CÁ NHÂN (OFFLINE-FIRST) */}
-      <h2><DatabaseBackup size="1.1em" /> SAO LƯU & KHÔI PHỤC</h2>
+      {/* 3. Sao lưu */}
+      <div className="rp-head">
+        <b>Sao lưu</b>
+      </div>
       <div className="card" style={{ padding: '4px 16px' }}>
-        <DriveBackupRows />
+        <DriveBackupRow />
+        <SettingsRow icon={LifeBuoy} color="var(--acc)" title="Khôi phục dữ liệu" hint="Từ Drive, file hoặc bản tự động" onClick={() => setSheet('restore')} />
+        <SettingsRow icon={Wrench} color="var(--mut)" title="Công cụ khác" hint="File, Excel, kiểm tra dữ liệu" onClick={() => setSheet('tools')} />
+      </div>
 
-        <div className="row">
-          <div className="ico round" style={{ background: '#3b82f624' }}>
-            <FileDown size={22} style={{ color: 'var(--info)' }} />
+      <div className="card" style={{ padding: '4px 16px' }}>
+        <a className="row" href="/privacy.html" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <div className="ico round" style={{ background: 'color-mix(in srgb, var(--mut) 15%, transparent)' }}>
+            <ShieldCheck size={22} className="mut" />
           </div>
           <div className="grow">
-            <b>Sao lưu ra file</b>
-            <small>
-              {backupFileName
-                ? `Ghi đè vào file "${backupFileName}" đã chọn trên máy`
-                : 'Lưu file MoneySave-SaoLuu.json vào Tệp / iCloud / Google Drive. Lưu cùng chỗ và chọn "Thay thế" để bản mới ghi đè bản cũ'}
-            </small>
-            {canPickSaveFile() && backupFileName && (
-              <button type="button" className="btn" style={{ marginTop: 6, padding: '7px 12px', fontSize: 12 }} onClick={() => handleBackup(true)}>
-                Đổi nơi lưu
-              </button>
-            )}
+            <b>{txs.length} giao dịch · {funds.length} ví</b>
+            <small>Quyền riêng tư và cách xoá dữ liệu</small>
           </div>
-          <button type="button" className="btn pri" onClick={() => handleBackup()}>
-            Sao lưu
-          </button>
-        </div>
+          <ChevronRight size={20} className="mut" aria-hidden />
+        </a>
+      </div>
 
-        <div className="row">
-          <div className="ico round" style={{ background: '#8b5cf624' }}>
-            ⬆️
+      {sheet === 'account' && authUser && (
+        <SettingsSheet title="Tài khoản" onClose={closeSheet}>
+          <p style={{ margin: '0 4px 4px', fontWeight: 600, overflowWrap: 'anywhere' }}>{authUser.email}</p>
+          <p className="mut" style={{ fontSize: 14, margin: '0 4px 14px' }}>
+            Dữ liệu tự đồng bộ giữa các máy đăng nhập tài khoản này và được mã hoá trước khi gửi đi.
+          </p>
+          <div className="card" style={{ padding: '4px 16px' }}>
+            <SettingsRow
+              icon={LogOut}
+              color="var(--exp)"
+              title="Đăng xuất"
+              hint="Dữ liệu vẫn nằm trên máy này"
+              onClick={() => {
+                signOutUser()
+                setSyncMsg('Đã đăng xuất. Dữ liệu vẫn nằm trên máy này (chế độ chỉ lưu trên máy).')
+                closeSheet()
+              }}
+            />
           </div>
-          <div className="grow">
-            <b>Khôi phục từ file</b>
-            <small>Chọn file từ Tệp / iCloud / Google Drive – xem trước số giao dịch & ngày sao lưu trước khi ghi đè</small>
+        </SettingsSheet>
+      )}
+
+      {sheet === 'restore' && (
+        <SettingsSheet title="Khôi phục dữ liệu" onClose={closeSheet}>
+          <div className="card" style={{ padding: '4px 16px' }}>
+            <DriveRestoreRow />
+            <SettingsRow icon={FileText} color="var(--info)" title="Từ file" hint="Chọn file trong Tệp hoặc iCloud" onClick={() => fileRef.current?.click()} />
           </div>
-          <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-            Khôi phục
-          </button>
           <input
             ref={fileRef}
             type="file"
@@ -256,101 +233,42 @@ export default function Settings() {
               e.target.value = ''
             }}
           />
-        </div>
+          <SafetySnapshotsCard />
+        </SettingsSheet>
+      )}
 
-        <div className="row">
-          <div className="ico round" style={{ background: '#22c55e24' }}>
-            <FileSpreadsheet size={22} style={{ color: 'var(--inc)' }} />
-          </div>
-          <div className="grow">
-            <b>Xuất báo cáo Excel</b>
-            <small>Xuất báo cáo 2 Sheet (Sổ giao dịch & Danh sách ví) mở trực tiếp bằng Excel</small>
-          </div>
-          <button type="button" className="btn pri" onClick={handleExportExcel}>
-            Xuất Excel
-          </button>
-        </div>
-
-        <div className="row" style={{ borderBottom: auditIssues ? undefined : 0 }}>
-          <div className="ico round" style={{ background: '#14b8a624' }}>
-            <SearchCheck size={22} color="#14b8a6" />
-          </div>
-          <div className="grow">
-            <b>Kiểm tra toàn vẹn dữ liệu</b>
-            <small>Rà soát giao dịch/ví/định kỳ có lỗi hoặc bất thường (chỉ đọc, không sửa dữ liệu)</small>
-          </div>
-          <button type="button" className="btn" onClick={handleAudit}>
-            Kiểm tra
-          </button>
-        </div>
-        {auditIssues && (
-          <div style={{ padding: '4px 0 12px', fontSize: 13, lineHeight: 1.5 }}>
-            {auditIssues.length === 0 ? (
-              <span className="inc">✅ Dữ liệu toàn vẹn, không phát hiện vấn đề.</span>
-            ) : (
-              auditIssues.map((i, idx) => (
-                <div key={idx} className={i.level === 'error' ? 'exp' : 'mut'}>
-                  {i.level === 'error' ? '❌' : '⚠️'} {i.message}
-                </div>
-              ))
+      {sheet === 'tools' && (
+        <SettingsSheet title="Công cụ khác" onClose={closeSheet}>
+          <div className="card" style={{ padding: '4px 16px' }}>
+            <SettingsRow
+              icon={FileDown}
+              color="var(--info)"
+              title="Sao lưu ra file"
+              hint={backupFileName ? `Ghi đè file "${backupFileName}"` : 'Lưu vào Tệp hoặc iCloud'}
+              onClick={() => handleBackup()}
+            />
+            {canPickSaveFile() && backupFileName && (
+              <SettingsRow icon={FolderPen} color="var(--info)" title="Đổi nơi lưu file" hint="Chọn file sao lưu khác trên máy" onClick={() => handleBackup(true)} />
             )}
+            <SettingsRow icon={FileSpreadsheet} color="var(--inc)" title="Xuất Excel" hint="Sổ giao dịch và danh sách ví" onClick={handleExportExcel} />
+            <SettingsRow icon={SearchCheck} color="var(--info)" title="Kiểm tra dữ liệu" hint="Chỉ rà lỗi, không sửa" onClick={handleAudit} />
+            <DriveDisconnectRow />
           </div>
-        )}
-      </div>
-
-      <SafetySnapshotsCard />
-
-      {/* 5. THÔNG TIN LƯU TRỮ TRÊN THIẾT BỊ */}
-      <h2><ShieldCheck size="1.1em" /> DỮ LIỆU TRÊN MÁY NÀY</h2>
-      <div className="card">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginBottom: 10 }}>
-          <div className="group-stat-box" style={{ cursor: 'default' }}>
-            <div>
-              <small className="mut">Ví & Thẻ tín dụng</small>
-              <div style={{ fontSize: 18, fontWeight: 700 }}>{funds.length} ví</div>
+          {auditIssues && (
+            <div className="card" style={{ fontSize: 14 }}>
+              {auditIssues.length === 0 ? (
+                <span className="inc">Dữ liệu toàn vẹn, không phát hiện vấn đề.</span>
+              ) : (
+                auditIssues.map((i, idx) => (
+                  <div key={idx} className={i.level === 'error' ? 'exp' : 'mut'}>
+                    {i.level === 'error' ? '❌' : '⚠️'} {i.message}
+                  </div>
+                ))
+              )}
             </div>
-          </div>
-          <div className="group-stat-box" style={{ cursor: 'default' }}>
-            <div>
-              <small className="mut">Tổng số giao dịch</small>
-              <div style={{ fontSize: 18, fontWeight: 700 }}>{txs.length} giao dịch</div>
-            </div>
-          </div>
-          <div className="group-stat-box" style={{ cursor: 'default' }}>
-            <div>
-              <small className="mut">Nhóm Thu / Chi</small>
-              <div style={{ fontSize: 18, fontWeight: 700 }}>{cats.length} nhóm</div>
-            </div>
-          </div>
-          <div className="group-stat-box" style={{ cursor: 'default' }}>
-            <div>
-              <small className="mut">Ngân sách & Định kỳ</small>
-              <div style={{ fontSize: 18, fontWeight: 700 }}>
-                {budgetsCount} NS · {recurringsCount} ĐK
-              </div>
-            </div>
-          </div>
-        </div>
-        <p className="mut" style={{ fontSize: 13, lineHeight: 1.5 }}>
-          <Lock size="1em" /> Dữ liệu lưu ngay trên thiết bị này. Khi đăng nhập đồng bộ, dữ liệu được mã hoá (AES-256) trước khi gửi lên Cloud.
-        </p>
-        <a
-          className="row"
-          href="/privacy.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ textDecoration: 'none', color: 'inherit', borderBottom: 0, padding: '8px 0 0' }}
-        >
-          <div className="ico round" style={{ background: '#64748b24' }}>
-            <ScrollText size={22} style={{ color: 'var(--mut)' }} />
-          </div>
-          <div className="grow">
-            <b>Chính sách quyền riêng tư</b>
-            <small>Dữ liệu lưu ở đâu, quyền Google Drive, cách xoá dữ liệu</small>
-          </div>
-          <ChevronRight size={18} className="mut" />
-        </a>
-      </div>
+          )}
+        </SettingsSheet>
+      )}
 
       <footer
         style={{

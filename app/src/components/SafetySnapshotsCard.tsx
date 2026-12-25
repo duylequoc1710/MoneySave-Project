@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LifeBuoy } from 'lucide-react'
+import { ChevronRight, Download } from 'lucide-react'
 import { format } from 'date-fns'
 import { importAll } from '../db'
 import { downloadFile } from '../backupFile'
+import { viDateTime } from '../lib'
 import { listSafetySnapshots, type SafetySnapshot } from '../safetyBackup'
 import { showAlert, showConfirm } from './AppDialog'
 
@@ -10,7 +11,14 @@ import { showAlert, showConfirm } from './AppDialog'
  * Danh sách bản sao an toàn tự động (lưu trên thiết bị, CSDL riêng) – cho phép khôi phục
  * hoặc tải về nếu lỡ khôi phục/đồng bộ/xoá nhầm.
  */
-const SHOW_FIRST = 3
+const SHOW_FIRST = 5
+
+// Lý do lưu trong bản sao → chữ ngắn vừa một dòng
+const REASON: Record<string, string> = {
+  'Tự động hằng ngày': 'Hằng ngày',
+  'Trước khi đồng bộ Cloud ghi đè': 'Trước đồng bộ',
+  'Trước khi khôi phục dữ liệu': 'Trước khôi phục',
+}
 
 export default function SafetySnapshotsCard() {
   const [items, setItems] = useState<SafetySnapshot[]>([])
@@ -58,47 +66,37 @@ export default function SafetySnapshotsCard() {
   }
 
   return (
-    <div className="card" style={{ padding: '4px 16px' }}>
-      <div className="row" style={{ borderBottom: items.length ? undefined : 0 }}>
-        <div className="ico round" style={{ background: '#f59e0b24' }}>
-          <LifeBuoy size={22} style={{ color: 'var(--warn)' }} />
-        </div>
-        <div className="grow">
-          <b>Bản sao an toàn tự động</b>
-          <small>
-            Lưới an toàn tự động trên máy: lưu mỗi ngày và trước khi khôi phục / đồng bộ ghi đè. Tự xoay vòng tối đa 15 bản – không cần dọn tay
-          </small>
-        </div>
+    <>
+      <div className="rp-head">
+        <b>Bản tự động trên máy</b>
       </div>
-      {items.length === 0 && <small className="mut" style={{ display: 'block', padding: '0 0 12px' }}>Chưa có bản sao nào.</small>}
-      {visible.map(s => (
-        <div className="row" key={s.id}>
-          <div className="grow">
-            <b style={{ fontSize: 14 }}>{format(new Date(s.createdAt), 'dd/MM/yyyy HH:mm')}</b>
-            <small>
-              {s.reason} · {s.txCount} giao dịch · {s.fundCount} ví
-            </small>
-          </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="btn" style={{ padding: '7px 12px', fontSize: 12 }} onClick={() => restore(s)}>
-              Khôi phục
+      <div className="card" style={{ padding: '4px 16px' }}>
+        {items.length === 0 && <div className="empty">Chưa có bản sao nào</div>}
+        {visible.map(s => (
+          <div className="row" key={s.id}>
+            <button type="button" className="rp-link set-snap" aria-label={`Khôi phục bản ${viDateTime(s.createdAt)}`} onClick={() => restore(s)}>
+              <span className="grow">
+                <b>{viDateTime(s.createdAt)}</b>
+                <small>
+                  {REASON[s.reason] ?? s.reason} · {s.txCount} giao dịch
+                </small>
+              </span>
+              <ChevronRight size={20} className="mut" aria-hidden />
             </button>
-            <button type="button" className="btn" style={{ padding: '7px 12px', fontSize: 12 }} onClick={() => download(s)}>
-              Tải
+            <button type="button" className="icon-btn" onClick={() => download(s)} aria-label={`Tải bản ${viDateTime(s.createdAt)}`} title="Tải về máy">
+              <Download size={20} className="mut" />
             </button>
           </div>
-        </div>
-      ))}
-      {items.length > SHOW_FIRST && (
-        <button
-          type="button"
-          className="btn"
-          style={{ width: '100%', margin: '8px 0 12px', fontSize: 13 }}
-          onClick={() => setShowAll(v => !v)}
-        >
-          {showAll ? 'Thu gọn' : `Xem thêm ${items.length - SHOW_FIRST} bản cũ hơn`}
-        </button>
-      )}
-    </div>
+        ))}
+        {items.length > SHOW_FIRST && (
+          <button type="button" className="btn" style={{ width: '100%', margin: '8px 0 12px', fontSize: 14 }} onClick={() => setShowAll(v => !v)}>
+            {showAll ? 'Thu gọn' : `Xem thêm ${items.length - SHOW_FIRST} bản`}
+          </button>
+        )}
+      </div>
+      <p className="mut" style={{ fontSize: 13, margin: '0 4px' }}>
+        Giữ 14 ngày gần nhất, luôn còn ít nhất 5 bản.
+      </p>
+    </>
   )
 }

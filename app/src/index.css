@@ -1478,6 +1478,36 @@ h2 {
   flex: none;
   white-space: nowrap;
 }
+/* Trang Cài đặt: dòng bấm được */
+.set-row {
+  width: 100%;
+  background: none;
+  border-width: 0 0 1px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.set-snap {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+.set-row small,
+.set-snap small {
+  white-space: normal;
+}
+.set-snap b {
+  display: block;
+}
+.set-snap b:not(.set-email)::first-letter {
+  text-transform: uppercase;
+}
+.set-email {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .ov-due {
   display: flex;
   align-items: center;

@@ -3,7 +3,7 @@ import Dexie, { type Table } from 'dexie'
 /**
  * Bản sao an toàn tự động (Safety Snapshots).
  * Lưu trong một IndexedDB RIÊNG (`moneysave_safety`) – hoàn toàn tách biệt với CSDL chính,
- * nên không ảnh hưởng schema/dữ liệu thật. Chỉ giữ MAX_SNAPSHOTS bản mới nhất.
+ * nên không ảnh hưởng schema/dữ liệu thật. Quy tắc giữ/dọn: `pickSnapshotsToPrune`.
  */
 /**
  * Loại bản sao:
@@ -26,6 +26,19 @@ export interface SafetySnapshot {
 }
 
 const MAX_SNAPSHOTS = 15
+const MIN_SNAPSHOTS = 5
+const KEEP_DAYS = 14
+
+/**
+ * Hàm thuần: chọn bản cần dọn. Giữ các bản trong 14 ngày (tối đa 15);
+ * 5 bản mới nhất luôn được giữ dù cũ đến đâu, để máy lâu không mở vẫn có bản khôi phục.
+ */
+export function pickSnapshotsToPrune(existing: { id: number; createdAt: number }[], now: number): number[] {
+  return [...existing]
+    .sort((a, b) => b.createdAt - a.createdAt || b.id - a.id)
+    .filter((s, i) => i >= MIN_SNAPSHOTS && (i >= MAX_SNAPSHOTS || now - s.createdAt > KEEP_DAYS * 86400_000))
+    .map(s => s.id)
+}
 
 class SafetyDB extends Dexie {
   snapshots!: Table<SafetySnapshot, number>
@@ -63,6 +76,13 @@ export function pickSnapshotToReplace(
 
 export const stripExportedAt = (j: string) => j.replace(/"exportedAt":\s*"[^"]*"/, '')
 
+async function pruneSnapshots() {
+  // Chỉ đọc khoá, không nạp nội dung các bản sao vào bộ nhớ
+  const byDate = sdb().snapshots.orderBy('createdAt')
+  const [ids, dates] = await Promise.all([byDate.primaryKeys(), byDate.keys()])
+  await sdb().snapshots.bulkDelete(pickSnapshotsToPrune(ids.map((id, i) => ({ id, createdAt: Number(dates[i]) })), Date.now()))
+}
+
 /** Lưu một bản sao. Không bao giờ ném lỗi ra ngoài để không chặn thao tác chính. */
 export async function saveSafetySnapshot(json: string, reason: string, kind: SnapshotKind = 'event'): Promise<void> {
   try {
@@ -79,8 +99,7 @@ export async function saveSafetySnapshot(json: string, reason: string, kind: Sna
     const rec: SafetySnapshot = { createdAt: now, reason, txCount, fundCount, json, kind }
     if (replaceId != null) await sdb().snapshots.put({ ...rec, id: replaceId })
     else await sdb().snapshots.add(rec)
-    const keys = await sdb().snapshots.orderBy('createdAt').primaryKeys()
-    if (keys.length > MAX_SNAPSHOTS) await sdb().snapshots.bulkDelete(keys.slice(0, keys.length - MAX_SNAPSHOTS))
+    await pruneSnapshots()
   } catch {
     /* bỏ qua */
   }
@@ -89,6 +108,7 @@ export async function saveSafetySnapshot(json: string, reason: string, kind: Sna
 /** Mỗi ngày tự lưu tối đa 1 bản (nếu bản gần nhất đã quá 24 giờ). Không bao giờ ném lỗi. */
 export async function ensureDailySnapshot(getJson: () => Promise<string>): Promise<void> {
   try {
+    await pruneSnapshots()
     const last = await sdb().snapshots.orderBy('createdAt').last()
     if (last && Date.now() - last.createdAt < 24 * 3600 * 1000) return
     await saveSafetySnapshot(await getJson(), 'Tự động hằng ngày', 'daily')
