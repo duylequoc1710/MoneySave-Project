@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import type { Fund, Tx } from '../db'
@@ -49,7 +49,9 @@ interface InAppSelectProps<T extends string | number> {
   onChange: (val: T) => void
   title?: string
   placeholder?: string
-  variant?: 'field' | 'tile' | 'pill'
+  /** 'row': dòng "nhãn – giá trị" trong khung .dl-rows; 'link': chữ bấm được, luôn ghi `placeholder` */
+  variant?: 'field' | 'tile' | 'pill' | 'row' | 'link'
+  label?: string
   style?: CSSProperties
   className?: string
   disabled?: boolean
@@ -62,6 +64,7 @@ export function InAppSelect<T extends string | number>({
   title = 'Chọn tuỳ chọn',
   placeholder = 'Chọn...',
   variant = 'field',
+  label,
   style,
   className = '',
   disabled = false,
@@ -70,6 +73,23 @@ export function InAppSelect<T extends string | number>({
   const selected = options.find(o => o.value === value)
 
   const renderTrigger = () => {
+    if (variant === 'row') {
+      return (
+        <button type="button" className="dl-row" disabled={disabled} onClick={() => setOpen(true)}>
+          <span className="lb">{label}</span>
+          <span className="vl">{selected ? `${selected.icon ?? ''} ${selected.label}` : placeholder}</span>
+          <ChevronRight size={20} aria-hidden />
+        </button>
+      )
+    }
+    if (variant === 'link') {
+      return (
+        <button type="button" className="dl-sel" disabled={disabled} onClick={() => setOpen(true)}>
+          {placeholder} <ChevronDown size={18} aria-hidden />
+        </button>
+      )
+    }
+
     if (variant === 'pill') {
       return (
         <button

@@ -42,7 +42,7 @@ Trong tab **Ví của tôi** (`Accounts`):
   * Theo dõi hạn mức tín dụng, dư nợ hiện tại và hạn mức còn lại.
   * Tự động tính số ngày miễn lãi nếu quẹt thẻ hôm nay (`interestFreeDaysToday`).
   * Cảnh báo thời điểm vàng quẹt thẻ, cảnh báo sắp chốt sao kê và cảnh báo sắp đến hạn thanh toán.
-  * Nút **Tất toán 1 chạm** hỗ trợ chuyển tiền từ tài khoản ngân hàng sang thanh toán dư nợ thẻ.
+  * Nút **Trả kỳ đã chốt** (hoặc **Tất toán** khi không còn nợ kỳ cũ) hỗ trợ chuyển tiền từ tài khoản ngân hàng sang thanh toán dư nợ thẻ.
 * **Chuyển tiền giữa các ví:** Hỗ trợ tùy chọn kèm phí chuyển khoản và công tắc *Không tính vào báo cáo*.
 * **Điều chỉnh số dư:** Tự động tạo giao dịch cân bằng số dư thực tế với số dư trong sổ sách.
 

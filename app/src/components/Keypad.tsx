@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import { evaluateKeypadExpression, formatKeypadDisplay } from '../lib'
@@ -322,7 +323,9 @@ export interface NumericInputBoxProps {
   allowZeroDisplay?: boolean
   minVal?: number
   maxVal?: number
-  variant?: 'hero' | 'box' | 'field'
+  variant?: 'hero' | 'box' | 'field' | 'row'
+  /** Nhãn của dòng khi variant = 'row' */
+  label?: string
   color?: string
   style?: CSSProperties
   textStyle?: CSSProperties
@@ -345,6 +348,7 @@ export function NumericInputBox({
   minVal,
   maxVal,
   variant = 'box',
+  label,
   color,
   style,
   textStyle,
@@ -436,6 +440,49 @@ export function NumericInputBox({
             = {evaluated.toLocaleString('en-US')} {suffix}
           </div>
         )}
+        {open && (
+          <Keypad
+            containerRef={keypadRef}
+            value={rawClean || '0'}
+            onChange={val => onChange(val === '0' && !allowZeroDisplay ? '' : val)}
+            onDone={finalizeAndClose}
+            suggestions={suggestions}
+            allowNegative={allowNegative}
+            portal
+          />
+        )}
+      </>
+    )
+  }
+
+  if (variant === 'row') {
+    return (
+      <>
+        <div
+          ref={boxRef}
+          role="button"
+          tabIndex={0}
+          className={`dl-row ${open ? 'on' : ''}`}
+          onClick={() => !disabled && setOpen(true)}
+          onKeyDown={e => {
+            if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault()
+              setOpen(true)
+            }
+          }}
+        >
+          <span className="lb">{label}</span>
+          <span className={`vl ${isEmpty ? 'mut' : ''}`}>
+            {displayStr}
+            {open && <span className="ml-keypad-cursor" style={{ height: 16 }} />} {suffix}
+            {hasMathOp && (
+              <small>
+                = {evaluated.toLocaleString('en-US')} {suffix}
+              </small>
+            )}
+          </span>
+          <ChevronRight size={20} aria-hidden />
+        </div>
         {open && (
           <Keypad
             containerRef={keypadRef}

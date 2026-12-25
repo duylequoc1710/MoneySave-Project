@@ -4,6 +4,15 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.23.0] – 2026-12-25
+### 🎨 Hộp thoại theo kiểu mới (PO duyệt bản dựng)
+- **Thêm / sửa giao dịch**: số tiền trong thẻ lớn, nhóm – ví – ngày – ghi chú thành các dòng trong một khung. Định kỳ, không tính vào báo cáo, phí chuyển khoản gom vào "Tuỳ chọn thêm"; đang gập vẫn ghi rõ tuỳ chọn nào đang bật. Nút Lưu bám đáy.
+- **Sửa ví**: xem ngay biểu tượng, tên, màu ở đầu; "Chuyển tiền" và "Chỉnh số dư" đưa lên trên.
+- **Chi tiết thẻ**: dư nợ và số tiền còn dùng được ở đầu, hai kỳ sao kê cạnh nhau, khoản trả góp chạm để mở. Khi còn nợ kỳ đã chốt, nút "Tất toán" ghi "Trả kỳ đã chốt" cho đúng số tiền được trả.
+- **Kế hoạch tiết kiệm**: thanh heo đất, mục tiêu chạm để mở, sửa – xoá – lịch sử nằm trong nút "⋯".
+- Sửa lỗi dư nợ đè lên dòng "Hạn TT" và số "Đã phân bổ" bị cắt trên màn iPhone.
+- Không đổi cách tính tiền, không đổi schema.
+
 ## [v2.22.0] – 2026-12-25
 ### 🎨 Sổ giao dịch, Ví của tôi, Ngân sách theo kiểu trang Báo cáo
 - **Sổ giao dịch**: số dư, thay đổi trong kỳ, số dư đầu/cuối gộp vào một thẻ lớn; tiêu đề ngày gọn một dòng.

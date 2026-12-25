@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { format, parseISO } from 'date-fns'
+import { format, isToday, parseISO } from 'date-fns'
 import { vi } from 'date-fns/locale'
 import DatePickerModal from './DatePickerModal'
 
@@ -12,6 +12,8 @@ export interface DateInputProps {
   required?: boolean
   className?: string
   style?: React.CSSProperties
+  /** Có nhãn → hiện dạng dòng "nhãn – giá trị" trong khung .dl-rows */
+  label?: string
 }
 
 /**
@@ -26,6 +28,7 @@ export default function DateInput({
   disabled = false,
   className = '',
   style,
+  label,
 }: DateInputProps) {
   const [showModal, setShowModal] = useState(false)
 
@@ -37,7 +40,7 @@ export default function DateInput({
       const parsed = parseISO(value)
       formattedDate = format(parsed, 'dd/MM/yyyy')
       if (showDayOfWeek) {
-        const dow = format(parsed, 'EEEE', { locale: vi })
+        const dow = label && isToday(parsed) ? 'Hôm nay' : format(parsed, 'EEEE', { locale: vi })
         dayOfWeek = dow.charAt(0).toUpperCase() + dow.slice(1)
       }
     } catch {
@@ -55,6 +58,16 @@ export default function DateInput({
 
   return (
     <>
+      {label ? (
+        <button type="button" className="dl-row" disabled={disabled} onClick={handleClick}>
+          <span className="lb">{label}</span>
+          <span className="vl">
+            {dayOfWeek && `${dayOfWeek}, `}
+            {formattedDate}
+          </span>
+          <ChevronRight size={20} aria-hidden />
+        </button>
+      ) : (
       <div
         className={`date-input-unified ${className}`}
         style={{ ...style, cursor: disabled ? 'not-allowed' : 'pointer' }}
@@ -77,6 +90,7 @@ export default function DateInput({
         </div>
         <span className="date-input-arrow"><ChevronRight size="1em" aria-hidden /></span>
       </div>
+      )}
 
       {showModal && (
         <DatePickerModal

@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react'
+import { ChevronRight, Ellipsis, PiggyBank, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -21,6 +21,7 @@ import {
   ymd,
 } from '../lib'
 import DatePickerModal from './DatePickerModal'
+import SheetHead from './SheetHead'
 import { InAppSelect, fundsToSelectOptions } from './InAppSelectModal'
 import { NumericInputBox } from './Keypad'
 import { Colors } from './accounts/Colors'
@@ -125,6 +126,8 @@ export default function SavingsGoalsModal({
 
   // Trạng thái mở chi tiết lộ trình của từng kế hoạch
   const [expandedGoalId, setExpandedGoalId] = useState<number | null>(initialGoalId ?? null)
+  // Phần phụ của kế hoạch đang mở: thao tác khác, hoặc thêm cả lịch sử
+  const [goalPanel, setGoalPanel] = useState<'menu' | 'history' | null>(null)
 
   // Modal Thêm / Sửa kế hoạch
   const [editingGoal, setEditingGoal] = useState<SavingsGoal | null>(() => {
@@ -229,273 +232,90 @@ export default function SavingsGoalsModal({
       onClick={onClose}
     >
       <div
-        className="sheet"
-        style={{
-          maxWidth: 560,
-          margin: '0 auto',
-          maxHeight: '92dvh',
-          overflowY: 'auto',
-          padding: '16px 16px calc(28px + env(safe-area-inset-bottom))',
-        }}
+        className="sheet dl"
         onClick={e => e.stopPropagation()}
       >
-        {/* Thanh tiêu đề gọn gàng */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 14,
-          }}
-        >
-          <button
-            type="button"
-            className="close-pill-btn"
-            style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-            onClick={onClose}
-          >
-            <ChevronLeft size="1.1em" aria-hidden /> Đóng
-          </button>
-          <b
-            style={{
-              fontSize: 16,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            🐷 Quỹ Tiết Kiệm
-          </b>
-          <button
-            type="button"
-            className="btn pri"
-            style={{ padding: '6px 11px', fontSize: 13, whiteSpace: 'nowrap', flexShrink: 0 }}
-            onClick={openNewGoalModal}
-          >
-            + Kế hoạch
-          </button>
-        </div>
-
-        {/* Thẻ Tổng quan Quỹ Tiết Kiệm */}
-        <div
-          className="card"
-          style={{
-            border: '1px solid rgba(16, 185, 129, 0.35)',
-            background:
-              'linear-gradient(165deg, rgba(16, 185, 129, 0.12), rgba(20, 184, 166, 0.04))',
-            marginBottom: 14,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 8,
-              flexWrap: 'wrap',
-              marginBottom: 10,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13 }} className="mut">
-                Ví nguồn tiết kiệm:
-              </span>
-              {cashFunds.length > 0 ? (
-                <InAppSelect<number>
-                  variant="pill"
-                  title="Chọn Ví nguồn tiết kiệm"
-                  value={activeSavingsFund?.id ?? cashFunds[0]?.id ?? 0}
-                  options={fundsToSelectOptions(cashFunds, txs)}
-                  onChange={v => setSelectedSavingsFundId(Number(v))}
-                />
-              ) : (
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ padding: '4px 8px', fontSize: 12 }}
-                  onClick={handleCreateDefaultSavingsWallet}
-                >
-                  + Tạo Ví Tiết Kiệm
-                </button>
-              )}
-            </div>
-            {!cashFunds.some(f => /tiết kiệm|tiet kiem|saving/i.test(f.name)) && (
-              <button
-                type="button"
-                className="pill-tag"
-                style={{
-                  cursor: 'pointer',
-                  border: '1px dashed rgba(16,185,129,0.5)',
-                  color: 'var(--inc)',
-                  background: 'transparent',
-                }}
-                onClick={handleCreateDefaultSavingsWallet}
-              >
-                + Tạo ví Tiết Kiệm riêng
-              </button>
-            )}
-          </div>
-
-          {/* 3 chỉ số dòng tiền Tiết kiệm */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-              gap: 8,
-              background: 'var(--card)',
-              borderRadius: 12,
-              padding: '10px 8px',
-              border: '1px solid var(--bd)',
-              textAlign: 'center',
-            }}
-          >
-            <div style={{ minWidth: 0 }}>
-              <small className="mut" style={{ fontSize: 12, display: 'block' }}>
-                Số dư quỹ
-              </small>
-              <b
-                style={{
-                  fontSize: 14,
-                  display: 'block',
-                  marginTop: 2,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {money(savingsFundBalance)}
-              </b>
-            </div>
-            <div
-              style={{
-                minWidth: 0,
-                borderLeft: '1px solid var(--bd)',
-                borderRight: '1px solid var(--bd)',
-                padding: '0 4px',
-              }}
-            >
-              <small className="mut" style={{ fontSize: 12, display: 'block' }}>
-                Đã phân bổ
-              </small>
-              <b
-                className="inc"
-                style={{
-                  fontSize: 14,
-                  display: 'block',
-                  marginTop: 2,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {money(totalAllocated)}
-              </b>
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <small className="mut" style={{ fontSize: 12, display: 'block' }}>
-                Chưa phân bổ
-              </small>
-              <b
-                style={{
-                  fontSize: 14,
-                  display: 'block',
-                  marginTop: 2,
-                  color: unallocatedBalance > 0 ? '#eab308' : 'var(--mut)',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {money(unallocatedBalance)}
-              </b>
-            </div>
-          </div>
-
-          {totalTarget > 0 && (
-            <div style={{ marginTop: 10 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: 12,
-                  marginBottom: 4,
-                  flexWrap: 'wrap',
-                  gap: 4,
-                }}
-              >
-                <span className="mut">
-                  Tổng tiến độ ({goals.length} kế hoạch):{' '}
-                  <b style={{ color: 'var(--fg)' }}>{overallProgressPct}%</b>
-                </span>
-                <span className="mut">
-                  Mục tiêu: <b style={{ color: 'var(--fg)' }}>{money(totalTarget)}</b>
-                </span>
-              </div>
-              <div className="bar" style={{ height: 8, marginTop: 0 }}>
-                <div
-                  style={{
-                    width: `${overallProgressPct > 0 ? Math.max(4, overallProgressPct) : 0}%`,
-                    background: '#10b981',
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Nút tác vụ dòng tiền (chỉ giữ 1 nút Nạp từ ví khác, bỏ nút Thêm kế hoạch bị trùng) */}
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 12 }}>
-            <button
-              type="button"
-              className="btn pri"
-              style={{ width: '100%', padding: '9px 14px', fontSize: 13 }}
-              onClick={() => setDepositFromWalletOpen(true)}
-            >
-              📥 Nạp tiền từ ví khác vào Quỹ Tiết Kiệm
+        <SheetHead
+          title="Kế hoạch tiết kiệm"
+          onClose={onClose}
+          right={
+            <button type="button" className="dl-ib" aria-label="Thêm kế hoạch" onClick={openNewGoalModal}>
+              <Plus size={20} aria-hidden />
             </button>
+          }
+        />
+
+        <div className="card rp-hero">
+          <small>Đã dành cho mục tiêu</small>
+          <strong>{money(totalAllocated)}</strong>
+          {totalTarget > 0 && (
+            <>
+              <div className="dl-pig" aria-hidden>
+                <span className="rp-track">
+                  <span style={{ width: `${overallProgressPct}%`, background: 'var(--acc)' }} />
+                </span>
+                <span className="rp-pig" style={{ left: `clamp(0px, calc(${overallProgressPct}% - 20px), calc(100% - 40px))` }}>
+                  <PiggyBank size={22} />
+                </span>
+              </div>
+              <div className="rp-pig-note" style={{ flexWrap: 'wrap', gap: '0 10px' }}>
+                <span className="inc">Đạt {overallProgressPct}%</span>
+                <span className="mut">Mục tiêu {money(totalTarget)}</span>
+              </div>
+            </>
+          )}
+          <div className="rp-pair" style={{ marginTop: 8 }}>
+            <div>
+              <small>Trong ví tiết kiệm</small>
+              <b>{money(savingsFundBalance)}</b>
+            </div>
+            <div>
+              <small>Chưa phân bổ</small>
+              <b style={unallocatedBalance > 0 ? { color: 'var(--warn)' } : undefined}>{money(unallocatedBalance)}</b>
+            </div>
           </div>
         </div>
 
-        {/* Danh sách các Kế hoạch Tiết kiệm */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 8,
-            flexWrap: 'wrap',
-            gap: 4,
-          }}
-        >
-          <h2 style={{ margin: 0 }}>KẾ HOẠCH MỤC TIÊU ({goals.length})</h2>
-          {unallocatedBalance > 0 && goals.length > 0 && (
-            <small className="inc" style={{ fontSize: 12 }}>
-              Còn {money(unallocatedBalance)} sẵn sàng phân bổ
-            </small>
+        <div className="card dl-rows">
+          {cashFunds.length > 0 && (
+            <InAppSelect<number>
+              variant="row"
+              label="Ví tiết kiệm"
+              title="Chọn Ví nguồn tiết kiệm"
+              value={activeSavingsFund?.id ?? cashFunds[0]?.id ?? 0}
+              options={fundsToSelectOptions(cashFunds, txs)}
+              onChange={v => setSelectedSavingsFundId(Number(v))}
+            />
           )}
+          {!cashFunds.some(f => /tiết kiệm|tiet kiem|saving/i.test(f.name)) && (
+            <button type="button" className="dl-row" onClick={handleCreateDefaultSavingsWallet}>
+              <span className="vl l inc">Tạo ví tiết kiệm riêng</span>
+              <Plus size={20} aria-hidden />
+            </button>
+          )}
+          <button type="button" className="dl-row" onClick={() => setDepositFromWalletOpen(true)}>
+            <span className="vl l inc">Nạp tiền từ ví khác</span>
+            <ChevronRight size={20} aria-hidden />
+          </button>
+        </div>
+
+        <div className="rp-head">
+          <b>Mục tiêu</b>
+          {goals.length > 0 && <small className="mut">{goals.length} kế hoạch</small>}
         </div>
 
         {goals.length === 0 ? (
-          <div className="card" style={{ textAlign: 'center', padding: '22px 16px' }}>
-            <div style={{ fontSize: 34, marginBottom: 6 }}>🎯</div>
-            <b style={{ fontSize: 15 }}>Chưa có kế hoạch tiết kiệm nào</b>
-            <p className="mut" style={{ fontSize: 13, margin: '6px 0 12px', lineHeight: 1.45 }}>
-              Bấm nút <b>"+ Kế hoạch"</b> ở góc trên hoặc chạm nhanh vào một mẫu mục tiêu bên dưới:
+          <div className="card" style={{ textAlign: 'center' }}>
+            <b>Chưa có kế hoạch tiết kiệm nào</b>
+            <p className="mut" style={{ fontSize: 14, margin: '6px 0 12px' }}>
+              Bấm dấu + ở góc trên, hoặc chọn nhanh một mẫu:
             </p>
-            <div
-              style={{
-                display: 'flex',
-                gap: 6,
-                justifyContent: 'center',
-                flexWrap: 'wrap',
-              }}
-            >
+            <div className="dl-quick" style={{ marginBottom: 0 }}>
               {GOAL_PRESETS.slice(0, 4).map(p => (
                 <button
                   key={p.name}
                   type="button"
                   className="btn"
-                  style={{ padding: '6px 11px', fontSize: 13, borderRadius: 99 }}
                   onClick={() => {
                     const today = new Date()
                     setEditingGoal({
@@ -518,452 +338,182 @@ export default function SavingsGoalsModal({
             </div>
           </div>
         ) : (
-          goals.map(g => {
-            const info = analyzeSavingsGoal(g)
-            const isExpanded = expandedGoalId === g.id
-            const badgeColor =
-              info.status === 'completed'
-                ? 'var(--inc)'
-                : info.status === 'overdue'
-                  ? 'var(--exp)'
-                  : info.status === 'behind'
-                    ? 'var(--warn)'
-                    : 'var(--info)'
+          <div className="card dl-rows">
+            {goals.map(g => {
+              const info = analyzeSavingsGoal(g)
+              const isExpanded = expandedGoalId === g.id
+              const half = info.stageRoadmap[1]
+              const color = info.isCompleted ? 'var(--inc)' : g.color
+              const width = `${info.allocatedAmount > 0 ? Math.max(4, info.progressPct) : 0}%`
+              const statusColor = {
+                completed: 'var(--inc)',
+                overdue: 'var(--exp)',
+                behind: 'var(--warn)',
+                on_track: 'var(--mut)',
+              }[info.status]
 
-            return (
-              <div
-                key={g.id}
-                className="card"
-                style={{
-                  marginBottom: 12,
-                  border: isExpanded ? `1px solid ${g.color}88` : undefined,
-                }}
-              >
-                {/* Hàng 1: Icon + Tên + Trạng thái */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 10,
-                  }}
-                >
-                  <div
-                    className="ico round"
-                    style={{
-                      background: g.color + '28',
-                      border: `1px solid ${g.color}55`,
-                      flexShrink: 0,
+              return (
+                <div key={g.id}>
+                  <button
+                    type="button"
+                    className="rp-link rp-cat"
+                    aria-expanded={isExpanded}
+                    onClick={() => {
+                      setExpandedGoalId(isExpanded ? null : g.id!)
+                      setGoalPanel(null)
                     }}
                   >
-                    {g.icon}
-                  </div>
-                  <div className="grow" style={{ minWidth: 0 }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 6,
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <b style={{ fontSize: 16 }}>{g.name}</b>
-                      <span
-                        className="pill-tag"
-                        style={{
-                          background: `color-mix(in srgb, ${badgeColor} 13%, transparent)`,
-                          color: badgeColor,
-                          border: `1px solid color-mix(in srgb, ${badgeColor} 27%, transparent)`,
-                          fontSize: 12,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {info.statusLabel}
+                    <span className="ico round" style={{ background: g.color + '28' }}>{g.icon}</span>
+                    <span className="rp-cat-body">
+                      <span className="rp-line">
+                        <b className="rp-name">{g.name}</b>
+                        <b className="inc">{money(info.allocatedAmount)}</b>
                       </span>
-                    </div>
-
-                    {/* Hàng 2: Số tiền Đã phân bổ / Mục tiêu */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'baseline',
-                        gap: 8,
-                        flexWrap: 'wrap',
-                        marginTop: 6,
-                      }}
-                    >
-                      <span style={{ fontSize: 14 }}>
-                        <b className="inc">{money(info.allocatedAmount)}</b>{' '}
-                        <span className="mut">/ {money(info.targetAmount)}</span>
+                      <span className="rp-track" aria-hidden>
+                        <span style={{ width, background: color }} />
                       </span>
-                      <b style={{ fontSize: 13, color: g.color }}>{info.progressPct}%</b>
-                    </div>
-
-                    {/* Hàng 3: Thanh tiến độ */}
-                    <div className="bar" style={{ height: 8, marginTop: 6 }}>
-                      <div
-                        style={{
-                          width: `${
-                            info.allocatedAmount > 0 ? Math.max(4, info.progressPct) : 0
-                          }%`,
-                          background: info.isCompleted ? '#10b981' : g.color,
-                        }}
-                      />
-                    </div>
-
-                    {/* Hàng 4: Thông tin kiểm soát thời gian & định mức mỗi tháng */}
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                        gap: 8,
-                        marginTop: 10,
-                        padding: '8px 10px',
-                        borderRadius: 10,
-                        background: 'var(--bg)',
-                        border: '1px solid var(--bd)',
-                        fontSize: 12,
-                      }}
-                    >
-                      <div>
-                        <span className="mut" style={{ display: 'block', fontSize: 12 }}>
-                          Đích đến ({fmtDmy(g.targetDate)})
-                        </span>
-                        <b style={{ display: 'block', marginTop: 2 }}>
-                          {info.isCompleted
-                            ? '🎉 Đã hoàn thành'
-                            : info.isOverdue
-                              ? `Quá hạn ${Math.abs(info.daysRemaining)} ngày`
-                              : `Còn ${info.remainingMonths} tháng (${Math.max(0, info.daysRemaining)} ngày)`}
-                        </b>
-                      </div>
-                      <div>
-                        <span className="mut" style={{ display: 'block', fontSize: 12 }}>
-                          {info.isCompleted ? 'Số tiền còn thiếu' : 'Cần tích lũy mỗi tháng'}
-                        </span>
-                        <b
-                          style={{
-                            display: 'block',
-                            marginTop: 2,
-                            color: info.isCompleted ? 'var(--inc)' : 'var(--fg)',
-                          }}
-                        >
-                          {info.isCompleted
-                            ? '0 ₫ (Đủ 100%)'
-                            : `${money(info.monthlyNeededNow)} / tháng`}
-                        </b>
-                      </div>
-                    </div>
-
-                    {!info.isCompleted && (
-                      <div
-                        className="mut"
-                        style={{
-                          fontSize: 12,
-                          marginTop: 6,
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          flexWrap: 'wrap',
-                          gap: 4,
-                        }}
-                      >
-                        <span>
-                          Còn thiếu: <b style={{ color: 'var(--fg)' }}>{money(info.remainingAmount)}</b>
-                        </span>
-                        <span>
-                          Mốc tháng này:{' '}
-                          <b style={{ color: 'var(--fg)' }}>{money(info.plannedCumulativeNow)}</b>
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Cụm nút hành động của từng Kế hoạch */}
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: 6,
-                    marginTop: 12,
-                    flexWrap: 'wrap',
-                    borderTop: '1px solid var(--bd)',
-                    paddingTop: 10,
-                  }}
-                >
-                  <button
-                    type="button"
-                    className="btn pri"
-                    style={{ padding: '6px 11px', fontSize: 13, flex: 1, whiteSpace: 'nowrap' }}
-                    onClick={() => setAllocateModal({ goal: g, mode: 'add' })}
-                  >
-                    ➕ Phân bổ tiền
-                  </button>
-                  {g.allocatedAmount > 0 && (
-                    <button
-                      type="button"
-                      className="btn"
-                      style={{ padding: '6px 10px', fontSize: 13, whiteSpace: 'nowrap' }}
-                      onClick={() => setAllocateModal({ goal: g, mode: 'withdraw' })}
-                    >
-                      ➖ Rút bớt
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="btn"
-                    style={{ padding: '6px 10px', fontSize: 13, whiteSpace: 'nowrap' }}
-                    onClick={() => setExpandedGoalId(isExpanded ? null : g.id!)}
-                  >
-                    🎯 {isExpanded ? 'Ẩn lộ trình' : 'Lộ trình 0–50–100%'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    style={{ padding: '6px 10px', fontSize: 13, whiteSpace: 'nowrap' }}
-                    onClick={() => setEditingGoal(g)}
-                    title="Chỉnh sửa kế hoạch"
-                  >
-                    ✏️ Sửa
-                  </button>
-                  <button
-                    type="button"
-                    className="btn dng"
-                    style={{ padding: '6px 10px', fontSize: 13, whiteSpace: 'nowrap' }}
-                    onClick={() => handleDeleteGoal(g)}
-                    title="Xoá kế hoạch"
-                  >
-                    🗑️
-                  </button>
-                </div>
-
-                {/* Lộ trình 3 giai đoạn tinh gọn: 0% -> 50% -> 100% (vẫn giữ Tháng mục tiêu) */}
-                {isExpanded && (
-                  <div
-                    style={{
-                      marginTop: 12,
-                      paddingTop: 12,
-                      borderTop: '1px dashed var(--bd)',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 10,
-                        flexWrap: 'wrap',
-                        gap: 4,
-                      }}
-                    >
-                      <b style={{ fontSize: 13 }}>
-                        🎯 Lộ trình giai đoạn (0% → 50% → 100%)
-                      </b>
-                      <span
-                        className="pill-tag"
-                        style={{
-                          fontSize: 12,
-                          background: 'color-mix(in srgb, var(--acc) 16%, transparent)',
-                          color: 'var(--acc)',
-                        }}
-                      >
-                        Tháng mục tiêu: {info.targetMonthLabel}
+                      <span className="rp-line mut">
+                        <small>{info.progressPct}% của {money(info.targetAmount)}</small>
+                        <small style={{ color: statusColor }}>{info.statusLabel}</small>
                       </span>
-                    </div>
+                    </span>
+                  </button>
 
-                    {/* Thanh tiến độ 3 cột mốc trực quan 0% - 50% - 100% */}
-                    <div
-                      style={{
-                        position: 'relative',
-                        padding: '6px 4px 10px',
-                        marginBottom: 8,
-                      }}
-                    >
-                      <div className="bar" style={{ height: 8, margin: '8px 0' }}>
-                        <div
-                          style={{
-                            width: `${
-                              info.allocatedAmount > 0 ? Math.max(4, info.progressPct) : 0
-                            }%`,
-                            background: info.isCompleted ? '#10b981' : g.color,
-                          }}
-                        />
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          fontSize: 12,
-                          fontWeight: 600,
-                        }}
-                      >
-                        <span className="inc">● 0% ({info.startMonthLabel})</span>
-                        <span
-                          style={{
-                            color: info.progressPct >= 50 ? 'var(--inc)' : 'var(--mut)',
-                          }}
-                        >
-                          ● 50% ({info.halfwayMonthLabel})
-                        </span>
-                        <span
-                          style={{
-                            color: info.isCompleted ? 'var(--inc)' : 'var(--fg)',
-                          }}
-                        >
-                          🏁 100% ({info.targetMonthLabel})
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* 3 Thẻ giai đoạn 0% - 50% - 100% gọn gàng */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      {info.stageRoadmap.map(st => (
-                        <div
-                          key={st.stagePct}
-                          style={{
-                            padding: '9px 11px',
-                            borderRadius: 10,
-                            background: st.isCurrentStage
-                              ? 'rgba(59, 130, 246, 0.11)'
-                              : 'var(--bg)',
-                            border: st.isCurrentStage
-                              ? '1px solid rgba(59, 130, 246, 0.45)'
-                              : '1px solid var(--bd)',
-                            fontSize: 13,
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              gap: 6,
-                              flexWrap: 'wrap',
-                            }}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <b>{st.title}</b>
-                              <span
-                                className="pill-tag"
-                                style={{
-                                  fontSize: 12,
-                                  color: st.isAchieved ? 'var(--inc)' : 'var(--info)',
-                                  background: st.isAchieved
-                                    ? 'rgba(16,185,129,0.16)'
-                                    : 'rgba(59,130,246,0.16)',
-                                }}
-                              >
-                                {st.stagePct === 100
-                                  ? `Tháng đích: ${st.monthLabel}`
-                                  : `Tháng ${st.monthLabel}`}
-                              </span>
+                  {isExpanded && (
+                    <>
+                      <div className="si-facts">
+                        {!info.isCompleted && (
+                          <>
+                            <div>
+                              <span className="mut">Còn thiếu</span>
+                              <b>{money(info.remainingAmount)}</b>
                             </div>
-                            <b style={{ color: st.isAchieved ? 'var(--inc)' : 'var(--fg)' }}>
-                              {st.stagePct === 0 ? 'Bắt đầu' : money(st.targetAmountAtStage)}
+                            <div>
+                              <span className="mut">Cần mỗi tháng</span>
+                              <b>{money(info.monthlyNeededNow)}</b>
+                            </div>
+                            <div>
+                              <span className="mut">Nên có tới tháng này</span>
+                              <b>{money(info.plannedCumulativeNow)}</b>
+                            </div>
+                          </>
+                        )}
+                        <div>
+                          <span className="mut">Hạn</span>
+                          <b className={info.isOverdue ? 'exp' : ''}>
+                            {fmtDmy(g.targetDate)}
+                            {!info.isCompleted &&
+                              (info.isOverdue ? ` · quá ${Math.abs(info.daysRemaining)} ngày` : ` · còn ${info.daysRemaining} ngày`)}
+                          </b>
+                        </div>
+                        {!half.isAchieved && (
+                          <div>
+                            <span className="mut">Tới nửa đường</span>
+                            <b>
+                              thiếu {money(half.remainingToReachStage)} · {half.monthsToReachStage} tháng
                             </b>
                           </div>
-
-                          <div
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              marginTop: 4,
-                              fontSize: 12,
-                              flexWrap: 'wrap',
-                              gap: 6,
-                            }}
-                          >
-                            {st.stagePct === 0 ? (
-                              <>
-                                <span className="mut">Ngày bắt đầu: {st.dateLabel}</span>
-                                <span className="mut">
-                                  Định mức đều:{' '}
-                                  <b style={{ color: 'var(--fg)' }}>
-                                    {info.isCompleted
-                                      ? 'Đã hoàn tất'
-                                      : `${money(info.monthlyNeededNow)}/tháng`}
-                                  </b>
-                                </span>
-                              </>
-                            ) : st.isAchieved ? (
-                              <>
-                                <span className="inc">
-                                  ✓ Đã hoàn thành cột mốc {st.stagePct}%
-                                </span>
-                                <span className="mut">{st.dateLabel}</span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="mut">
-                                  Còn thiếu tới mốc {st.stagePct}%:{' '}
-                                  <b style={{ color: 'var(--fg)' }}>
-                                    {money(st.remainingToReachStage)}
-                                  </b>
-                                </span>
-                                <span className="mut">
-                                  Dự kiến còn <b>{st.monthsToReachStage} tháng</b> ({st.dateLabel})
-                                </span>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Lịch sử phân bổ / rút tiền của kế hoạch */}
-                    {g.history && g.history.length > 0 && (
-                      <div style={{ marginTop: 12 }}>
-                        <b style={{ fontSize: 13, display: 'block', marginBottom: 6 }}>
-                          🕒 Lịch sử phân bổ ({g.history.length} lần)
-                        </b>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          {g.history
-                            .slice()
-                            .reverse()
-                            .slice(0, 8)
-                            .map(h => {
-                              const fromWallet = h.fromFundId
-                                ? funds.find(f => f.id === h.fromFundId)
-                                : null
-                              return (
-                                <div
-                                  key={h.id}
-                                  style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    fontSize: 12,
-                                    padding: '6px 10px',
-                                    borderRadius: 8,
-                                    background: 'var(--bg)',
-                                    border: '1px solid var(--bd)',
-                                  }}
-                                >
-                                  <span className="mut">
-                                    {fmtDmy(h.date)} ·{' '}
-                                    {fromWallet
-                                      ? `Từ ${fromWallet.name}`
-                                      : h.amount >= 0
-                                        ? 'Phân bổ từ Quỹ Tiết Kiệm'
-                                        : 'Rút về Quỹ Tiết Kiệm'}
-                                    {h.note ? ` (${h.note})` : ''}
-                                  </span>
-                                  <b className={h.amount >= 0 ? 'inc' : 'exp'}>
-                                    {h.amount >= 0 ? '+' : ''}
-                                    {money(h.amount)}
-                                  </b>
-                                </div>
-                              )
-                            })}
+                        )}
+                      </div>
+                      <div style={{ padding: '8px 0 12px' }}>
+                        <span className="rp-track" aria-hidden>
+                          <span style={{ width, background: color }} />
+                          <i style={{ left: '50%' }} />
+                        </span>
+                        <div className="dl-marks">
+                          <span>
+                            <b>Bắt đầu</b>
+                            {info.startMonthLabel}
+                          </span>
+                          <span>
+                            <b>Nửa đường{half.isAchieved && ' ✓'}</b>
+                            {money(half.targetAmountAtStage)} · {info.halfwayMonthLabel}
+                          </span>
+                          <span>
+                            <b>Về đích{info.isCompleted && ' ✓'}</b>
+                            {info.targetMonthLabel}
+                          </span>
                         </div>
                       </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )
-          })
+                      <div className={g.allocatedAmount > 0 ? 'dl-quick three' : 'dl-quick'}>
+                        <button type="button" className="btn pri" onClick={() => setAllocateModal({ goal: g, mode: 'add' })}>
+                          Phân bổ tiền
+                        </button>
+                        {g.allocatedAmount > 0 && (
+                          <button type="button" className="btn" onClick={() => setAllocateModal({ goal: g, mode: 'withdraw' })}>
+                            Rút bớt
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn"
+                          aria-label="Thao tác khác"
+                          aria-expanded={goalPanel !== null}
+                          onClick={() => setGoalPanel(p => (p ? null : 'menu'))}
+                        >
+                          <Ellipsis size={20} aria-hidden />
+                        </button>
+                      </div>
+                      {goalPanel && (
+                        <>
+                          {g.history && g.history.length > 0 && (
+                            <button
+                              type="button"
+                              className="dl-row"
+                              aria-expanded={goalPanel === 'history'}
+                              onClick={() => setGoalPanel(p => (p === 'history' ? 'menu' : 'history'))}
+                            >
+                              <span className="vl l">Lịch sử phân bổ ({g.history.length} lần)</span>
+                              <ChevronRight
+                                size={20}
+                                aria-hidden
+                                style={goalPanel === 'history' ? { transform: 'rotate(90deg)' } : undefined}
+                              />
+                            </button>
+                          )}
+                          {goalPanel === 'history' && (
+                            <div className="si-facts">
+                              {(g.history ?? [])
+                                .slice()
+                                .reverse()
+                                .slice(0, 8)
+                                .map(h => {
+                                  const fromWallet = h.fromFundId ? funds.find(f => f.id === h.fromFundId) : null
+                                  return (
+                                    <div key={h.id}>
+                                      <span className="mut">
+                                        {fmtDmy(h.date)} ·{' '}
+                                        {fromWallet
+                                          ? `Từ ${fromWallet.name}`
+                                          : h.amount >= 0
+                                            ? 'Phân bổ từ Quỹ Tiết Kiệm'
+                                            : 'Rút về Quỹ Tiết Kiệm'}
+                                        {h.note ? ` (${h.note})` : ''}
+                                      </span>
+                                      <b className={h.amount >= 0 ? 'inc' : 'exp'}>
+                                        {h.amount >= 0 ? '+' : ''}
+                                        {money(h.amount)}
+                                      </b>
+                                    </div>
+                                  )
+                                })}
+                            </div>
+                          )}
+                          <button type="button" className="dl-row" onClick={() => setEditingGoal(g)}>
+                            <span className="vl l">Sửa kế hoạch</span>
+                            <ChevronRight size={20} aria-hidden />
+                          </button>
+                          <button type="button" className="dl-row" onClick={() => handleDeleteGoal(g)}>
+                            <span className="vl l exp">Xoá kế hoạch</span>
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+              )
+            })}
+          </div>
         )}
 
         {/* Modal con 1: Thêm / Chỉnh sửa Kế hoạch Tiết kiệm */}

@@ -6,9 +6,9 @@
 
   <p>
     <a href="https://moneysavedl.vercel.app"><img src="https://img.shields.io/badge/d%C3%B9ng_mi%E1%BB%85n_ph%C3%AD-moneysavedl.vercel.app-10b981?style=flat&logo=vercel" alt="Dùng miễn phí" /></a>
-    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v2.22.0-3b82f6" alt="Version v2.22.0" /></a>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v2.23.0-3b82f6" alt="Version v2.23.0" /></a>
     <a href="https://github.com/duylequoc1710/MoneySave-Project/actions/workflows/ci.yml"><img src="https://github.com/duylequoc1710/MoneySave-Project/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="docs/05-TEST-PLAN.md"><img src="https://img.shields.io/badge/tests-92%2F92%20passing-brightgreen" alt="Tests" /></a>
+    <a href="docs/05-TEST-PLAN.md"><img src="https://img.shields.io/badge/tests-95%2F95%20passing-brightgreen" alt="Tests" /></a>
     <a href="https://vite.dev"><img src="https://img.shields.io/badge/vite-v8.3-646CFF" alt="Vite" /></a>
     <a href="https://react.dev"><img src="https://img.shields.io/badge/react-v19-61DAFB" alt="React" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
@@ -162,6 +162,7 @@ Sau khi đã tùy biến mã nguồn theo ý thích, bạn có thể đẩy lên
 
 Chi tiết đầy đủ từng bản phát hành được ghi nhận tại **[CHANGELOG.md](CHANGELOG.md)**:
 
+* **`v2.23.0` (2026-12-25):** Hộp thoại giao dịch, ví, thẻ, tiết kiệm theo kiểu mới.
 * **`v2.22.0` (2026-12-25):** Sổ giao dịch, Ví của tôi, Ngân sách theo kiểu mới.
 * **`v2.21.0` (2026-12-25):** Trang Tổng quan mới theo kiểu trang Báo cáo.
 * **`v2.20.1` (2026-12-25):** "Còn tiêu được" trừ cả tiền đã dành cho mục tiêu tiết kiệm.

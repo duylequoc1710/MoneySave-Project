@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight, Ellipsis, Settings } from 'lucide-react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import {
   db,
   type Category,
@@ -19,6 +19,7 @@ import {
   ymd,
 } from '../lib'
 import DateInput from './DateInput'
+import SheetHead from './SheetHead'
 import { InAppSelect } from './InAppSelectModal'
 import { NumericInputBox } from './Keypad'
 import TxDetailModal from './TxDetailModal'
@@ -692,7 +693,9 @@ export default function CreditCardDetailModal({
   const [viewingTx, setViewingTx] = useState<Tx | null>(null)
   const [editingTx, setEditingTx] = useState<Tx | null>(null)
   const [dupDraft, setDupDraft] = useState<TxFormDraft | null>(null)
-  const [expandedScheduleTxId, setExpandedScheduleTxId] = useState<number | null>(null)
+  // Khoản trả góp đang mở, và phần phụ (lịch kỳ / thao tác khác) của khoản đó
+  const [openInstId, setOpenInstId] = useState<number | null>(null)
+  const [instPanel, setInstPanel] = useState<'schedule' | 'menu' | null>(null)
 
   const cMap = useMemo(() => new Map(cats.map(c => [c.id!, c])), [cats])
   const info = useMemo(() => analyzeCreditFund(fund, txs, today), [fund, txs, today])
@@ -776,369 +779,115 @@ export default function CreditCardDetailModal({
     return `Tháng ${m}/${y}`
   }
 
+  const range = (from: string, to: string) => `${fmtDmy(from).slice(0, 5)} → ${fmtDmy(to).slice(0, 5)}`
+  const filterOptions = [
+    { value: 'current_cycle', label: 'Kỳ hiện tại', subLabel: range(info.lastStatementDate, info.nextStatementDate), icon: '⚡' },
+    { value: 'prev_cycle', label: 'Kỳ trước', subLabel: range(info.prevStatementDate, info.lastStatementDate), icon: '⏮️' },
+    ...availableMonths.map(ym => ({ value: ym, label: fmtMonthOption(ym), icon: '🗓️' })),
+    { value: 'all', label: `Tất cả giao dịch (${cardTxs.length})`, icon: '🌐' },
+  ]
+  const payAmount = info.previousStatementDebt > 0 ? info.previousStatementDebt : info.debt
+
   return (
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 75 }}>
-      <div
-        className="sheet"
-        onClick={e => e.stopPropagation()}
-        style={{
-          maxWidth: 560,
-          margin: '0 auto',
-          maxHeight: '92dvh',
-          overflowY: 'auto',
-          padding: '16px 16px calc(28px + env(safe-area-inset-bottom))',
-        }}
-      >
-        {/* Topbar cân đối trên 1 hàng duy nhất */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 14,
-          }}
-        >
-          <button
-            type="button"
-            className="close-pill-btn"
-            style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-            onClick={onClose}
-          >
-            <ChevronLeft size="1.1em" aria-hidden /> Đóng
-          </button>
-          <b
-            style={{
-              fontSize: 16,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              textAlign: 'center',
-            }}
-          >
-            {fund.icon} {fund.name}
-          </b>
-          {onEditFund ? (
-            <button
-              type="button"
-              className="close-pill-btn"
-              style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-              onClick={() => onEditFund(fund)}
-            >
-              ⚙️ Cài đặt
-            </button>
-          ) : (
-            <span style={{ width: 64, flexShrink: 0 }} />
-          )}
-        </div>
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead
+          title={`${fund.icon} ${fund.name}`}
+          onClose={onClose}
+          right={
+            onEditFund && (
+              <button type="button" className="dl-ib" aria-label="Cài đặt thẻ" onClick={() => onEditFund(fund)}>
+                <Settings size={20} aria-hidden />
+              </button>
+            )
+          }
+        />
 
-        {/* Thẻ Tổng quan hạn mức & Tách bạch 2 kỳ sao kê cân bằng */}
-        <div className="card" style={{ marginBottom: 12 }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              gap: 12,
-            }}
-          >
-            <div style={{ minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                <span className="pill-tag" style={{ whiteSpace: 'nowrap' }}>
-                  Miễn lãi {info.interestFreeDaysToday} ngày
-                </span>
-                {fund.excludeFromTotal && (
-                  <span className="pill-tag" style={{ whiteSpace: 'nowrap' }}>
-                    Không tính vào tổng
-                  </span>
-                )}
-              </div>
-              <div className="mut" style={{ fontSize: 13, marginTop: 6, whiteSpace: 'nowrap' }}>
-                Sao kê: <b>ngày {info.statementDay}</b> · Hạn TT: <b>ngày {info.dueDay}</b>
-              </div>
-            </div>
-            <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <small className="mut" style={{ display: 'block', whiteSpace: 'nowrap' }}>
-                Dư nợ hiện tại
-              </small>
-              <div
-                className={info.debt > 0 ? 'exp' : 'inc'}
-                style={{ fontSize: 20, fontWeight: 800, whiteSpace: 'nowrap', marginTop: 2 }}
-              >
-                {info.debt > 0 ? `-${money(info.debt)}` : '0 ₫'}
-              </div>
-            </div>
-          </div>
-
+        <div className="card rp-hero" style={{ '--tone': info.debt > 0 ? 'var(--exp)' : 'var(--acc)' } as CSSProperties}>
+          <small>Dư nợ hiện tại{fund.excludeFromTotal && ' · không tính vào tổng'}</small>
+          <strong>{money(Math.max(0, info.debt))}</strong>
           {info.creditLimit > 0 && (
-            <div style={{ marginTop: 10 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  fontSize: 12,
-                  marginBottom: 4,
-                  gap: 6,
-                }}
-              >
-                <span className="mut">
-                  Khả dụng: {money(info.availableCredit)}
-                </span>
-                <span className="mut">
-                  Hạn mức: {money(info.creditLimit)} ({info.utilizationPct}%)
-                </span>
-              </div>
-              <div className="bar">
-                <i
+            <>
+              <span className="rp-track" style={{ marginTop: 12 }} aria-hidden>
+                <span
                   style={{
-                    width: `${info.debt > 0 ? Math.max(4, info.utilizationPct) : 0}%`,
+                    width: `${info.debt > 0 ? Math.min(100, Math.max(4, info.utilizationPct)) : 0}%`,
                     background: info.utilizationPct > 80 ? 'var(--exp)' : fund.color,
                   }}
                 />
+              </span>
+              <div className="rp-pig-note" style={{ flexWrap: 'wrap', gap: '0 10px' }}>
+                <span className="mut">{info.utilizationPct}% của {money(info.creditLimit)}</span>
+                <span className="inc">Còn {money(info.availableCredit)}</span>
               </div>
-            </div>
+            </>
           )}
-
-          {/* 2 Ô Kỳ sao kê cân xứng tuyệt đối (mỗi dòng 1 hàng, không xô lệch) */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 8,
-              marginTop: 12,
-            }}
-          >
-            <div
-              style={{
-                padding: '10px 11px',
-                borderRadius: 12,
-                border:
-                  info.previousStatementDebt > 0
-                    ? '1px solid rgba(242,85,81,0.4)'
-                    : '1px solid var(--bd)',
-                background:
-                  info.previousStatementDebt > 0
-                    ? 'rgba(242,85,81,0.1)'
-                    : 'color-mix(in srgb, var(--fg) 4%, transparent)',
-                minWidth: 0,
-              }}
-            >
-              <div className="mut" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                Kỳ chốt {fmtDmy(info.lastStatementDate)}
-              </div>
-              <div
-                style={{
-                  fontWeight: 700,
-                  fontSize: 14,
-                  marginTop: 4,
-                  whiteSpace: 'nowrap',
-                  color: info.previousStatementDebt > 0 ? 'var(--exp)' : 'var(--inc)',
-                }}
-              >
-                {info.previousStatementDebt > 0
-                  ? money(info.previousStatementDebt)
-                  : '0 ₫ · Đã tất toán'}
-              </div>
-              <div className="mut" style={{ fontSize: 12, marginTop: 4, whiteSpace: 'nowrap' }}>
-                Hạn TT: <b>{fmtDmy(info.nextDueDate)}</b>
-              </div>
-            </div>
-
-            <div
-              style={{
-                padding: '10px 11px',
-                borderRadius: 12,
-                border: '1px solid var(--bd)',
-                background: 'color-mix(in srgb, var(--fg) 4%, transparent)',
-                minWidth: 0,
-              }}
-            >
-              <div className="mut" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                Kỳ mới {fmtDmy(info.lastStatementDate).slice(0, 5)} →{' '}
-                {fmtDmy(info.nextStatementDate).slice(0, 5)}
-              </div>
-              <div style={{ fontWeight: 700, fontSize: 14, marginTop: 4, whiteSpace: 'nowrap' }}>
-                {money(info.currentCycleSpend)}
-              </div>
-              <div className="mut" style={{ fontSize: 12, marginTop: 4, whiteSpace: 'nowrap' }}>
-                Hạn TT: <b>{fmtDmy(info.nextCycleDueDate)}</b>
-              </div>
-            </div>
-          </div>
-
-          {/* Chỉ hiện cảnh báo khi thực sự có nợ kỳ cũ sắp đến hạn */}
-          {info.statusTag === 'due-soon' && (
-            <div
-              style={{
-                marginTop: 10,
-                padding: '8px 10px',
-                borderRadius: 10,
-                fontSize: 12,
-                background: 'rgba(239,68,68,0.12)',
-                color: 'var(--exp)',
-              }}
-            >
-              {info.advice}
-            </div>
-          )}
-
-          {/* Nút Tất toán căn giữa cân đối */}
           {onPayCard && info.debt > 0 && (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: 12,
-              }}
+            <button
+              type="button"
+              className="btn pri dl-full"
+              onClick={() => onPayCard(fund, payAmount, `Tất toán dư nợ thẻ ${fund.name}`)}
             >
-              <button
-                type="button"
-                className="btn pri"
-                style={{
-                  padding: '8px 24px',
-                  fontSize: 13,
-                  whiteSpace: 'nowrap',
-                  minWidth: 200,
-                }}
-                onClick={() =>
-                  onPayCard(
-                    fund,
-                    info.previousStatementDebt > 0 ? info.previousStatementDebt : info.debt,
-                    `Tất toán dư nợ thẻ ${fund.name}`,
-                  )
-                }
-              >
-                Tất toán (
-                {money(info.previousStatementDebt > 0 ? info.previousStatementDebt : info.debt)})
-              </button>
-            </div>
+              {info.previousStatementDebt > 0 ? 'Trả kỳ đã chốt' : 'Tất toán'} {money(payAmount)}
+            </button>
           )}
         </div>
 
-        {/* 2 Tab chuyển đổi cân bằng 1 dòng */}
-        <div className="seg" style={{ marginBottom: 12 }}>
-          <button
-            type="button"
-            className={activeTab === 'txs' ? 'on' : ''}
-            style={{ whiteSpace: 'nowrap' }}
-            onClick={() => setActiveTab('txs')}
-          >
-            📋 Giao dịch thẻ ({cardTxs.length})
+        {/* Chỉ hiện cảnh báo khi thực sự có nợ kỳ cũ sắp đến hạn */}
+        {info.statusTag === 'due-soon' && <p className="dl-warn">{info.advice}</p>}
+
+        <div className="rp-pair" style={{ marginBottom: 12 }}>
+          <div className="card rp-tile">
+            <small>Kỳ đã chốt {fmtDmy(info.lastStatementDate).slice(0, 5)}</small>
+            <b className={info.previousStatementDebt > 0 ? 'exp' : 'inc'}>
+              {info.previousStatementDebt > 0 ? money(info.previousStatementDebt) : 'Đã trả đủ'}
+            </b>
+            <small>Hạn {fmtDmy(info.nextDueDate)}</small>
+          </div>
+          <div className="card rp-tile">
+            <small>Kỳ mới tới {fmtDmy(info.nextStatementDate).slice(0, 5)}</small>
+            <b>{money(info.currentCycleSpend)}</b>
+            <small>Hạn {fmtDmy(info.nextCycleDueDate)}</small>
+            <small>Miễn lãi {info.interestFreeDaysToday} ngày</small>
+          </div>
+        </div>
+
+        <div className="seg">
+          <button type="button" className={activeTab === 'txs' ? 'on' : ''} onClick={() => setActiveTab('txs')}>
+            Giao dịch ({cardTxs.length})
           </button>
           <button
             type="button"
             className={activeTab === 'installments' ? 'on' : ''}
-            style={{ whiteSpace: 'nowrap' }}
             onClick={() => setActiveTab('installments')}
           >
-            📅 Trả góp ({installmentItems.length})
+            Trả góp ({installmentItems.length})
           </button>
         </div>
 
         {activeTab === 'txs' ? (
           <>
-            {/* Bộ lọc gộp gọn trên 1 hàng: Kỳ hiện tại + Xem lại các tháng */}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 6,
-                marginBottom: 10,
-              }}
-            >
-              <button
-                type="button"
-                className="pill-tag"
-                style={{
-                  cursor: 'pointer',
-                  padding: '6px 10px',
-                  fontSize: 12,
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                  border:
-                    filterMode === 'current_cycle'
-                      ? '1.5px solid var(--acc)'
-                      : '1px solid var(--bd)',
-                  color: filterMode === 'current_cycle' ? 'var(--acc)' : 'var(--fg)',
-                  fontWeight: filterMode === 'current_cycle' ? 700 : 500,
-                }}
-                onClick={() => setFilterMode('current_cycle')}
-              >
-                Kỳ hiện tại ({fmtDmy(info.lastStatementDate).slice(0, 5)} →{' '}
-                {fmtDmy(info.nextStatementDate).slice(0, 5)})
-              </button>
-
+            <div className="rp-head">
+              <b>{filterOptions.find(o => o.value === filterMode)?.label}</b>
               <InAppSelect<string>
-                variant="pill"
+                variant="link"
                 title="Xem lại kỳ hoặc tháng khác"
+                placeholder="Xem kỳ khác"
                 value={filterMode}
-                placeholder="📅 Xem lại các tháng..."
-                options={[
-                  {
-                    value: 'current_cycle',
-                    label: '📅 Xem lại các tháng...',
-                    subLabel: `Kỳ hiện tại (${fmtDmy(info.lastStatementDate).slice(0, 5)} → ${fmtDmy(info.nextStatementDate).slice(0, 5)})`,
-                    icon: '📅',
-                  },
-                  {
-                    value: 'prev_cycle',
-                    label: `Kỳ trước (${fmtDmy(info.prevStatementDate).slice(0, 5)} → ${fmtDmy(info.lastStatementDate).slice(0, 5)})`,
-                    icon: '⏮️',
-                  },
-                  ...availableMonths.map(ym => ({
-                    value: ym,
-                    label: fmtMonthOption(ym),
-                    icon: '🗓️',
-                  })),
-                  {
-                    value: 'all',
-                    label: `Tất cả giao dịch (${cardTxs.length})`,
-                    icon: '🌐',
-                  },
-                ]}
+                options={filterOptions}
                 onChange={val => setFilterMode(val || 'current_cycle')}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: 99,
-                  border:
-                    filterMode !== 'current_cycle'
-                      ? '1.5px solid var(--acc)'
-                      : '1px solid var(--bd)',
-                  background: 'var(--card)',
-                  color: filterMode !== 'current_cycle' ? 'var(--acc)' : 'var(--mut)',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  flex: 1,
-                  minWidth: 0,
-                  maxWidth: 175,
-                }}
               />
             </div>
 
-            {/* Tóm tắt nhanh của kỳ đang chọn */}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: 13,
-                padding: '4px 4px 10px',
-                gap: 8,
-              }}
-              className="mut"
-            >
-              <span style={{ whiteSpace: 'nowrap' }}>
-                Chi tiêu: <b className="exp">{money(filteredSummary.expense)}</b>
-              </span>
-              <span style={{ whiteSpace: 'nowrap' }}>
-                Đã trả / Hoàn: <b className="inc">+{money(filteredSummary.paid)}</b>
-              </span>
-            </div>
-
-            {/* Danh sách giao dịch thẳng hàng, không gắn nút lẻ gây lệch bố cục */}
-            <div className="card" style={{ padding: '0 14px' }}>
+            <div className="card dl-rows">
+              <div className="dl-row">
+                <span className="lb">
+                  Chi <b className="exp">{money(filteredSummary.expense)}</b>
+                </span>
+                <span className="vl mut">
+                  Đã trả <b className="inc">{money(filteredSummary.paid)}</b>
+                </span>
+              </div>
               {filteredTxs.length === 0 && (
                 <div className="empty" style={{ padding: '22px 0' }}>
                   Chưa có giao dịch nào trong khoảng thời gian này.
@@ -1160,392 +909,185 @@ export default function CreditCardDetailModal({
                     : null
 
                 return (
-                  <div
-                    key={t.id}
-                    className="row"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => setViewingTx(t)}
-                  >
-                    <div
-                      className="ico"
-                      style={{
-                        background: (c?.color ?? fund.color) + '26',
-                        width: 38,
-                        height: 38,
-                        fontSize: 18,
-                      }}
-                    >
-                      {catIcon}
-                    </div>
-                    <div className="grow" style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        <b
-                          style={{
-                            fontSize: 15,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                            maxWidth: '100%',
-                          }}
-                        >
-                          {catName}
+                  <button type="button" key={t.id} className="rp-link rp-cat" onClick={() => setViewingTx(t)}>
+                    <span className="ico round" style={{ background: (c?.color ?? fund.color) + '28' }}>{catIcon}</span>
+                    <span className="rp-cat-body">
+                      <span className="rp-line">
+                        <b className="rp-name">{catName}</b>
+                        <b className={eff < 0 ? 'exp' : 'inc'}>
+                          {eff > 0 && '+'}
+                          {money(Math.abs(eff))}
                         </b>
-                        {instStatus && (
-                          <span
-                            className="pill-tag"
-                            style={{
-                              fontSize: 12,
-                              color: 'var(--acc)',
-                              borderColor: 'var(--acc)',
-                              whiteSpace: 'nowrap',
-                              flexShrink: 0,
-                            }}
-                          >
-                            Trả góp {instStatus.paidCycles}/{instStatus.termMonths} kỳ
-                          </span>
-                        )}
-                      </div>
-                      <small
-                        className="mut"
-                        style={{
-                          display: 'block',
-                          marginTop: 2,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {fmtDmy(t.date)}
-                        {t.note ? ` · ${t.note}` : ''}
+                      </span>
+                      <small className="rp-name">
+                        {[fmtDmy(t.date), instStatus && `Trả góp ${instStatus.paidCycles}/${instStatus.termMonths} kỳ`, t.note]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </small>
-                    </div>
-                    <div style={{ textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }}>
-                      <b className={eff < 0 ? 'exp' : 'inc'} style={{ fontSize: 15 }}>
-                        {eff < 0 ? `-${money(-eff)}` : `+${money(eff)}`}
-                      </b>
-                    </div>
-                  </div>
+                    </span>
+                  </button>
                 )
               })}
             </div>
           </>
         ) : (
-          /* Tab 2: Quản lý các khoản trả góp 3 / 6 / 12 / 24 tháng */
           <>
-            <div
-              className="card"
-              style={{
-                marginBottom: 12,
-                padding: '12px 10px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: 6,
-                textAlign: 'center',
-              }}
-            >
-              <div>
-                <small className="mut" style={{ whiteSpace: 'nowrap' }}>
-                  Đang trả góp
-                </small>
-                <div style={{ fontWeight: 800, fontSize: 15, marginTop: 2, whiteSpace: 'nowrap' }}>
-                  {info.activeInstallmentsCount} khoản
-                </div>
+            <div className="rp-pair" style={{ marginBottom: 12 }}>
+              <div className="card rp-tile">
+                <small>Mỗi kỳ trả</small>
+                <b>{money(info.monthlyInstallmentTotal)}</b>
+                <small>{info.activeInstallmentsCount} khoản đang trả</small>
               </div>
-              <div>
-                <small className="mut" style={{ whiteSpace: 'nowrap' }}>
-                  Mỗi kỳ sao kê
-                </small>
-                <div
-                  style={{
-                    fontWeight: 800,
-                    fontSize: 15,
-                    marginTop: 2,
-                    color: 'var(--exp)',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {money(info.monthlyInstallmentTotal)}
-                </div>
-              </div>
-              <div>
-                <small className="mut" style={{ whiteSpace: 'nowrap' }}>
-                  Còn lại
-                </small>
-                <div style={{ fontWeight: 800, fontSize: 15, marginTop: 2, whiteSpace: 'nowrap' }}>
-                  {money(info.remainingInstallmentBalance)}
-                </div>
+              <div className="card rp-tile">
+                <small>Còn phải trả</small>
+                <b>{money(info.remainingInstallmentBalance)}</b>
               </div>
             </div>
 
-            <div style={{ marginBottom: 12 }}>
-              <button
-                type="button"
-                className="btn pri"
-                style={{ width: '100%', padding: '10px 14px', fontSize: 14 }}
-                onClick={() => setShowPickTxModal(true)}
-              >
-                + Chọn giao dịch trong tháng để chuyển trả góp
-              </button>
-            </div>
-
-            {installmentItems.length === 0 ? (
-              <div className="card" style={{ textAlign: 'center', padding: '22px 16px' }}>
-                <div style={{ fontSize: 26, marginBottom: 6 }}>📅</div>
-                <b>Chưa có khoản trả góp nào</b>
-                <p className="mut" style={{ fontSize: 13, marginTop: 4 }}>
-                  Bấm nút phía trên để chọn giao dịch chi tiêu thẻ và chia kỳ hạn 3, 6, 12 hoặc 24
-                  tháng.
-                </p>
-              </div>
-            ) : (
-              installmentItems.map(({ tx, status: st }) => {
+            <div className="card dl-rows">
+              {installmentItems.length === 0 && (
+                <div className="empty" style={{ padding: '22px 0' }}>
+                  Chưa có khoản trả góp nào. Chọn một giao dịch của thẻ để chia 3, 6, 12 hoặc 24 kỳ.
+                </div>
+              )}
+              {installmentItems.map(({ tx, status: st }) => {
                 const c = tx.categoryId ? cMap.get(tx.categoryId) : undefined
                 const catName = c ? getCategoryFullName(c, cats) : 'Chi tiêu thẻ'
-                const catIcon = c?.icon ?? '💳'
-                const progressPct = Math.round((st.paidCycles / st.termMonths) * 100)
-                const isExpanded = expandedScheduleTxId === tx.id
-
+                const isOpen = openInstId === tx.id
+                const togglePanel = (p: 'schedule' | 'menu') => setInstPanel(cur => (cur === p ? null : p))
                 return (
-                  <div className="card" key={tx.id} style={{ marginBottom: 12 }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 10,
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => setViewingTx(tx)}
-                    >
-                      <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
-                        <div
-                          className="ico"
-                          style={{
-                            background: (c?.color ?? fund.color) + '26',
-                            width: 38,
-                            height: 38,
-                            fontSize: 18,
-                          }}
-                        >
-                          {catIcon}
-                        </div>
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <b
-                              style={{
-                                fontSize: 15,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                                maxWidth: '100%',
-                              }}
-                            >
-                              {tx.note || catName}
-                            </b>
-                            <span
-                              className="pill-tag"
-                              style={{
-                                color: st.isCompleted ? 'var(--inc)' : 'var(--acc)',
-                                fontWeight: 700,
-                                whiteSpace: 'nowrap',
-                                flexShrink: 0,
-                              }}
-                            >
-                              {st.termMonths} tháng
-                            </span>
-                          </div>
-                          <small className="mut" style={{ display: 'block', marginTop: 2 }}>
-                            Gốc: {money(tx.amount)} · Ngày {fmtDmy(tx.date)}
-                          </small>
-                        </div>
-                      </div>
-                      <div style={{ textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }}>
-                        <div className="exp" style={{ fontWeight: 800, fontSize: 15 }}>
-                          {money(st.monthlyAmount)}/kỳ
-                        </div>
-                        <small className="mut">Chi tiết <ChevronRight size="1em" aria-hidden /></small>
-                      </div>
-                    </div>
-
-                    {/* 2x2 Ô thông tin gọn gàng, không rớt dòng */}
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '1fr 1fr',
-                        gap: 8,
-                        marginTop: 10,
-                        padding: '9px 11px',
-                        borderRadius: 12,
-                        background: 'color-mix(in srgb, var(--fg) 4%, transparent)',
-                        fontSize: 12,
+                  <div key={tx.id}>
+                    <button
+                      type="button"
+                      className="rp-link rp-cat"
+                      aria-expanded={isOpen}
+                      onClick={() => {
+                        setOpenInstId(isOpen ? null : tx.id!)
+                        setInstPanel(null)
                       }}
                     >
-                      <div style={{ minWidth: 0 }}>
-                        <span className="mut">Ngày chuyển đổi:</span>
-                        <div style={{ fontWeight: 600, marginTop: 2, whiteSpace: 'nowrap' }}>
-                          {fmtDmy(st.startDate)}
-                        </div>
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <span className="mut">Bắt đầu sao kê:</span>
-                        <div style={{ fontWeight: 600, marginTop: 2, whiteSpace: 'nowrap' }}>
-                          {fmtDmy(st.firstStatementDate)}
-                        </div>
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <span className="mut">Kỳ TT tiếp theo:</span>
-                        <div
-                          style={{
-                            fontWeight: 600,
-                            marginTop: 2,
-                            color: 'var(--acc)',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {st.nextPaymentDueDate
-                            ? `Kỳ ${st.currentCycleNumber}/${st.termMonths} (${fmtDmy(st.nextPaymentDueDate).slice(0, 5)})`
-                            : 'Đã hoàn tất'}
-                        </div>
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <span className="mut">Thời gian còn lại:</span>
-                        <div style={{ fontWeight: 600, marginTop: 2, whiteSpace: 'nowrap' }}>
-                          {st.remainingCycles > 0
-                            ? `${st.remainingCycles} kỳ (hết ${fmtDmy(st.finalDueDate).slice(0, 5)})`
-                            : '0 kỳ'}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Thanh tiến độ trả dần */}
-                    <div style={{ marginTop: 10 }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          flexWrap: 'wrap',
-                          gap: 4,
-                          fontSize: 12,
-                          marginBottom: 4,
-                        }}
-                      >
-                        <span>
-                          Đã trả: <b>{st.paidCycles}/{st.termMonths} kỳ</b> ({money(st.paidAmount)})
+                      <span className="ico round" style={{ background: (c?.color ?? fund.color) + '28' }}>{c?.icon ?? '💳'}</span>
+                      <span className="rp-cat-body">
+                        <span className="rp-line">
+                          <b className="rp-name">{tx.note || catName}</b>
+                          <b>{money(st.monthlyAmount)}/kỳ</b>
                         </span>
-                        <span>
-                          Còn: <b className="exp">{money(st.remainingBalance)}</b>
-                        </span>
-                      </div>
-                      <div className="bar">
-                        <i
-                          style={{
-                            width: `${progressPct > 0 ? Math.max(4, progressPct) : 0}%`,
-                            background: 'var(--acc)',
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Các nút thao tác gọn trên 1 hàng */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 6,
-                        marginTop: 10,
-                      }}
-                    >
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button
-                          type="button"
-                          className="btn"
-                          style={{ padding: '5px 9px', fontSize: 12, whiteSpace: 'nowrap' }}
-                          disabled={st.paidCycles <= 0}
-                          onClick={() => handleStepPaidCycles(tx, st.paidCycles, -1)}
-                        >
-                          －1 kỳ
-                        </button>
-                        <button
-                          type="button"
-                          className="btn pri"
-                          style={{ padding: '5px 10px', fontSize: 12, whiteSpace: 'nowrap' }}
-                          disabled={st.paidCycles >= st.termMonths}
-                          onClick={() => handleStepPaidCycles(tx, st.paidCycles, 1)}
-                        >
-                          ＋1 kỳ đã trả
-                        </button>
-                      </div>
-
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button
-                          type="button"
-                          className="btn"
-                          style={{ padding: '5px 9px', fontSize: 12, whiteSpace: 'nowrap' }}
-                          onClick={() =>
-                            setExpandedScheduleTxId(isExpanded ? null : (tx.id ?? null))
-                          }
-                        >
-                          {isExpanded ? 'Ẩn lịch' : '📅 Lịch kỳ'}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn"
-                          style={{ padding: '5px 9px', fontSize: 12, whiteSpace: 'nowrap' }}
-                          onClick={() => setConvertingTx(tx)}
-                        >
-                          ⚙️ Sửa
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Bảng lịch biểu chi tiết từng kỳ sao kê */}
-                    {isExpanded && (
-                      <div
-                        style={{
-                          marginTop: 10,
-                          paddingTop: 10,
-                          borderTop: '1px dashed var(--bd)',
-                          fontSize: 12,
-                        }}
-                      >
-                        {st.schedule.map(item => (
-                          <div
-                            key={item.cycleIndex}
+                        <span className="rp-track" aria-hidden>
+                          <span
                             style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              padding: '5px 6px',
-                              borderRadius: 8,
-                              background:
-                                item.status === 'current'
-                                  ? 'color-mix(in srgb, var(--acc) 12%, transparent)'
-                                  : 'transparent',
+                              width: `${st.paidCycles > 0 ? Math.max(4, (st.paidCycles / st.termMonths) * 100) : 0}%`,
+                              background: 'var(--acc)',
                             }}
-                          >
-                            <span style={{ whiteSpace: 'nowrap' }}>
-                              <b>
-                                Kỳ {item.cycleIndex}/{st.termMonths}
-                              </b>{' '}
-                              · TT {fmtDmy(item.dueDate)}
-                            </span>
-                            <span style={{ whiteSpace: 'nowrap' }}>
-                              <b>{money(item.amount)}</b>{' '}
-                              {item.status === 'paid'
-                                ? '✅'
-                                : item.status === 'current'
-                                  ? '⏳'
-                                  : '📅'}
-                            </span>
+                          />
+                        </span>
+                        <span className="rp-line mut">
+                          <small>Đã trả {st.paidCycles}/{st.termMonths} kỳ</small>
+                          <small>Còn {money(st.remainingBalance)}</small>
+                        </span>
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <>
+                        <div className="si-facts">
+                          <div>
+                            <span className="mut">Kỳ tới</span>
+                            <b>
+                              {st.nextPaymentDueDate
+                                ? `${st.currentCycleNumber}/${st.termMonths} · ${fmtDmy(st.nextPaymentDueDate)}`
+                                : 'Đã hoàn tất'}
+                            </b>
                           </div>
-                        ))}
-                      </div>
+                          <div>
+                            <span className="mut">Trả xong</span>
+                            <b>{st.remainingCycles > 0 ? `${fmtDmy(st.finalDueDate)} · còn ${st.remainingCycles} kỳ` : 'Đã xong'}</b>
+                          </div>
+                          <div>
+                            <span className="mut">Đã trả</span>
+                            <b>{money(st.paidAmount)}</b>
+                          </div>
+                          <div>
+                            <span className="mut">Số tiền gốc</span>
+                            <b>{money(tx.amount)}</b>
+                          </div>
+                          <div>
+                            <span className="mut">Ngày chuyển trả góp</span>
+                            <b>{fmtDmy(st.startDate)}</b>
+                          </div>
+                          <div>
+                            <span className="mut">Sao kê đầu tiên</span>
+                            <b>{fmtDmy(st.firstStatementDate)}</b>
+                          </div>
+                        </div>
+                        <div className="dl-quick three">
+                          <button
+                            type="button"
+                            className="btn pri"
+                            disabled={st.paidCycles >= st.termMonths}
+                            onClick={() => handleStepPaidCycles(tx, st.paidCycles, 1)}
+                          >
+                            +1 kỳ đã trả
+                          </button>
+                          <button
+                            type="button"
+                            className="btn"
+                            aria-expanded={instPanel === 'schedule'}
+                            onClick={() => togglePanel('schedule')}
+                          >
+                            Lịch từng kỳ
+                          </button>
+                          <button
+                            type="button"
+                            className="btn"
+                            aria-label="Thao tác khác"
+                            aria-expanded={instPanel === 'menu'}
+                            onClick={() => togglePanel('menu')}
+                          >
+                            <Ellipsis size={20} aria-hidden />
+                          </button>
+                        </div>
+                        {instPanel === 'schedule' && (
+                          <div className="si-facts">
+                            {st.schedule.map(item => (
+                              <div key={item.cycleIndex}>
+                                <span className={item.status === 'current' ? 'inc' : 'mut'}>
+                                  Kỳ {item.cycleIndex} · {fmtDmy(item.dueDate)}
+                                  {item.status === 'paid' ? ' · đã trả' : item.status === 'current' ? ' · kỳ tới' : ''}
+                                </span>
+                                <b>{money(item.amount)}</b>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {instPanel === 'menu' && (
+                          <>
+                            <button
+                              type="button"
+                              className="dl-row"
+                              disabled={st.paidCycles <= 0}
+                              onClick={() => handleStepPaidCycles(tx, st.paidCycles, -1)}
+                            >
+                              <span className="vl l">Bớt 1 kỳ đã trả</span>
+                            </button>
+                            <button type="button" className="dl-row" onClick={() => setConvertingTx(tx)}>
+                              <span className="vl l">Sửa trả góp</span>
+                              <ChevronRight size={20} aria-hidden />
+                            </button>
+                            <button type="button" className="dl-row" onClick={() => setViewingTx(tx)}>
+                              <span className="vl l">Xem giao dịch</span>
+                              <ChevronRight size={20} aria-hidden />
+                            </button>
+                          </>
+                        )}
+                      </>
                     )}
                   </div>
                 )
-              })
-            )}
+              })}
+            </div>
+
+            <button type="button" className="btn dl-full" onClick={() => setShowPickTxModal(true)}>
+              + Chuyển giao dịch sang trả góp
+            </button>
           </>
         )}
 
