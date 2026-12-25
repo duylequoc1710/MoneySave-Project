@@ -50,9 +50,9 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - **[v2.20.0] "Còn tiêu được":** PO chốt 25/12 thay cho "Tổng số dư chỉ đến hôm nay" (sợ cảm giác dư dả khi còn nợ thẻ); trả góp chỉ trừ kỳ tới. `computeTotalBalance` vẫn dùng ở ô chọn ví ("Tổng cộng"). v2.20.1 trừ cả tiền đã dành cho mục tiêu tiết kiệm (PO chốt). Chờ PO đối chiếu số thật.
 - **[v2.24.0] Ẩn khoản cân đối số dư khỏi danh sách (FR-67):** đã lên `main` (PR #16).
 - **[v2.24.1] Nút trả thẻ chỉ điền phần đến hạn (FR-66):** đã lên `main` (PR #17).
-- **[v2.25.1] Dải trắng dưới đáy trên Samsung Internet (FR-70):** PO báo 25/12; đã lên `main` (PR #19), chờ PO xác nhận trên máy thật. Nếu vẫn trắng: trình duyệt không cho app đổi, đừng đoán tiếp.
+- ✅ **[v2.25.1] Dải trắng dưới đáy trên Samsung Internet (FR-70):** PO báo 25/12; đã lên `main` (PR #19), PO xác nhận hết trắng trên S25 Ultra (25/12). Đừng bỏ `<meta name="color-scheme">`.
 - **[v2.25.0] Mọi hộp thoại theo kiểu mới (FR-68):** đã lên `main` (PR #18).
-- **[v2.25.0] Cảm giác chạm (FR-69):** bàn phím số, rung nhẹ, phản hồi khi chạm đã lên `main` (PR #18), chờ PO thử máy Android thật.
+- ✅ **[v2.25.0] Cảm giác chạm (FR-69):** bàn phím số, rung nhẹ, phản hồi khi chạm đã lên `main` (PR #18), PO thử S25 Ultra – OK (25/12).
 - **[Xong, không phải lỗi app] Màu trên Android:** PO xác nhận 25/12: app được cài từ Samsung Internet (S25 Ultra), chế độ tối của trình duyệt này ép tối trang. Không cần sửa màu.
 - **[v2.23.0] Hộp thoại theo kiểu mới:** PO duyệt bản dựng 25/12, đã lên `main` (PR #15), kèm thẻ quá hạn FR-66.
 - **[v2.22.0] Sổ, Ví, Ngân sách theo kiểu mới:** PO giao "làm tiếp các giao diện cho hoàn thiện rồi merge" 25/12. Cả 5 trang chính đã cùng kiểu; dòng danh sách dùng chung ở `components/ListRows.tsx`. Các hộp thoại (thêm giao dịch, sửa ví, chi tiết thẻ…) chưa làm lại.

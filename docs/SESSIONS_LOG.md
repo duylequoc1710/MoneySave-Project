@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-25-05 – Phiên 2026-12-25-05 – MoneySave · Opus 14 · Kết quả thử trên S25 Ultra
 - 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
 - 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
 - 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
@@ -29,6 +30,14 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-25-05 – Phiên 2026-12-25-05 – MoneySave · Opus 14 · Kết quả thử trên S25 Ultra
+
+1. PO thử v2.25.1 trên S25 Ultra (Samsung Internet), trả lời "Cả bốn mục đều ổn" (25/12): dải dưới đáy hết trắng (FR-70/T-58); gõ nhanh đủ số, có rung, phản hồi khi chạm rõ (FR-69/T-57). Chỉ sửa tài liệu, không sửa code.
+2. **Lưu ý cho AI tiếp theo:**
+   - The white strip is gone in v2.25.1, so the "still white" branch in entry 2026-12-25-04 no longer applies. Keep `<meta name="color-scheme">` (set by `applyTheme` and the head script).
+   - No touch or Android colour work is left. Other items waiting on PO: `docs/08-HANDOVER.md` §6. Still no automated keypad test in the repo.
+3. Đo: khởi động ~90k · đỉnh ~104k · compact 0 · cache 93.6% · chi phí quy đổi 141k · ghi lại cache 0 lần (0 sau nghỉ, 0k) · subagent 0 lần (0k) · effort medium:7 · làm 3 phút Giao việc: Sonnet 0, Haiku 0.
 
 ## 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
 
