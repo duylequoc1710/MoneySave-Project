@@ -32,9 +32,10 @@
 
 ## 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
 
-1. Cùng PR #18 (v2.25.0): bàn phím số không mất số, rung nhẹ, phản hồi khi chạm (FR-69/T-57). **PO: chưa merge.**
+1. Cùng PR #18 (v2.25.0): bàn phím số không mất số, rung nhẹ, phản hồi khi chạm (FR-69/T-57). PO nói "merge" 25/12.
 2. Màu Android: app được cài từ Samsung Internet (S25 Ultra), chế độ tối của trình duyệt này ép tối trang; PO xác nhận "màu đã đúng" (25/12). Không sửa code.
 3. **Lưu ý cho AI tiếp theo:**
+   - PR #18 is merged. Waiting on PO: try fast typing and vibration on the real S25 Ultra. No automated keypad test in the repo yet (checked with a throwaway Playwright script).
    - Android colours are solved (Samsung Internet dark mode, see the 2026-12-25-03 entry). No app code change; try the touch fixes in Samsung Internet too.
    - An `@supports not (color-mix)` fallback was built, matched the normal colours in a simulated old engine, then dropped before commit: PO runs Chrome 159, so it fixed nothing. Do not rebuild it unless a real old device shows up.
    - Keypad digits act on `pointerdown`; XONG and suggestion chips stay on `click` on purpose (closing on pointerdown lets the tap fall through to the form).
