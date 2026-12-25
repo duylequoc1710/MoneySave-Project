@@ -4,6 +4,14 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.22.0] – 2026-12-25
+### 🎨 Sổ giao dịch, Ví của tôi, Ngân sách theo kiểu trang Báo cáo
+- **Sổ giao dịch**: số dư, thay đổi trong kỳ, số dư đầu/cuối gộp vào một thẻ lớn; tiêu đề ngày gọn một dòng.
+- **Ví của tôi**: thẻ lớn "Tổng cộng" tách ví tiền và thẻ tín dụng. Thẻ tín dụng chỉ còn ở một mục (trước đây liệt kê hai lần); nhóm con thành nhãn bấm được, chia tab Chi tiêu/Thu nhập. Cài đặt thẻ nằm trong trang chi tiết thẻ.
+- **Ngân sách**: thanh heo đất cho phần còn lại, mỗi nhóm ghi "Còn …" hoặc "Vượt …". Khoản định kỳ xếp theo kỳ tới gần nhất, bật/tắt bằng công tắc; nút "Chi ngay" đổi tên thành "Ghi ngay" vì dùng cho cả khoản thu.
+- **Tổng quan**: "Giao dịch gần đây" ghi ngày ngắn, kèm ghi chú, không còn bị cắt chữ. Tên dài ở mọi danh sách xuống dòng thay vì bị cắt "…".
+- Không đổi cách tính tiền.
+
 ## [v2.21.0] – 2026-12-25
 ### 🐷 Trang Tổng quan mới (theo kiểu trang Báo cáo)
 - **Còn tiêu được** thành thẻ lớn có thanh heo đất: phần xám là tiền cần giữ lại, phần xanh là tiền còn tiêu được. Bấm vào vẫn mở bảng trừ.

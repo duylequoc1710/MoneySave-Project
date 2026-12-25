@@ -7,6 +7,7 @@ import { vi } from 'date-fns/locale'
 import { db, type Category, type Fund, type Tx } from '../db'
 import {
   effectOn,
+  fmtDmy,
   getMonthTabLabel,
   getFlowFundIds,
   getIncludedFunds,
@@ -17,10 +18,10 @@ import {
   type TimeFilter,
   defaultTxDate,
   txFormPageDefaults,
-  txTimeLabel,
   ymd,
 } from '../lib'
 import TxForm, { type TxFormDraft } from '../components/TxForm'
+import { TxRow } from '../components/ListRows'
 import TxDetailModal from '../components/TxDetailModal'
 import FlowCalendarModal from '../components/FlowCalendarModal'
 import PeriodReport from '../components/PeriodReport'
@@ -102,7 +103,7 @@ export default function Ledger() {
 
   const effectOnSelection = useCallback((t: Tx) => activeFunds.reduce((s, f) => s + effectOn(t, f.id!), 0), [activeFunds])
 
-  // Số dư hiện tại (tất cả thời gian) của phạm vi ví đang chọn
+  // Số dư (tất cả thời gian) của phạm vi ví đang chọn
   const currentTotalBalance = useMemo(() => {
     const init = activeFunds.reduce((s, f) => s + f.initialBalance, 0)
     return init + allTxs.reduce((s, t) => s + effectOnSelection(t), 0)
@@ -249,14 +250,6 @@ export default function Ledger() {
         />
       )}
 
-      {/* Số dư trung tâm */}
-      <div style={{ textAlign: 'center', margin: '6px 0 12px' }}>
-        <div className="mut" style={{ fontSize: 13 }}>
-          Số dư
-        </div>
-        <div style={{ fontSize: 24, fontWeight: 700 }}>{money(currentTotalBalance)}</div>
-      </div>
-
       {/* Thanh chuyển tháng dạng trượt cửa sổ (Windowed Month Tabs) chuẩn MoneySave */}
       {resolvedRange.isMonthMode ? (
         <div
@@ -341,26 +334,23 @@ export default function Ledger() {
             : undefined
         }
       >
-        {/* Bảng Số dư đầu / Số dư cuối */}
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-            <span className="mut">Số dư đầu</span>
-            <b>{moneySigned(openingBalance)}</b>
+        {/* Số dư, đầu kỳ/cuối kỳ và lối vào báo cáo, lịch */}
+        <div className="card rp-hero">
+          <small className="mut">Số dư hiện tại</small>
+          <strong>{money(currentTotalBalance)}</strong>
+          <div className="rp-line lg-net">
+            <span className="mut">Thay đổi trong kỳ</span>
+            <b className={netChange > 0 ? 'inc' : netChange < 0 ? 'exp' : ''}>{moneySigned(netChange)}</b>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 8 }}>
-            <span className="mut">Số dư cuối</span>
-            <b>{moneySigned(closingBalance)}</b>
-          </div>
-          <div
-            style={{
-              borderTop: '1px solid var(--bd)',
-              paddingTop: 8,
-              textAlign: 'right',
-              fontWeight: 700,
-              fontSize: 16,
-            }}
-          >
-            <span className={netChange > 0 ? 'inc' : netChange < 0 ? 'exp' : ''}>{moneySigned(netChange)}</span>
+          <div className="rp-pair">
+            <span>
+              <small className="mut">Số dư đầu</small>
+              <b>{money(openingBalance)}</b>
+            </span>
+            <span>
+              <small className="mut">Số dư cuối</small>
+              <b>{money(closingBalance)}</b>
+            </span>
           </div>
           <div className="ledger-actions">
             <button type="button" className="btn" onClick={() => setShowReport(true)}>
@@ -380,115 +370,26 @@ export default function Ledger() {
           />
         )}
 
-        {/* Danh sách từng ngày (mỗi ngày 1 thẻ chuẩn MoneySave) */}
+        {/* Mỗi ngày một thẻ */}
         {days.map(([d, list]) => {
-          const parsed = parseISO(d)
-          const dayNum = format(parsed, 'dd')
-          const weekday = format(parsed, 'EEEE', { locale: vi })
-          const monthYear = format(parsed, "'tháng' M yyyy", { locale: vi })
           const net = list.reduce(
             (s, t) => s + (t.type === 'income' ? t.amount : t.type === 'expense' ? -t.amount : 0),
             0,
           )
-
           return (
-            <div className="card day-card" key={d}>
-              <div className="day-card-head">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span className="day-big-num">{dayNum}</span>
-                  <div>
-                    <div style={{ fontWeight: 600, textTransform: 'capitalize', fontSize: 14 }}>{weekday}</div>
-                    <div className="mut" style={{ fontSize: 12 }}>
-                      {monthYear}
-                    </div>
-                  </div>
-                </div>
-                <b style={{ fontSize: 16 }}>{moneySigned(net)}</b>
+            <section key={d}>
+              <div className="rp-head lg-day">
+                <b>
+                  {format(parseISO(d), 'EEEE', { locale: vi })} <span className="mut">{fmtDmy(d).slice(0, from.slice(0, 4) === to.slice(0, 4) ? 5 : 10)}</span>
+                </b>
+                <b className={net > 0 ? 'inc' : 'mut'}>{moneySigned(net)}</b>
               </div>
-
-              {list.map(t => {
-                const c = cMap.get(t.categoryId ?? -1)
-                const f = fMap.get(t.fundId)
-                const isT = t.type === 'transfer'
-                const isSavingsAlloc = t.savingsAction === 'allocate'
-                const isSavingsWithdraw = t.savingsAction === 'withdraw'
-
-                if (isSavingsAlloc || isSavingsWithdraw) {
-                  const goalLabel = t.savingsGoalName || 'Kế hoạch tiết kiệm'
-                  const goalIcon = t.savingsGoalIcon || '🎯'
-                  return (
-                    <div className="row" key={t.id} onClick={() => setViewingTx(t)} style={{ cursor: 'pointer' }}>
-                      <div
-                        className="ico round"
-                        style={{
-                          background: isSavingsAlloc ? '#10b98128' : '#f59e0b28',
-                          position: 'relative',
-                        }}
-                      >
-                        {goalIcon}
-                        {f && <span className="wallet-mini-badge">{f.icon}</span>}
-                      </div>
-                      <div className="grow">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <b>{isSavingsAlloc ? `Phân bổ: ${goalLabel}` : `Rút mục tiêu: ${goalLabel}`}</b>
-                          <span
-                            className="pill-tag"
-                            style={{
-                              background: isSavingsAlloc ? 'rgba(16, 185, 129, 0.16)' : 'rgba(245, 158, 11, 0.16)',
-                              color: isSavingsAlloc ? 'var(--inc)' : 'var(--warn)',
-                            }}
-                          >
-                            {isSavingsAlloc ? 'Ví TK → Mục tiêu' : 'Mục tiêu → Ví TK'}
-                          </span>
-                        </div>
-                        <small>
-                          {isSavingsAlloc
-                            ? `${f?.name ?? 'Ví Tiết Kiệm'} → 🎯 ${goalLabel}${t.note ? ' · ' + t.note : ''}`
-                            : `🎯 ${goalLabel} → ${f?.name ?? 'Ví Tiết Kiệm'}${t.note ? ' · ' + t.note : ''}`}
-                        </small>
-                      </div>
-                      <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                        <b className={isSavingsAlloc ? 'inc' : ''} style={!isSavingsAlloc ? { color: 'var(--warn)' } : undefined}>
-                          {isSavingsAlloc ? '+' : '-'}{money(t.amount)}
-                        </b>
-                        <small style={{ display: 'block', fontSize: 12, color: 'var(--mut)' }}>
-                          {isSavingsAlloc ? 'vào mục tiêu' : 'hoàn về ví TK'}
-                        </small>
-                      </div>
-                    </div>
-                  )
-                }
-
-                return (
-                  <div className="row" key={t.id} onClick={() => setViewingTx(t)} style={{ cursor: 'pointer' }}>
-                    <div
-                      className="ico round"
-                      style={{ background: (c?.color ?? '#64748b') + '28', position: 'relative' }}
-                    >
-                      {isT ? '🔁' : (c?.icon ?? '❓')}
-                      {f && <span className="wallet-mini-badge">{f.icon}</span>}
-                    </div>
-                    <div className="grow">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <b>{isT ? 'Chuyển quỹ' : (c?.name ?? 'Không nhóm')}</b>
-                        {t.recurringId && <span className="pill-tag">Định kỳ</span>}
-                      </div>
-                      <small>
-                        {[
-                          txTimeLabel(t),
-                          isT ? `${f?.name ?? ''} → ${fMap.get(t.toFundId ?? -1)?.name ?? ''}${t.note ? ' · ' + t.note : ''}` : t.note || f?.name || '',
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </small>
-                    </div>
-                    <b className={t.type === 'income' ? 'inc' : t.type === 'expense' ? 'exp' : 'mut'}>
-                      {money(t.amount)}
-                    </b>
-                  </div>
-                )
-              })}
-            </div>
+              <div className="card" style={{ padding: '2px 14px' }}>
+                {list.map(t => (
+                  <TxRow key={t.id} t={t} cats={cMap} funds={fMap} onClick={() => setViewingTx(t)} />
+                ))}
+              </div>
+            </section>
           )
         })}
       </div>

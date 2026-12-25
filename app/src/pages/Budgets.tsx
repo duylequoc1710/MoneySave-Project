@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import EmptyState from '../components/EmptyState'
-import { CalendarDays, ChevronRight, Repeat, Target } from 'lucide-react'
+import { ChevronRight, PiggyBank, Repeat, Target } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { startOfMonth } from 'date-fns'
 import DateInput from '../components/DateInput'
@@ -124,6 +124,15 @@ export default function Budgets() {
     .filter(r => r.active && r.type === 'expense')
     .reduce((s, r) => s + r.amount, 0)
 
+  const budgetLeft = totalBudgetLimit - totalBudgetSpent
+  const budgetPct = totalBudgetLimit > 0 ? Math.round((totalBudgetSpent / totalBudgetLimit) * 100) : 0
+
+  // Khoản đang bật trước, đến hạn sớm nhất lên đầu
+  const activeCount = recurrings.filter(r => r.active).length
+  const sortedRecs = recurrings
+    .map(rec => ({ rec, next: getNextOccurrence(rec, todayStr) }))
+    .sort((a, b) => Number(b.rec.active) - Number(a.rec.active) || a.next.localeCompare(b.next))
+
   async function toggleRecActive(rec: RecurringTx) {
     if (!rec.id) return
     const nextState = !rec.active
@@ -150,106 +159,93 @@ export default function Budgets() {
 
   return (
     <>
-      <div className="tophead">
-        <div>
-          <h1 style={{ marginBottom: 2 }}>Ngân sách & Định kỳ</h1>
-          <small className="mut">Tự động hóa hóa đơn cố định & kiểm soát hạn mức chi</small>
-        </div>
+      <div className="ov-top bg-top">
+        <b>Ngân sách & Định kỳ</b>
       </div>
 
-      <div className="seg" style={{ marginTop: 12 }}>
-        <button className={tab === 'recurring' ? 'on' : ''} onClick={() => setTab('recurring')}>
-          <Repeat size="1.1em" /> Giao dịch định kỳ ({recurrings.length})
+      <div className="seg" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'recurring'} className={tab === 'recurring' ? 'on' : ''} onClick={() => setTab('recurring')}>
+          <Repeat size="1.1em" /> Định kỳ ({recurrings.length})
         </button>
-        <button className={tab === 'budget' ? 'on' : ''} onClick={() => setTab('budget')}>
-          <Target size="1.1em" /> Ngân sách tháng ({activeBudgets.length})
+        <button type="button" role="tab" aria-selected={tab === 'budget'} className={tab === 'budget' ? 'on' : ''} onClick={() => setTab('budget')}>
+          <Target size="1.1em" /> Ngân sách ({activeBudgets.length})
         </button>
       </div>
 
       {tab === 'recurring' && (
         <>
-          <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <div>
-              <div className="mut" style={{ fontSize: 12 }}>
-                Tổng chi cố định cài đặt (đang bật)
-              </div>
-              <div className="exp" style={{ fontSize: 22, fontWeight: 700 }}>
-                {money(totalFixedExpenseMonthly)}
-              </div>
-              <small className="mut">Hệ thống tự động ghi sổ khi đến ngày định kỳ</small>
+          <div className="card rp-hero">
+            <small className="mut">Chi cố định đang bật</small>
+            <strong>{money(totalFixedExpenseMonthly)}</strong>
+            <div className="rp-pair" style={{ marginTop: 12 }}>
+              <span>
+                <small className="mut">Đang bật</small>
+                <b>
+                  {activeCount}/{recurrings.length} khoản
+                </b>
+              </span>
+              <span>
+                <small className="mut">Lần ghi sổ tới</small>
+                <b>{activeCount > 0 ? fmtDmy(sortedRecs[0].next) : '—'}</b>
+              </span>
             </div>
-            <button
-              className="btn pri"
-              style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-              onClick={() => setRecEdit('new')}
-            >
-              + Cài đặt mới
-            </button>
           </div>
 
-          <div className="card" style={{ padding: '0 14px' }}>
+          <div className="rp-head">
+            <b>Các khoản định kỳ</b>
+            <button type="button" className="link-green ov-link" onClick={() => setRecEdit('new')}>
+              + Thêm khoản
+            </button>
+          </div>
+          <div className="card" style={{ padding: '2px 14px' }}>
             {recurrings.length === 0 && (
               <EmptyState
                 icon={Repeat}
                 title="Chưa có giao dịch định kỳ"
-                hint="Thêm tiền nhà, điện, nước, internet hoặc lương cố định – app sẽ tự ghi sổ khi đến ngày."
-                actionLabel="+ Cài đặt mới"
-                onAction={() => setRecEdit('new')}
+                hint="Thêm tiền nhà, điện, nước, internet hoặc lương cố định, app sẽ tự ghi sổ khi đến ngày."
               />
             )}
-            {recurrings.map(rec => {
+            {sortedRecs.map(({ rec, next }) => {
               const cat = cMap.get(rec.categoryId ?? -1)
               const fund = fMap.get(rec.fundId)
-              const nextDate = getNextOccurrence(rec, todayStr)
               return (
-                <div className="row" key={rec.id} style={{ opacity: rec.active ? 1 : 0.55, flexWrap: 'wrap', rowGap: 8 }}>
-                  <div
-                    className="ico"
-                    style={{ background: (cat?.color ?? '#10b981') + '22', cursor: 'pointer' }}
-                    onClick={() => setRecEdit(rec)}
-                  >
-                    {rec.type === 'transfer' ? '🔁' : (cat?.icon ?? '🧾')}
-                  </div>
-                  <div className="grow" onClick={() => setRecEdit(rec)} style={{ cursor: 'pointer' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <b>{rec.name}</b>
-                      <span className="pill-tag" style={{ whiteSpace: 'nowrap' }}>
-                        {FREQ_LABEL[rec.frequency]}
-                        {rec.frequency === 'monthly' && rec.dayOfMonth ? ` · ngày ${rec.dayOfMonth}` : ''}
+                <div className="ov-row" key={rec.id}>
+                  <button type="button" className={`rp-link rp-cat ${rec.active ? '' : 'bg-off'}`} onClick={() => setRecEdit(rec)}>
+                    <span className="ico round" style={{ background: (cat?.color ?? '#10b981') + '28' }}>
+                      {rec.type === 'transfer' ? '🔁' : (cat?.icon ?? '🧾')}
+                    </span>
+                    <span className="rp-cat-body">
+                      <span className="rp-line">
+                        <b className="rp-name">{rec.name}</b>
+                        <b className={rec.type === 'income' ? 'inc' : rec.type === 'expense' ? 'exp' : ''}>
+                          {rec.type === 'income' ? '+' : rec.type === 'expense' ? '-' : ''}
+                          {money(rec.amount)}
+                        </b>
                       </span>
-                    </div>
-                  </div>
-                  <b
-                    className={rec.type === 'income' ? 'inc' : rec.type === 'expense' ? 'exp' : ''}
-                    style={{ whiteSpace: 'nowrap' }}
-                  >
-                    {rec.type === 'income' ? '+' : rec.type === 'expense' ? '-' : ''}
-                    {money(rec.amount)}
-                  </b>
-                  <small style={{ whiteSpace: 'normal', lineHeight: 1.35, flexBasis: '100%', margin: 0, cursor: 'pointer' }} onClick={() => setRecEdit(rec)}>
-                    Quỹ: {fund?.name ?? '—'}
-                    {fund?.archived ? ' (❄️ Ví đang lưu trữ/đóng băng)' : ''}
-                    {rec.type === 'transfer' ? ` → ${fMap.get(rec.toFundId ?? -1)?.name ?? '—'}` : ''} · Kỳ tới:{' '}
-                    <b>{fmtDmy(nextDate)}</b>
-                    {rec.lastGeneratedDate ? ` (Đã chạy: ${fmtDmy(rec.lastGeneratedDate)})` : ''}
-                  </small>
-                  {/* Mô tả và nút nằm hàng riêng để chữ không bị ép trên màn hẹp */}
-                  <div style={{ flexBasis: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                    <button
-                      className="btn"
-                      style={{ padding: '7px 10px', fontSize: 12 }}
-                      title="Phát sinh giao dịch ngay hôm nay"
-                      onClick={() => triggerNow(rec)}
-                    >
-                      Chi ngay
+                      <small className="rp-name">
+                        {FREQ_LABEL[rec.frequency]}
+                        {rec.frequency === 'monthly' && rec.dayOfMonth ? ` ngày ${rec.dayOfMonth}` : ''} · {fund?.name ?? '—'}
+                        {rec.type === 'transfer' ? ` → ${fMap.get(rec.toFundId ?? -1)?.name ?? '—'}` : ''}
+                      </small>
+                      {fund?.archived && <small className="exp">Ví này đang lưu trữ</small>}
+                    </span>
+                  </button>
+                  <div className="ov-due bg-rec">
+                    <span className="mut">
+                      {rec.active ? `Kỳ tới ${fmtDmy(next)}` : 'Đang tạm dừng'}
+                      {rec.lastGeneratedDate && <small>Đã ghi {fmtDmy(rec.lastGeneratedDate)}</small>}
+                    </span>
+                    <button type="button" className="btn" title="Ghi giao dịch này vào sổ hôm nay" onClick={() => triggerNow(rec)}>
+                      Ghi ngay
                     </button>
                     <button
-                      className="btn"
-                      style={{ padding: '7px 10px', fontSize: 12 }}
+                      type="button"
+                      role="switch"
+                      aria-checked={rec.active}
+                      className={`ios-switch ${rec.active ? 'on' : ''}`}
+                      aria-label={`Tự ghi sổ ${rec.name}`}
                       onClick={() => toggleRecActive(rec)}
-                    >
-                      {rec.active ? 'Đang bật' : 'Tạm dừng'}
-                    </button>
+                    />
                   </div>
                 </div>
               )
@@ -260,221 +256,77 @@ export default function Budgets() {
 
       {tab === 'budget' && (
         <>
-          {/* Thẻ Tổng ngân sách tháng & Nút chính + Đặt ngân sách */}
-          <div className="card">
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 10,
-              }}
-            >
-              <div style={{ minWidth: 0 }}>
-                <div className="mut" style={{ fontSize: 12 }}>
-                  Tổng ngân sách đã đặt · {monthLabel(curMonth)}
-                </div>
-                <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>
-                  {money(totalBudgetLimit)}
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn pri"
-                style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-                onClick={() => setBudgetModalCatId('new')}
-              >
-                + Đặt ngân sách
-              </button>
-            </div>
-
-            {totalBudgetLimit > 0 ? (
-              <div style={{ marginTop: 10 }}>
-                <div className="bar">
-                  <i
-                    className={totalBudgetSpent > totalBudgetLimit ? 'over' : ''}
-                    style={{
-                      width: `${
-                        totalBudgetSpent > 0
-                          ? Math.min(100, Math.max(4, Math.round((totalBudgetSpent / totalBudgetLimit) * 100)))
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 6,
-                    marginTop: 6,
-                    fontSize: 13,
-                  }}
-                  className="mut"
-                >
-                  <span>
-                    Đã chi ({activeBudgets.length} nhóm):{' '}
-                    <b className={totalBudgetSpent > totalBudgetLimit ? 'exp' : ''}>
-                      {money(totalBudgetSpent)}
-                    </b>
+          <div className="card rp-hero">
+            <small className="mut">
+              {budgetLeft < 0 ? 'Vượt ngân sách' : 'Ngân sách còn lại'} · {monthLabel(curMonth)}
+            </small>
+            <strong className={budgetLeft < 0 ? 'exp' : ''}>{money(Math.abs(budgetLeft))}</strong>
+            {totalBudgetLimit > 0 && (
+              <>
+                <span className="rp-pig-row">
+                  <span className="rp-track" aria-hidden>
+                    <span className={budgetLeft < 0 ? 'over' : ''} style={{ width: `${Math.min(100, budgetPct)}%` }} />
                   </span>
-                  <span>
-                    {totalBudgetSpent > totalBudgetLimit
-                      ? `Vượt ${money(totalBudgetSpent - totalBudgetLimit)}`
-                      : `Còn lại ${money(totalBudgetLimit - totalBudgetSpent)}`}{' '}
-                    ({Math.round((totalBudgetSpent / totalBudgetLimit) * 100)}%)
+                  <span className={`rp-pig ${budgetLeft < 0 ? 'over' : ''}`}>
+                    <PiggyBank size={22} aria-hidden />
                   </span>
-                </div>
-              </div>
-            ) : (
-              <small className="mut" style={{ display: 'block', marginTop: 6 }}>
-                Chưa đặt hạn mức chi tiêu cho nhóm nào trong tháng {monthLabel(curMonth)}.
-              </small>
+                </span>
+                <span className="rp-pig-note">
+                  <span className={budgetLeft < 0 ? 'exp' : 'mut'}>Đã chi {budgetPct}%</span>
+                  {budgetLeft >= 0 && <span className="inc">Heo còn {100 - budgetPct}%</span>}
+                </span>
+              </>
             )}
+            <div className="rp-pair">
+              <span>
+                <small className="mut">Đã chi</small>
+                <b>{money(totalBudgetSpent)}</b>
+              </span>
+              <span>
+                <small className="mut">Tổng hạn mức</small>
+                <b>{money(totalBudgetLimit)}</b>
+              </span>
+            </div>
           </div>
 
-          {/* Chỉ hiển thị các nhóm ĐANG ĐƯỢC ĐẶT NGÂN SÁCH */}
-          <div className="card" style={{ padding: '0 14px' }}>
-            {activeBudgets.length === 0 ? (
-              <EmptyState
-                icon={Target}
-                title="Chưa đặt ngân sách tháng"
-                hint="Chọn nhóm chi tiêu muốn giới hạn; có thể bật tự lặp lại cho tháng sau."
-                actionLabel="+ Đặt ngân sách"
-                onAction={() => setBudgetModalCatId('new')}
-              />
-            ) : (
-              activeBudgets.map(b => {
-                const c = cMap.get(b.categoryId)
-                if (!c) return null
-                const spent = monthExpenseByCat.get(c.id!) ?? 0
-                const lim = b.limit
-                const rawPct = lim > 0 ? Math.round((spent / lim) * 100) : 0
-                const pct = Math.min(100, rawPct)
-                const over = lim > 0 && spent > lim
-                const isRepeat = b.repeatNextMonth !== false
-
-                return (
-                  <div
-                    className="row"
-                    key={b.id ?? c.id}
-                    style={{ cursor: 'pointer', alignItems: 'flex-start', padding: '13px 0' }}
-                    onClick={() => setBudgetModalCatId(c.id!)}
-                  >
-                    <div
-                      className="ico"
-                      style={{
-                        background: c.color + '28',
-                        border: `1px solid ${c.color}44`,
-                        marginTop: 2,
-                      }}
-                    >
-                      {c.icon}
-                    </div>
-                    <div className="grow" style={{ minWidth: 0 }}>
-                      {/* Hàng 1: Tên nhóm chi tiêu + Nút Sửa mức (không bao giờ đè chữ trên mobile) */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: 8,
-                        }}
-                      >
-                        <b
-                          style={{
-                            fontSize: 15,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                            minWidth: 0,
-                            flex: 1,
-                          }}
-                        >
-                          {getCategoryFullName(c, cats)}
-                        </b>
-                        <button
-                          type="button"
-                          className="btn"
-                          style={{
-                            padding: '4px 10px',
-                            fontSize: 12,
-                            whiteSpace: 'nowrap',
-                            flexShrink: 0,
-                          }}
-                          onClick={e => {
-                            e.stopPropagation()
-                            setBudgetModalCatId(c.id!)
-                          }}
-                        >
-                          Sửa mức
-                        </button>
-                      </div>
-
-                      {/* Hàng 2: Số tiền Đã chi / Hạn mức + Huy hiệu Lặp lại tháng sau */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: 6,
-                          marginTop: 5,
-                          flexWrap: 'wrap',
-                        }}
-                      >
-                        <span
-                          className={over ? 'exp' : 'mut'}
-                          style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}
-                        >
-                          {money(spent)} / {money(lim)}
-                        </span>
-                        <span
-                          className="pill-tag"
-                          style={{
-                            fontSize: 12,
-                            whiteSpace: 'nowrap',
-                            color: isRepeat ? 'var(--acc)' : 'var(--mut)',
-                          }}
-                        >
-                          {isRepeat ? <><Repeat size="1em" /> Lặp lại tháng sau</> : <><CalendarDays size="1em" /> Tháng {monthLabel(curMonth)}</>}
-                        </span>
-                      </div>
-
-                      {/* Hàng 3: Thanh tiến độ trải rộng toàn chiều ngang */}
-                      <div className="bar" style={{ marginTop: 7 }}>
-                        <i
-                          className={over ? 'over' : ''}
-                          style={{
-                            width: `${pct > 0 ? Math.max(4, pct) : 0}%`,
-                            background: over ? undefined : c.color,
-                          }}
-                        />
-                      </div>
-
-                      {/* Hàng 4: Số tiền còn lại / vượt mức + Tỷ lệ % */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          marginTop: 5,
-                          fontSize: 12,
-                        }}
-                      >
-                        <span className={over ? 'exp' : 'mut'}>
-                          {over
-                            ? `⚠️ Vượt ngân sách ${money(spent - lim)}`
-                            : `Còn lại ${money(lim - spent)}`}
-                        </span>
-                        <b className={over ? 'exp' : 'mut'}>{rawPct}%</b>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })
+          <div className="rp-head">
+            <b>Theo nhóm</b>
+            <button type="button" className="link-green ov-link" onClick={() => setBudgetModalCatId('new')}>
+              + Đặt ngân sách
+            </button>
+          </div>
+          <div className="card" style={{ padding: '6px 14px' }}>
+            {activeBudgets.length === 0 && (
+              <EmptyState icon={Target} title="Chưa đặt ngân sách tháng" hint="Chọn nhóm chi tiêu muốn giới hạn; có thể bật tự lặp lại cho tháng sau." />
             )}
+            {activeBudgets.map(b => {
+              const c = cMap.get(b.categoryId)!
+              const spent = monthExpenseByCat.get(b.categoryId) ?? 0
+              const pct = Math.round((spent / b.limit) * 100)
+              const over = spent > b.limit
+              const [parent, child] = getCategoryFullName(c, cats).split(' › ')
+              return (
+                <button key={b.id} type="button" className="rp-link rp-cat" onClick={() => setBudgetModalCatId(b.categoryId)}>
+                  <span className="ico round" style={{ background: c.color + '28' }}>{c.icon}</span>
+                  <span className="rp-cat-body">
+                    <span className="rp-line">
+                      <span className="rp-name">{child ?? parent}</span>
+                      <b className={over ? 'exp' : ''}>{over ? `Vượt ${money(spent - b.limit)}` : `Còn ${money(b.limit - spent)}`}</b>
+                    </span>
+                    <span className="rp-track" aria-hidden>
+                      <span style={{ width: `${spent > 0 ? Math.min(100, Math.max(4, pct)) : 0}%`, background: over ? 'var(--exp)' : c.color }} />
+                    </span>
+                    <span className="rp-line mut">
+                      <small className="rp-name">
+                        {money(spent)} / {money(b.limit)}
+                      </small>
+                      <small className={over ? 'exp' : ''}>{pct}%</small>
+                    </span>
+                    {b.repeatNextMonth === false && <small>Chỉ áp dụng tháng này</small>}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </>
       )}
