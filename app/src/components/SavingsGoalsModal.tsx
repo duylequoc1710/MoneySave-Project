@@ -408,9 +408,9 @@ export default function SavingsGoalsModal({
                         </div>
                         {!half.isAchieved && (
                           <div>
-                            <span className="mut">Tới nửa đường</span>
+                            <span className="mut">Thiếu tới nửa đường</span>
                             <b>
-                              thiếu {money(half.remainingToReachStage)} · {half.monthsToReachStage} tháng
+                              {money(half.remainingToReachStage)} · {half.monthsToReachStage} tháng
                             </b>
                           </div>
                         )}

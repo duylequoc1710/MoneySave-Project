@@ -2155,6 +2155,7 @@ button.dl-row,
   border: 0;
   outline: 0;
   text-align: right;
+  text-overflow: ellipsis;
   font-weight: 600;
   font-size: 16px;
 }

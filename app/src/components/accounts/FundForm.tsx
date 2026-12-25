@@ -154,7 +154,7 @@ export function FundForm({
             />
             <NumericInputBox
               variant="row"
-              label="Hạn thanh toán, ngày"
+              label="Ngày đến hạn trả"
               value={dueDay}
               onChange={setDueDay}
               placeholder="5"

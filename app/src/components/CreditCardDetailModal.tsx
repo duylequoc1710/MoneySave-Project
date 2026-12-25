@@ -854,7 +854,7 @@ export default function CreditCardDetailModal({
 
         <div className="seg">
           <button type="button" className={activeTab === 'txs' ? 'on' : ''} onClick={() => setActiveTab('txs')}>
-            Giao dịch ({cardTxs.length})
+            Giao dịch
           </button>
           <button
             type="button"
@@ -1051,7 +1051,7 @@ export default function CreditCardDetailModal({
                               <div key={item.cycleIndex}>
                                 <span className={item.status === 'current' ? 'inc' : 'mut'}>
                                   Kỳ {item.cycleIndex} · {fmtDmy(item.dueDate)}
-                                  {item.status === 'paid' ? ' · đã trả' : item.status === 'current' ? ' · kỳ tới' : ''}
+                                  {item.status === 'paid' ? ' ✓' : item.status === 'current' ? ' · kỳ tới' : ''}
                                 </span>
                                 <b>{money(item.amount)}</b>
                               </div>
