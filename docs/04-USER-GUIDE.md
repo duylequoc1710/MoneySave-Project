@@ -55,6 +55,7 @@ Tính năng phân cấp danh mục chi tiêu chuẩn phương pháp quản lý n
 * **Gán nhanh các nhóm con:** Khi tạo/sửa nhóm cha, màn hình hiển thị danh sách checklist các nhóm con để bạn tick chọn nhanh (ví dụ: gán `Ăn uống`, `Di chuyển`, `Hoá đơn`, `Nhà cửa` vào nhóm `Thiết Yếu 50%`).
 * **Hiển thị trực quan:** Danh sách nhóm trong trang quản lý được thụt đầu dòng với đường nối nhánh rõ ràng.
 * **Chọn nhóm khi ghi chép:** Khi thêm giao dịch mới, bộ chọn nhóm phân thành từng nhóm cha (`optgroup`) và các nhóm con tương ứng, cho phép chọn nhanh và chính xác.
+* **Lịch chi tiêu:** Sổ giao dịch → *Lịch chi tiêu*: mỗi ngày hiện chênh lệch tiền vào − tiền ra; bấm một ngày để xem giao dịch.
 * **Xem báo cáo:** Báo cáo giai đoạn và top chi tiêu tự động hiển thị theo định dạng `Nhóm cha › Nhóm con` (VD: `Thiết Yếu 50% › Ăn uống`).
 
 ---
@@ -128,6 +129,7 @@ Tính năng phân cấp danh mục chi tiêu chuẩn phương pháp quản lý n
 ## 11. Sao lưu, khôi phục & quyền riêng tư (v2.12.0 – 2026-11-16)
 * **Cài đặt › Sao lưu & khôi phục** (theo thứ tự nên dùng):
   1. **☁️ Sao lưu lên Google Drive** – lần đầu cho phép Google (nếu hiện "Google hasn't verified this app": *Advanced → Go to moneysavedl.vercel.app → Continue*). File vào thư mục **MoneySave Backup** trên Drive của bạn, mỗi ngày 1 file `MoneySave-YYYY-MM-DD.json` (sao lưu lại trong ngày → ghi đè), giữ 30 bản. Quá 24 giờ chưa sao lưu, Tổng quan hiện nút "Sao lưu Drive" 1 chạm. **Ngắt kết nối** để thu hồi quyền (file trên Drive giữ nguyên).
+     Dùng nhiều thiết bị cùng tài khoản: chỉ cần sao lưu trên một máy, máy khác không nhắc lại; dữ liệu không đổi thì không tạo thêm file.
   2. **🛟 Khôi phục từ Google Drive** – chọn bản theo ngày → xem trước → xác nhận.
   3. **💾 Sao lưu ra file / Khôi phục từ file** – 1 file `MoneySave-SaoLuu.json`; điện thoại: bảng chia sẻ → Lưu vào Tệp/Drive, chọn "Thay thế".
   4. **📊 Xuất báo cáo Excel**, **🔍 Kiểm tra toàn vẹn dữ liệu**.

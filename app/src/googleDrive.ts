@@ -115,9 +115,9 @@ export function lastDriveBackupAt(): number | null {
   return Number.isFinite(v) && v > 0 ? v : null
 }
 
-/** Ghi nhận mốc sao lưu Drive (máy này hoặc thiết bị khác báo qua Cloud); chỉ tiến, không lùi. */
+/** Ghi nhận mốc sao lưu Drive (máy này hoặc thiết bị khác báo qua Cloud); chỉ tiến, không lùi. Bỏ mốc ở tương lai (máy lệch giờ) kẻo ngừng nhắc mãi. */
 export function noteDriveBackupAt(at: number) {
-  if (at > (lastDriveBackupAt() ?? 0)) lsSet(LAST_DRIVE_BACKUP_KEY, String(at))
+  if (at < Date.now() + DRIVE_EVERY_MS && at > (lastDriveBackupAt() ?? 0)) lsSet(LAST_DRIVE_BACKUP_KEY, String(at))
 }
 
 // ---------------- Google Identity Services ----------------
