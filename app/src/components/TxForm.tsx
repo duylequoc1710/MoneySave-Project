@@ -290,7 +290,7 @@ export default function TxForm({
           <InAppSelect
             variant="row"
             label={type === 'transfer' ? 'Từ ví' : type === 'income' ? 'Nhận vào' : 'Trả bằng'}
-            title={type === 'transfer' ? 'Chọn quỹ nguồn' : 'Chọn Quỹ / Thẻ'}
+            title={type === 'transfer' ? 'Chọn quỹ nguồn' : 'Chọn ví / thẻ'}
             value={fid ?? 0}
             options={fundsToSelectOptions(funds)}
             onChange={v => setFundId(Number(v))}

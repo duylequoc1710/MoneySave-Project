@@ -4,6 +4,13 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.25.0] – 2026-12-25
+### 🎨 Mọi hộp thoại theo kiểu mới
+- **Hộp thoại nhập**: chỉnh số dư, chuyển tiền, nhóm giao dịch, ngân sách, khoản định kỳ, tạo/sửa kế hoạch tiết kiệm, thêm – rút tiền mục tiêu, nạp tiết kiệm, chuyển trả góp, đăng nhập: số tiền ở thẻ lớn phía trên, thông tin thành từng dòng, nút Lưu bám đáy.
+- **Hộp thoại xem và chọn**: chi tiết giao dịch, chi tiết nhóm, tìm kiếm, khoảng thời gian, chọn ví – nhóm – ngày, lịch chi tiêu, còn tiêu được, cài đặt, bản sao lưu Drive dùng chung một kiểu tiêu đề và một kiểu danh sách.
+- Chỉnh số dư: "Chênh lệch" hiện ngay khi nhập. Danh sách chọn ví ghi số dư dưới tên, tên dài không còn bị cắt.
+- Không đổi cách tính tiền, cách lưu hay schema.
+
 ## [v2.24.1] – 2026-12-25
 ### 💳 Trả thẻ đúng phần đến hạn
 - Thẻ có trả góp: nút "Trả kỳ đã chốt", ô "Kỳ đã chốt", "Cần trả" ở Tổng quan và lời nhắc đến hạn chỉ tính phần đến hạn, không gồm gốc trả góp của các kỳ chưa lên sao kê.

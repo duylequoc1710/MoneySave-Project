@@ -35,15 +35,17 @@
 2. Sửa hai lỗi cũ theo PO: thẻ quá hạn hiện đúng hạn cũ (FR-66/T-53); rời "Chuyển tiền" thì tự tắt "Không tính vào báo cáo".
 3. PO góp ý "Ghi ngay" cạnh công tắc thiếu thẩm mỹ → thành chữ bấm được cạnh ngày.
 4. v2.24.0 (PR #16): PO chốt "chỉ ẩn khoản cân đối số dư" khỏi danh sách giao dịch, số dư vẫn tính (FR-67/T-54). Đã merge.
-5. v2.24.1: PO đồng ý nút trả thẻ chỉ điền phần đến hạn (FR-66/T-55). Chờ PO nói "merge".
-6. **Lưu ý cho AI tiếp theo:**
+5. v2.24.1: PO đồng ý nút trả thẻ chỉ điền phần đến hạn (FR-66/T-55). Đã merge (PR #17).
+6. v2.25.0: PO chê làm lắt nhắt → làm mới toàn bộ hộp thoại còn lại trong một lần (FR-68/T-56). Chờ PO nói "merge".
+7. **Lưu ý cho AI tiếp theo:**
    - Transfer fees saved with the transfer's "Không tính vào báo cáo" on are expenses with the flag, so they are hidden too (told PO).
    - Waiting on PO: check v2.23.0 on a real iPhone; older items in the 2026-12-25-02 entry.
    - `previousStatementDebt` now excludes unbilled installment principal. Limits: an installment conversion fee is not in the card debt unless recorded as its own expense, so it is not in the due amount; an early full payoff must be marked paid (all cycles) or the due amount reads low.
    - PO (25/12): transactions marked "Không tính vào báo cáo" are deliberate balance adjustments between accounts, not mistakes. Never flag, "repair" or bulk-clear them.
-   - Sub-modals (goal form, allocate, deposit, installment convert, category, budget, recurring forms) are still old style: ask PO first.
+   - PO (25/12): do a whole family of changes in one release; do not propose leftovers piecemeal.
+   - All dialogs now use `.sheet dl`. Lists: `PickRow` in `.card.dl-list`. `NumericInputBox` variant `field` and `InAppSelect` variant `pill` are gone.
    - Shared pieces: CSS `.dl*`, `SheetHead`, `variant="row"` on `InAppSelect`/`NumericInputBox`, `label` on `DateInput`. Sticky footer needs the negative `bottom` (sheet padding).
-7. Đo: khởi động ~85k · đỉnh ~340k · compact 0 · cache 97.3% · chi phí quy đổi 1475k · ghi lại cache 0 lần · subagent 1 lần · effort medium · làm 28 phút · suite < 1 phút. Giao việc: Sonnet 1 (soi ảnh giao diện), Haiku 0.
+8. Đo: khởi động ~85k · đỉnh ~364k · compact 2 · cache 96.7% · chi phí quy đổi 3291k · ghi lại cache 0 lần · subagent 2 lần (55k, chưa gồm lần soi ảnh v2.25.0) · effort medium · làm 75 phút · suite < 1 phút. Giao việc: Sonnet 2 (soi ảnh giao diện), Haiku 0.
 
 ## 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
 

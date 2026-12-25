@@ -14,6 +14,7 @@ import {
 } from 'date-fns'
 import { vi } from 'date-fns/locale'
 import { ymd } from '../lib'
+import SheetHead from './SheetHead'
 
 interface DatePickerModalProps {
   value: string // YYYY-MM-DD
@@ -81,22 +82,11 @@ export default function DatePickerModal({
       style={{ zIndex: 100 }}
     >
       <div
-        className="sheet date-picker-sheet"
+        className="sheet dl"
         onClick={e => e.stopPropagation()}
-        style={{
-          maxWidth: 420,
-          margin: '0 auto',
-          paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
-        }}
       >
         {/* Header Bar */}
-        <div className="ml-tx-header" style={{ marginBottom: 10 }}>
-          <button type="button" className="ml-tx-cancel-btn" onClick={onClose}>
-            Huỷ
-          </button>
-          <div className="ml-tx-title">Chọn Ngày Giao Dịch</div>
-          <div style={{ width: 50 }} />
-        </div>
+        <SheetHead title="Chọn ngày" onClose={onClose} />
 
         {/* Hàng chọn nhanh: Hôm qua, Hôm nay, Ngày mai */}
         <div className="date-quick-chips">

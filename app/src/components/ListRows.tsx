@@ -1,3 +1,4 @@
+import { Check, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Category, Fund, SavingsGoal, Tx } from '../db'
 import { type analyzeCreditFund, analyzeSavingsGoal, fmtDmy, money, txTimeLabel } from '../lib'
@@ -120,6 +121,40 @@ export function GoalRow({ goal: g, today, show = money, onClick }: { goal: Savin
           Hạn {fmtDmy(g.targetDate)} · cần {show(info.monthlyNeededNow)}/tháng
         </small>
       </span>
+    </button>
+  )
+}
+
+/** Dòng chọn trong hộp thoại: có `on` thì hiện dấu chọn, không có thì hiện mũi tên đi tiếp. */
+export function PickRow({ icon, color = 'var(--info)', title, badge, hint, right, on, onClick }: {
+  icon?: ReactNode
+  color?: string
+  title: ReactNode
+  badge?: string
+  hint?: ReactNode
+  right?: ReactNode
+  on?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button type="button" className="rp-link rp-cat ov-row" aria-pressed={on} onClick={onClick}>
+      {icon && <span className="ico round" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)` }}>{icon}</span>}
+      <span className="rp-cat-body" style={{ gap: 2 }}>
+        <span className="rp-line">
+          <b className="rp-name">
+            {title} {badge && <span className="pill-tag" style={{ whiteSpace: 'nowrap' }}>{badge}</span>}
+          </b>
+          {right}
+        </span>
+        {hint && <small>{hint}</small>}
+      </span>
+      {on === undefined ? (
+        <ChevronRight size={20} className="mut" aria-hidden />
+      ) : (
+        <span className={`dl-tick ${on ? 'on' : ''}`} aria-hidden>
+          {on && <Check size={14} strokeWidth={3} />}
+        </span>
+      )}
     </button>
   )
 }

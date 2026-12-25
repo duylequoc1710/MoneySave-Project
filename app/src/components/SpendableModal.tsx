@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { money, type Spendable } from '../lib'
+import SheetHead from './SheetHead'
 
 /** Bảng giải thích con số "Còn tiêu được" ở Tổng quan. */
 export default function SpendableModal({ data, hidden, onClose }: { data: Spendable; hidden: boolean; onClose: () => void }) {
@@ -12,40 +14,31 @@ export default function SpendableModal({ data, hidden, onClose }: { data: Spenda
   ] as const
   return createPortal(
     <div className="sheetbg" style={{ zIndex: 70 }} onClick={onClose}>
-      <div className="sheet" role="dialog" aria-label="Còn tiêu được" onClick={e => e.stopPropagation()}>
-        <div className="ledger-topbar" style={{ marginBottom: 10 }}>
-          <button type="button" className="close-pill-btn" onClick={onClose}>
-            Đóng
-          </button>
-          <b style={{ fontSize: 17 }}>Còn tiêu được</b>
-          <span style={{ width: 64 }} />
+      <div className="sheet dl" role="dialog" aria-label="Còn tiêu được" onClick={e => e.stopPropagation()}>
+        <SheetHead title="Còn tiêu được" onClose={onClose} />
+        <div className="card rp-hero" style={{ '--tone': data.free < 0 ? 'var(--exp)' : 'var(--acc)' } as CSSProperties}>
+          <strong className={data.free < 0 ? 'exp' : ''}>{show(data.free)}</strong>
         </div>
-        <div className="card" style={{ padding: '2px 14px' }}>
-          <div className="row spend-row">
-            <div className="grow">
-              <b>Đang có trong ví</b>
+        <div className="card dl-rows">
+          <div className="dl-row">
+            <span className="vl l">
+              Đang có trong ví
               <small>Các ví tính vào tổng, đến hôm nay</small>
-            </div>
-            <b style={{ whiteSpace: 'nowrap' }}>{show(data.inWallet)}</b>
+            </span>
+            <b>{show(data.inWallet)}</b>
           </div>
           {rows.map(([label, hint, amount]) => (
-            <div className="row spend-row" key={label}>
-              <div className="grow">
-                <b>{label}</b>
+            <div className="dl-row" key={label}>
+              <span className="vl l">
+                {label}
                 <small>{hint}</small>
-              </div>
-              <b className={amount > 0 ? 'exp' : 'mut'} style={{ whiteSpace: 'nowrap' }}>
+              </span>
+              <b className={amount > 0 ? 'exp' : 'mut'}>
                 {amount > 0 && !hidden ? '− ' : ''}
                 {show(amount)}
               </b>
             </div>
           ))}
-          <div className="row spend-row">
-            <b className="grow">Còn tiêu được</b>
-            <b className={data.free < 0 ? 'exp' : 'inc'} style={{ fontSize: 18, whiteSpace: 'nowrap' }}>
-              {show(data.free)}
-            </b>
-          </div>
         </div>
         {data.laterInstallments > 0 && (
           <p style={{ fontSize: 14, margin: '12px 4px 0' }}>

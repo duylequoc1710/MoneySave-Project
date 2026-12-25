@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight, Cloud, CloudOff, FileText } from 'lucide-react'
+import { Cloud, CloudOff, FileText } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { fmtDmy, viDateTime } from '../lib'
 import {
@@ -15,6 +15,8 @@ import {
 import { fetchDriveBackupList, runDriveBackup, runDriveRestore } from './backupActions'
 import { showAlert, showConfirm } from './AppDialog'
 import { SettingsRow } from './SettingsRow'
+import { PickRow } from './ListRows'
+import SheetHead from './SheetHead'
 
 /** Dòng sao lưu lên Google Drive (Cài đặt) – S4a. */
 export function DriveBackupRow() {
@@ -86,47 +88,28 @@ export function DriveRestoreRow() {
         createPortal(
           <div className="sheetbg" style={{ zIndex: 100 }} onClick={() => setList(null)}>
             <div
-              className="sheet"
-              style={{ maxHeight: '80dvh', display: 'flex', flexDirection: 'column', paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}
+              className="sheet dl"
               onClick={e => e.stopPropagation()}
             >
-              <div className="ledger-topbar" style={{ marginBottom: 12 }}>
-                <button type="button" className="close-pill-btn" onClick={() => setList(null)}>
-                  Đóng
-                </button>
-                <b style={{ fontSize: 17 }}>Bản sao lưu trên Drive</b>
-                <span style={{ width: 48 }} />
-              </div>
-              <div style={{ flex: 1, overflowY: 'auto' }}>
-                <div className="card" style={{ padding: '2px 14px' }}>
-                  {list.map(f => {
-                    const d = backupDateFromName(f.name)
-                    const kb = f.size ? Math.max(1, Math.round(Number(f.size) / 1024)) : null
-                    return (
-                      <div
-                        key={f.id}
-                        className="row"
-                        style={{ cursor: 'pointer', padding: '10px 0' }}
-                        onClick={() => {
-                          setList(null)
-                          void runDriveRestore(f)
-                        }}
-                      >
-                        <div className="ico round" style={{ background: '#f59e0b24', width: 38, height: 38, flexShrink: 0 }}>
-                          <FileText size={22} style={{ color: 'var(--warn)' }} />
-                        </div>
-                        <div className="grow" style={{ minWidth: 0 }}>
-                          <b style={{ fontSize: 15, display: 'block' }}>Ngày {d ? fmtDmy(d) : f.name}</b>
-                          <small className="mut" style={{ fontSize: 12 }}>
-                            {f.modifiedTime ? `Cập nhật ${new Date(f.modifiedTime).toLocaleString('vi-VN')}` : f.name}
-                            {kb ? ` · ${kb} KB` : ''}
-                          </small>
-                        </div>
-                        <ChevronRight size={18} className="mut" />
-                      </div>
-                    )
-                  })}
-                </div>
+              <SheetHead title="Bản sao lưu trên Drive" onClose={() => setList(null)} />
+              <div className="card dl-list">
+                {list.map(f => {
+                  const d = backupDateFromName(f.name)
+                  const kb = f.size ? Math.max(1, Math.round(Number(f.size) / 1024)) : null
+                  return (
+                    <PickRow
+                      key={f.id}
+                      icon={<FileText size={22} style={{ color: 'var(--warn)' }} />}
+                      color="var(--warn)"
+                      title={`Ngày ${d ? fmtDmy(d) : f.name}`}
+                      hint={`${f.modifiedTime ? `Cập nhật ${new Date(f.modifiedTime).toLocaleString('vi-VN')}` : f.name}${kb ? ` · ${kb} KB` : ''}`}
+                      onClick={() => {
+                        setList(null)
+                        void runDriveRestore(f)
+                      }}
+                    />
+                  )
+                })}
               </div>
             </div>
           </div>,

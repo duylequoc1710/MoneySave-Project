@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { endOfMonth, startOfMonth } from 'date-fns'
 import { type TimeFilter, type TimeRangeMode, ymd } from '../lib'
 import DateInput from './DateInput'
+import { PickRow } from './ListRows'
+import SheetHead from './SheetHead'
 
 interface Props {
   filter: TimeFilter
@@ -69,114 +71,52 @@ export default function TimeRangeModal({ filter, onChange, onClose }: Props) {
 
   return (
     <div className="sheetbg" onClick={onClose}>
-      <div className="sheet" onClick={e => e.stopPropagation()}>
-        <div className="ledger-topbar" style={{ marginBottom: 14 }}>
-          <button type="button" className="close-pill-btn" onClick={onClose}>
-            Đóng
-          </button>
-          <b style={{ fontSize: 17 }}>Chọn khoảng thời gian</b>
-          <span style={{ width: 64 }} />
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title="Khoảng thời gian" onClose={onClose} />
+
+        <div className="card dl-list">
+          {PRESETS.map(p => (
+            <PickRow key={p.mode} icon={p.icon} color="var(--acc)" title={p.label} hint={p.desc} on={filter.mode === p.mode} onClick={() => selectPreset(p.mode)} />
+          ))}
         </div>
 
-        {/* 1. TUỲ CHỈNH TỪ NGÀY - ĐẾN NGÀY */}
-        <h2 style={{ margin: '4px 4px 8px' }}>🔍 LỌC THEO KHOẢNG NGÀY CỤ THỂ</h2>
-        <div className="card" style={{ padding: 14, marginBottom: 14 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
-            <div className="fld" style={{ margin: 0 }}>
-              <span>Từ ngày</span>
-              <DateInput value={startDate} onChange={setStartDate} showDayOfWeek={false} />
-            </div>
-            <div className="fld" style={{ margin: 0 }}>
-              <span>Đến ngày</span>
-              <DateInput value={endDate} onChange={setEndDate} showDayOfWeek={false} />
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn pri"
-            style={{ width: '100%', padding: '10px 14px' }}
-            onClick={applyCustomRange}
-          >
-            Áp dụng khoảng thời gian này
-          </button>
-        </div>
-
-        {/* 2. CHỌN NHANH THÁNG / NĂM */}
-        <h2 style={{ margin: '10px 4px 8px' }}>📅 CHỌN NHANH THÁNG TRONG NĂM</h2>
-        <div className="card" style={{ padding: 14, marginBottom: 14 }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 10,
-            }}
-          >
-            <button type="button" className="btn" onClick={() => setYear(y => y - 1)}>
-              <ChevronLeft size="1.1em" aria-hidden /> {year - 1}
+        <div className="rp-head">
+          <b>Theo tháng</b>
+          <span className="dl-step">
+            <button type="button" className="dl-ib" aria-label="Năm trước" onClick={() => setYear(y => y - 1)}>
+              <ChevronLeft size={20} aria-hidden />
             </button>
-            <b style={{ fontSize: 16 }}>Năm {year}</b>
-            <button type="button" className="btn" onClick={() => setYear(y => y + 1)}>
-              {year + 1} <ChevronRight size="1em" aria-hidden />
+            <b>{year}</b>
+            <button type="button" className="dl-ib" aria-label="Năm sau" onClick={() => setYear(y => y + 1)}>
+              <ChevronRight size={20} aria-hidden />
             </button>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-            {Array.from({ length: 12 }, (_, idx) => {
-              const isCur = curMonthIdx === idx
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  className={`btn ${isCur ? 'pri' : ''}`}
-                  style={{ padding: '8px 4px', fontSize: 13, fontWeight: isCur ? 700 : 500 }}
-                  onClick={() => selectSpecificMonth(idx)}
-                >
-                  Thg {idx + 1}
-                </button>
-              )
-            })}
-          </div>
+          </span>
+        </div>
+        <div className="dl-terms" style={{ marginBottom: 14 }}>
+          {Array.from({ length: 12 }, (_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className={curMonthIdx === idx ? 'on' : ''}
+              aria-pressed={curMonthIdx === idx}
+              aria-label={`Tháng ${idx + 1}`}
+              onClick={() => selectSpecificMonth(idx)}
+            >
+              T{idx + 1}
+            </button>
+          ))}
         </div>
 
-        {/* 3. CÁC KHOẢNG THỜI GIAN ĐỊNH SẴN */}
-        <h2 style={{ margin: '10px 4px 8px' }}>⚡ KHOẢNG THỜI GIAN NHANH</h2>
-        <div className="card" style={{ padding: '2px 14px' }}>
-          {PRESETS.map(p => {
-            const isSel = filter.mode === p.mode
-            return (
-              <div
-                key={p.mode}
-                className="row"
-                style={{ cursor: 'pointer' }}
-                onClick={() => selectPreset(p.mode)}
-              >
-                <div className="ico round" style={{ background: 'color-mix(in srgb, var(--acc) 16%, transparent)' }}>
-                  {p.icon}
-                </div>
-                <div className="grow">
-                  <b style={{ fontSize: 15 }}>{p.label}</b>
-                  <small>{p.desc}</small>
-                </div>
-                <span
-                  style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: '50%',
-                    background: isSel ? 'var(--acc)' : 'transparent',
-                    border: isSel ? 'none' : '1.5px solid var(--bd)',
-                    color: 'var(--on-acc)',
-                    display: 'grid',
-                    placeItems: 'center',
-                    fontSize: 13,
-                    fontWeight: 700,
-                  }}
-                >
-                  {isSel ? '✓' : ''}
-                </span>
-              </div>
-            )
-          })}
+        <div className="rp-head">
+          <b>Tự chọn ngày</b>
         </div>
+        <div className="card dl-rows">
+          <DateInput label="Từ ngày" value={startDate} onChange={setStartDate} />
+          <DateInput label="Đến ngày" value={endDate} onChange={setEndDate} />
+        </div>
+        <button type="button" className="btn pri dl-full" onClick={applyCustomRange}>
+          Xem khoảng này
+        </button>
       </div>
     </div>
   )

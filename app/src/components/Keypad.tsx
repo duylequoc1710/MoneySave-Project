@@ -323,13 +323,13 @@ export interface NumericInputBoxProps {
   allowZeroDisplay?: boolean
   minVal?: number
   maxVal?: number
-  variant?: 'hero' | 'box' | 'field' | 'row'
-  /** Nhãn của dòng khi variant = 'row' */
+  /** 'hero': thẻ số tiền lớn; 'row': dòng "nhãn – giá trị" trong .dl-rows; 'box': ô trong hộp hỏi nhanh */
+  variant?: 'hero' | 'box' | 'row'
+  /** Nhãn khi variant là 'hero' hoặc 'row' */
   label?: string
   color?: string
   style?: CSSProperties
   textStyle?: CSSProperties
-  className?: string
   disabled?: boolean
 }
 
@@ -352,7 +352,6 @@ export function NumericInputBox({
   color,
   style,
   textStyle,
-  className = '',
   disabled = false,
 }: NumericInputBoxProps) {
   const [open, setOpen] = useState(false)
@@ -413,44 +412,48 @@ export function NumericInputBox({
 
   const displayStr = isEmpty ? placeholder : formatKeypadDisplay(rawClean)
 
+  const keypad = open && (
+    <Keypad
+      containerRef={keypadRef}
+      value={rawClean || '0'}
+      onChange={val => onChange(val === '0' && !allowZeroDisplay ? '' : val)}
+      onDone={finalizeAndClose}
+      suggestions={suggestions}
+      allowNegative={allowNegative}
+      portal
+    />
+  )
+  const trigger = {
+    ref: boxRef,
+    role: 'button',
+    tabIndex: 0,
+    onClick: () => !disabled && setOpen(true),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault()
+        setOpen(true)
+      }
+    },
+  }
+
   if (variant === 'hero') {
     return (
       <>
-        <div
-          ref={boxRef}
-          className={`ml-amount-display-box ${open ? 'active' : ''} ${className}`.trim()}
-          onClick={() => !disabled && setOpen(true)}
-          style={{ cursor: disabled ? 'not-allowed' : 'pointer', ...style }}
-        >
-          <div
-            className="ml-amount-display-text"
-            style={{
-              color: isEmpty ? 'var(--mut)' : (color || 'var(--fg)'),
-              opacity: isEmpty ? 0.55 : 1,
-              ...textStyle,
-            }}
-          >
-            {displayStr}
-            {open && <span className="ml-keypad-cursor" />}
-          </div>
-          {suffix && <span className="ml-amount-currency">{suffix}</span>}
+        <div {...trigger} className={`card rp-hero dl-amt ${open ? 'on' : ''}`} style={{ '--tone': color } as CSSProperties}>
+          <span>
+            <small>{label}</small>
+            <strong className={isEmpty ? 'mut' : ''} style={displayStr.length > 11 ? { fontSize: 28 } : undefined}>
+              {displayStr}
+              {open && <span className="ml-keypad-cursor" style={{ height: 28 }} />} {suffix}
+            </strong>
+            {hasMathOp && (
+              <small>
+                = {evaluated.toLocaleString('en-US')} {suffix}
+              </small>
+            )}
+          </span>
         </div>
-        {hasMathOp && (
-          <div style={{ fontSize: 12, color: 'var(--mut)', textAlign: 'right', marginTop: 4 }}>
-            = {evaluated.toLocaleString('en-US')} {suffix}
-          </div>
-        )}
-        {open && (
-          <Keypad
-            containerRef={keypadRef}
-            value={rawClean || '0'}
-            onChange={val => onChange(val === '0' && !allowZeroDisplay ? '' : val)}
-            onDone={finalizeAndClose}
-            suggestions={suggestions}
-            allowNegative={allowNegative}
-            portal
-          />
-        )}
+        {keypad}
       </>
     )
   }
@@ -458,19 +461,7 @@ export function NumericInputBox({
   if (variant === 'row') {
     return (
       <>
-        <div
-          ref={boxRef}
-          role="button"
-          tabIndex={0}
-          className={`dl-row ${open ? 'on' : ''}`}
-          onClick={() => !disabled && setOpen(true)}
-          onKeyDown={e => {
-            if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault()
-              setOpen(true)
-            }
-          }}
-        >
+        <div {...trigger} className={`dl-row ${open ? 'on' : ''}`}>
           <span className="lb">{label}</span>
           <span className={`vl ${isEmpty ? 'mut' : ''}`}>
             {displayStr}
@@ -483,39 +474,23 @@ export function NumericInputBox({
           </span>
           <ChevronRight size={20} aria-hidden />
         </div>
-        {open && (
-          <Keypad
-            containerRef={keypadRef}
-            value={rawClean || '0'}
-            onChange={val => onChange(val === '0' && !allowZeroDisplay ? '' : val)}
-            onDone={finalizeAndClose}
-            suggestions={suggestions}
-            allowNegative={allowNegative}
-            portal
-          />
-        )}
+        {keypad}
       </>
     )
   }
 
-  const isField = variant === 'field'
-
   return (
     <>
       <div
-        ref={boxRef}
-        role="button"
-        tabIndex={0}
-        onClick={() => !disabled && setOpen(true)}
-        className={className}
+        {...trigger}
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 8,
           width: '100%',
-          padding: isField ? '11px 13px' : '13px 15px',
-          borderRadius: isField ? 12 : 14,
+          padding: '13px 15px',
+          borderRadius: 14,
           border: open ? '1.5px solid var(--acc)' : '1.5px solid var(--bd)',
           background: open
             ? 'color-mix(in srgb, var(--acc) 7%, var(--bg))'
@@ -530,26 +505,26 @@ export function NumericInputBox({
           style={{
             flex: 1,
             minWidth: 0,
-            fontSize: isField ? 15 : 21,
-            fontWeight: isField ? 700 : 800,
+            fontSize: 20,
+            fontWeight: 800,
             color: isEmpty ? 'var(--mut)' : (color || 'var(--fg)'),
             opacity: isEmpty ? 0.55 : 1,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
-            letterSpacing: isField ? 0 : '-0.3px',
+            letterSpacing: '-0.3px',
             ...textStyle,
           }}
         >
           {displayStr}
-          {open && <span className="ml-keypad-cursor" style={{ height: isField ? 16 : 22 }} />}
+          {open && <span className="ml-keypad-cursor" style={{ height: 22 }} />}
         </div>
         {suffix && (
           <span
             style={{
               fontWeight: 700,
               color: 'var(--mut)',
-              fontSize: isField ? 13 : 15,
+              fontSize: 15,
               flexShrink: 0,
             }}
           >
@@ -562,17 +537,7 @@ export function NumericInputBox({
           = {evaluated.toLocaleString('en-US')} {suffix}
         </div>
       )}
-      {open && (
-        <Keypad
-          containerRef={keypadRef}
-          value={rawClean || '0'}
-          onChange={val => onChange(val === '0' && !allowZeroDisplay ? '' : val)}
-          onDone={finalizeAndClose}
-          suggestions={suggestions}
-          allowNegative={allowNegative}
-          portal
-        />
-      )}
+      {keypad}
     </>
   )
 }

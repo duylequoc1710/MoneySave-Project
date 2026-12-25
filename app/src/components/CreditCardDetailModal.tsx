@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Ellipsis, Settings } from 'lucide-react'
+import { ChevronRight, Ellipsis, Minus, Plus, Settings } from 'lucide-react'
 import { useMemo, useState, type CSSProperties } from 'react'
 import {
   db,
@@ -19,6 +19,7 @@ import {
   ymd,
 } from '../lib'
 import DateInput from './DateInput'
+import { PickRow } from './ListRows'
 import SheetHead from './SheetHead'
 import { InAppSelect } from './InAppSelectModal'
 import { NumericInputBox } from './Keypad'
@@ -151,318 +152,134 @@ export function InstallmentConvertModal({
 
   return (
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 92 }}>
-      <div
-        className="sheet"
-        onClick={e => e.stopPropagation()}
-        style={{
-          maxWidth: 500,
-          margin: '0 auto',
-          maxHeight: '90dvh',
-          overflowY: 'auto',
-          padding: '16px 16px calc(24px + env(safe-area-inset-bottom))',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 14,
-          }}
-        >
-          <button
-            type="button"
-            className="close-pill-btn"
-            style={{ whiteSpace: 'nowrap' }}
-            onClick={onClose}
-          >
-            Huỷ
-          </button>
-          <b style={{ fontSize: 16, whiteSpace: 'nowrap' }}>
-            {existing ? 'Cập nhật trả góp' : 'Chuyển đổi trả góp'}
-          </b>
-          <button
-            type="button"
-            className="close-pill-btn"
-            style={{ color: 'var(--acc)', fontWeight: 700, whiteSpace: 'nowrap' }}
-            disabled={saving}
-            onClick={handleSave}
-          >
-            Lưu
-          </button>
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title={existing ? 'Sửa trả góp' : 'Chuyển trả góp'} onClose={onClose} />
+
+        <div className="card rp-hero">
+          <small>
+            {catIcon} {tx.note || catName} · {fmtDmy(tx.date)}
+          </small>
+          <strong>{money(monthlyAmount)}</strong>
+          <small>mỗi kỳ, tổng {money(totalAmountWithFee)}</small>
         </div>
 
-        {/* Thông tin giao dịch gốc */}
-        <div
-          className="card"
-          style={{
-            padding: '12px 14px',
-            marginBottom: 14,
-            background: 'color-mix(in srgb, var(--fg) 5%, transparent)',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-              <span style={{ fontSize: 22 }}>{catIcon}</span>
-              <div style={{ minWidth: 0 }}>
-                <b
-                  style={{
-                    fontSize: 15,
-                    display: 'block',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {tx.note || catName}
-                </b>
-                <small className="mut">
-                  {fmtDmy(tx.date)} · {fund?.name ?? 'Thẻ tín dụng'}
-                </small>
-              </div>
-            </div>
-            <b className="exp" style={{ fontSize: 16, flexShrink: 0, whiteSpace: 'nowrap' }}>
-              {money(tx.amount)}
-            </b>
-          </div>
+        <div className="dl-terms" role="group" aria-label="Số tháng trả góp">
+          {TERM_OPTIONS.map(m => (
+            <button
+              key={m}
+              type="button"
+              className={termMonths === m ? 'on' : ''}
+              aria-pressed={termMonths === m}
+              onClick={() => {
+                setTermMonths(m)
+                if (manualPaidCycles > m) setManualPaidCycles(m)
+              }}
+            >
+              <b>{m}</b> tháng
+            </button>
+          ))}
         </div>
 
-        {/* 1. Chọn kỳ hạn trả góp 3 / 6 / 12 / 24 tháng */}
-        <div className="fld">
-          <span>Chọn kỳ hạn trả góp</span>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-            {TERM_OPTIONS.map(m => {
-              const active = termMonths === m
-              const perMonth = Math.round(totalAmountWithFee / m)
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => {
-                    setTermMonths(m)
-                    if (manualPaidCycles > m) setManualPaidCycles(m)
-                  }}
-                  style={{
-                    padding: '10px 4px',
-                    borderRadius: 12,
-                    border: active ? '1.5px solid var(--acc)' : '1px solid var(--bd)',
-                    background: active
-                      ? 'color-mix(in srgb, var(--acc) 16%, transparent)'
-                      : 'var(--card)',
-                    color: active ? 'var(--acc)' : 'var(--fg)',
-                    cursor: 'pointer',
-                    textAlign: 'center',
-                  }}
-                >
-                  <div style={{ fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap' }}>{m} tháng</div>
-                  <div className="mut" style={{ fontSize: 12, marginTop: 2, whiteSpace: 'nowrap' }}>
-                    {money(perMonth)}
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* 2. Ngày bắt đầu chuyển đổi */}
-        <div className="fld">
-          <span>Ngày bắt đầu chuyển đổi</span>
+        <div className="card dl-rows">
           <DateInput
+            label="Ngày chuyển"
             value={startDate}
             onChange={v => {
               setStartDate(v)
               setFirstStatementDate(computeDefaultFirstStatementDate(v, statementDay))
             }}
           />
+          <DateInput label="Sao kê đầu" value={firstStatementDate} onChange={setFirstStatementDate} />
+          <NumericInputBox
+            variant="row"
+            label="Phí chuyển đổi"
+            value={feePctStr}
+            onChange={setFeePctStr}
+            suffix="%"
+            suggestions={[0, 1, 1.5, 2, 3, 5]}
+            allowZeroDisplay
+            minVal={0}
+            maxVal={100}
+          />
         </div>
-
-        {/* 3. Kỳ sao kê bắt đầu thanh toán */}
-        <div className="fld">
-          <span>Bắt đầu thanh toán ở kỳ sao kê</span>
-          <DateInput value={firstStatementDate} onChange={setFirstStatementDate} />
-          {creditAnalysis && (
-            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-              <button
-                type="button"
-                className="pill-tag"
-                style={{
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  border:
-                    firstStatementDate === creditAnalysis.nextStatementDate
-                      ? '1px solid var(--acc)'
-                      : '1px solid var(--bd)',
-                }}
-                onClick={() => setFirstStatementDate(creditAnalysis.nextStatementDate)}
-              >
-                Kỳ đang mở ({fmtDmy(creditAnalysis.nextStatementDate)})
+        {creditAnalysis && (
+          <div className="quick-cats dl-chips">
+            {(
+              [
+                ['Kỳ đang mở', creditAnalysis.nextStatementDate],
+                ['Kỳ vừa chốt', creditAnalysis.lastStatementDate],
+              ] as const
+            ).map(([label, d]) => (
+              <button key={label} type="button" className={firstStatementDate === d ? 'on' : ''} onClick={() => setFirstStatementDate(d)}>
+                {label} {fmtDmy(d).slice(0, 5)}
               </button>
-              <button
-                type="button"
-                className="pill-tag"
-                style={{
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  border:
-                    firstStatementDate === creditAnalysis.lastStatementDate
-                      ? '1px solid var(--acc)'
-                      : '1px solid var(--bd)',
-                }}
-                onClick={() => setFirstStatementDate(creditAnalysis.lastStatementDate)}
-              >
-                Kỳ vừa chốt ({fmtDmy(creditAnalysis.lastStatementDate)})
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* 4. Phí chuyển đổi trả góp (%) */}
-        <div className="fld">
-          <span>Phí chuyển đổi (% · để 0 nếu miễn phí)</span>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <NumericInputBox
-              variant="field"
-              value={feePctStr}
-              onChange={setFeePctStr}
-              placeholder="0"
-              suffix="%"
-              suggestions={[0, 1, 1.5, 2, 3, 5]}
-              allowZeroDisplay
-              minVal={0}
-              maxVal={100}
-              style={{ maxWidth: 120 }}
-            />
-            <div style={{ display: 'flex', gap: 6 }}>
-              {[0, 1.5, 2, 3].map(p => (
-                <button
-                  key={p}
-                  type="button"
-                  className="pill-tag"
-                  style={{ cursor: 'pointer', border: '1px solid var(--bd)', whiteSpace: 'nowrap' }}
-                  onClick={() => setFeePctStr(String(p))}
-                >
-                  {p}%
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* 5. Số kỳ đã thanh toán */}
-        <div className="fld">
-          <span>Số kỳ đã thanh toán</span>
-          <div className="seg" style={{ marginBottom: 8 }}>
-            <button
-              type="button"
-              className={paidCyclesMode === 'auto' ? 'on' : ''}
-              onClick={() => setPaidCyclesMode('auto')}
-            >
-              Tự động ({previewStatus?.autoPaidCycles ?? 0}/{termMonths} kỳ)
-            </button>
-            <button
-              type="button"
-              className={paidCyclesMode === 'manual' ? 'on' : ''}
-              onClick={() => {
-                setPaidCyclesMode('manual')
-                setManualPaidCycles(previewStatus?.paidCycles ?? 0)
-              }}
-            >
-              Tuỳ chỉnh
-            </button>
-          </div>
-          {paidCyclesMode === 'manual' && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setManualPaidCycles(c => Math.max(0, c - 1))}
-              >
-                － 1 kỳ
-              </button>
-              <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>
-                Đã trả {manualPaidCycles} / {termMonths} kỳ
-              </b>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setManualPaidCycles(c => Math.min(termMonths, c + 1))}
-              >
-                ＋ 1 kỳ
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* 6. Bảng tóm tắt kế hoạch trả góp */}
-        {previewStatus && (
-          <div
-            className="card"
-            style={{
-              padding: '12px 14px',
-              marginTop: 8,
-              border: '1px solid color-mix(in srgb, var(--acc) 35%, var(--bd))',
-              background: 'color-mix(in srgb, var(--acc) 7%, var(--card))',
-            }}
-          >
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 13 }}>
-              <div>
-                <span className="mut">Đóng mỗi kỳ:</span>
-                <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--fg)', whiteSpace: 'nowrap' }}>
-                  {money(previewStatus.monthlyAmount)}/kỳ
-                </div>
-              </div>
-              <div>
-                <span className="mut">Tổng sau phí ({feePct}%):</span>
-                <div style={{ fontWeight: 700, fontSize: 15, whiteSpace: 'nowrap' }}>
-                  {money(previewStatus.totalAmountWithFee)}
-                </div>
-              </div>
-              <div>
-                <span className="mut">Kỳ thanh toán đầu:</span>
-                <div style={{ whiteSpace: 'nowrap' }}>
-                  <b>{fmtDmy(previewStatus.firstDueDate)}</b>
-                </div>
-              </div>
-              <div>
-                <span className="mut">Tất toán dự kiến:</span>
-                <div style={{ whiteSpace: 'nowrap' }}>
-                  <b>{fmtDmy(previewStatus.finalDueDate)}</b>
-                </div>
-              </div>
-            </div>
-            <div
-              style={{
-                marginTop: 10,
-                paddingTop: 8,
-                borderTop: '1px dashed var(--bd)',
-                fontSize: 13,
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
-              <span style={{ whiteSpace: 'nowrap' }}>
-                Đã trả: <b>{previewStatus.paidCycles}/{termMonths} kỳ</b>
-              </span>
-              <span style={{ color: 'var(--acc)', fontWeight: 700, whiteSpace: 'nowrap' }}>
-                Còn {previewStatus.remainingCycles} kỳ ({money(previewStatus.remainingBalance)})
-              </span>
-            </div>
+            ))}
           </div>
         )}
 
-        {existing && (
+        <div className="rp-head">
+          <b>Số kỳ đã trả</b>
+        </div>
+        <div className="seg">
+          <button type="button" className={paidCyclesMode === 'auto' ? 'on' : ''} onClick={() => setPaidCyclesMode('auto')}>
+            Tự động ({previewStatus?.autoPaidCycles ?? 0}/{termMonths})
+          </button>
           <button
             type="button"
-            className="btn dng"
-            style={{ width: '100%', marginTop: 12 }}
-            onClick={handleRemoveInstallment}
+            className={paidCyclesMode === 'manual' ? 'on' : ''}
+            onClick={() => {
+              setPaidCyclesMode('manual')
+              setManualPaidCycles(previewStatus?.paidCycles ?? 0)
+            }}
           >
-            Huỷ trả góp (Về giao dịch thường)
+            Tự nhập
+          </button>
+        </div>
+
+        <div className="card dl-rows">
+          {paidCyclesMode === 'manual' && (
+            <div className="dl-row">
+              <span className="vl l">
+                Đã trả {manualPaidCycles}/{termMonths} kỳ
+              </span>
+              <button type="button" className="dl-ib" aria-label="Bớt 1 kỳ" onClick={() => setManualPaidCycles(c => Math.max(0, c - 1))}>
+                <Minus size={20} aria-hidden />
+              </button>
+              <button type="button" className="dl-ib" aria-label="Thêm 1 kỳ" onClick={() => setManualPaidCycles(c => Math.min(termMonths, c + 1))}>
+                <Plus size={20} aria-hidden />
+              </button>
+            </div>
+          )}
+          {previewStatus && (
+            <>
+              <div className="dl-row">
+                <span className="lb">Còn phải trả</span>
+                <span className="vl">
+                  {money(previewStatus.remainingBalance)}
+                  <small>{previewStatus.remainingCycles} kỳ</small>
+                </span>
+              </div>
+              <div className="dl-row">
+                <span className="lb">Hạn trả</span>
+                <span className="vl">
+                  {fmtDmy(previewStatus.firstDueDate)}
+                  <small>kỳ cuối {fmtDmy(previewStatus.finalDueDate)}</small>
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+
+        {existing && (
+          <button type="button" className="ov-link exp dl-full" onClick={handleRemoveInstallment}>
+            Huỷ trả góp
           </button>
         )}
+        <div className="dl-foot">
+          <button type="button" className="btn pri" disabled={saving} onClick={handleSave}>
+            Lưu
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -527,136 +344,37 @@ function SelectTxForInstallmentModal({
 
   return (
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 88 }}>
-      <div
-        className="sheet"
-        onClick={e => e.stopPropagation()}
-        style={{
-          maxWidth: 500,
-          margin: '0 auto',
-          maxHeight: '86dvh',
-          overflowY: 'auto',
-          padding: '16px 16px calc(24px + env(safe-area-inset-bottom))',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 12,
-          }}
-        >
-          <button
-            type="button"
-            className="close-pill-btn"
-            style={{ whiteSpace: 'nowrap' }}
-            onClick={onClose}
-          >
-            <ChevronLeft size="1.1em" aria-hidden /> Đóng
-          </button>
-          <b style={{ fontSize: 16, whiteSpace: 'nowrap' }}>Chọn giao dịch chuyển trả góp</b>
-          <span style={{ width: 52 }} />
-        </div>
-
-        {/* Bộ lọc chọn tháng gọn trên 1 hàng */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 12,
-          }}
-        >
-          <span className="mut" style={{ fontSize: 13 }}>
-            Chọn khoản chi trong tháng:
-          </span>
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title="Chọn khoản trả góp" onClose={onClose} />
+        <div className="rp-head">
+          <b>{fmtMonth(selectedMonth)}</b>
           <InAppSelect<string>
-            variant="pill"
-            title="Chọn tháng giao dịch"
+            variant="link"
+            title="Chọn tháng"
+            placeholder="Tháng khác"
             value={selectedMonth}
             options={[
-              ...availableMonths.map(ym => ({
-                value: ym,
-                label: fmtMonth(ym),
-                icon: '📅',
-              })),
+              ...availableMonths.map(ym => ({ value: ym, label: fmtMonth(ym), icon: '🗓️' })),
               { value: 'all', label: `Tất cả (${expenseTxs.length})`, icon: '🌐' },
             ]}
             onChange={v => setSelectedMonth(v)}
-            style={{ borderRadius: 99, padding: '6px 12px' }}
           />
         </div>
-
-        <div className="card" style={{ padding: '0 14px' }}>
-          {monthTxs.length === 0 && (
-            <div className="empty" style={{ padding: '22px 0' }}>
-              Không có giao dịch chi tiêu nào trong thời gian này.
-            </div>
-          )}
+        <div className="card dl-list">
+          {monthTxs.length === 0 && <div className="empty" style={{ padding: '22px 0' }}>Không có khoản chi nào.</div>}
           {monthTxs.map(t => {
             const c = t.categoryId ? cMap.get(t.categoryId) : undefined
-            const catName = c ? getCategoryFullName(c, cats) : 'Chi tiêu thẻ'
-            const catIcon = c?.icon ?? '💳'
             return (
-              <div
+              <PickRow
                 key={t.id}
-                className="row"
-                style={{ cursor: 'pointer' }}
+                icon={c?.icon ?? '💳'}
+                color={c?.color ?? fund.color}
+                title={c?.name ?? 'Chi tiêu thẻ'}
+                badge={t.installment ? `Trả góp ${t.installment.termMonths}T` : undefined}
+                hint={[fmtDmy(t.date), t.note].filter(Boolean).join(' · ')}
+                right={<b className="exp">{money(t.amount)}</b>}
                 onClick={() => onSelect(t)}
-              >
-                <div
-                  className="ico"
-                  style={{
-                    background: (c?.color ?? fund.color) + '26',
-                    width: 38,
-                    height: 38,
-                    fontSize: 18,
-                  }}
-                >
-                  {catIcon}
-                </div>
-                <div className="grow" style={{ minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <b
-                      style={{
-                        fontSize: 15,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        maxWidth: '100%',
-                      }}
-                    >
-                      {catName}
-                    </b>
-                    {t.installment && (
-                      <span
-                        className="pill-tag"
-                        style={{
-                          fontSize: 12,
-                          color: 'var(--acc)',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        Đã trả góp {t.installment.termMonths}T
-                      </span>
-                    )}
-                  </div>
-                  <small className="mut" style={{ display: 'block', marginTop: 2 }}>
-                    {fmtDmy(t.date)}
-                    {t.note ? ` · ${t.note}` : ''}
-                  </small>
-                </div>
-                <div style={{ textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }}>
-                  <b className="exp" style={{ fontSize: 15 }}>
-                    -{money(t.amount)}
-                  </b>
-                  <div style={{ fontSize: 12, color: 'var(--acc)', marginTop: 2 }}>
-                    Chọn <ChevronRight size="1em" aria-hidden />
-                  </div>
-                </div>
-              </div>
+              />
             )
           })}
         </div>

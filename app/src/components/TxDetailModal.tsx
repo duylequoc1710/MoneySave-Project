@@ -1,11 +1,12 @@
-import { ChevronLeft } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronRight, Copy, Pencil, Trash2 } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format } from 'date-fns'
 import { vi } from 'date-fns/locale'
 import { db, type Category, type Fund, type Tx } from '../db.ts'
 import { computeInstallmentStatus, fmtDmy, getCategoryFullName, money, txTimeLabel } from '../lib.ts'
 import type { TxFormDraft } from './TxForm.tsx'
+import SheetHead from './SheetHead.tsx'
 import { showAlert, showConfirm } from './AppDialog.tsx'
 import { InstallmentConvertModal } from './CreditCardDetailModal.tsx'
 
@@ -103,340 +104,119 @@ export default function TxDetailModal({
 
   return (
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 85 }}>
-      <div
-        className="sheet tx-detail-sheet"
-        onClick={e => e.stopPropagation()}
-        style={{
-          maxWidth: 480,
-          margin: '0 auto',
-          background: 'var(--bg)',
-          borderRadius: '24px 24px 0 0',
-          padding: '16px 16px calc(24px + env(safe-area-inset-bottom))',
-        }}
-      >
-        {/* Top Header Bar */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 16,
-          }}
-        >
-          <button
-            type="button"
-            className="detail-back-btn"
-            onClick={onClose}
-            aria-label="Quay lại"
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: '50%',
-              background: 'color-mix(in srgb, var(--fg) 8%, transparent)',
-              border: '1px solid var(--bd)',
-              color: 'var(--fg)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 20,
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
-            <ChevronLeft size="1em" aria-hidden />
-          </button>
-          <span style={{ fontSize: 16, fontWeight: 700 }}>Chi tiết giao dịch</span>
-          <button
-            type="button"
-            className="detail-edit-btn"
-            onClick={() => onEdit(tx)}
-            style={{
-              padding: '6px 16px',
-              borderRadius: 20,
-              background: 'color-mix(in srgb, var(--fg) 10%, transparent)',
-              border: '1px solid var(--bd)',
-              color: 'var(--fg)',
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Sửa
-          </button>
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead
+          title="Chi tiết giao dịch"
+          onClose={onClose}
+          right={
+            <button type="button" className="dl-ib" aria-label="Sửa giao dịch" onClick={() => onEdit(tx)}>
+              <Pencil size={20} aria-hidden />
+            </button>
+          }
+        />
+
+        <div className="card rp-hero" style={{ '--tone': amountColor } as CSSProperties}>
+          <div className="dl-id" style={{ marginBottom: 10 }}>
+            <span className="ico round" style={{ background: `color-mix(in srgb, ${cat?.color ?? amountColor} 18%, transparent)` }}>
+              {isSavingsTx ? (tx.savingsGoalIcon || '🎯') : isTransfer ? '🔁' : (cat?.icon ?? '❓')}
+            </span>
+            <b style={{ fontSize: 18, overflowWrap: 'anywhere' }}>
+              {isSavingsAlloc
+                ? `Phân bổ: ${tx.savingsGoalName ?? 'Kế hoạch'}`
+                : isSavingsWithdraw
+                  ? `Rút mục tiêu: ${tx.savingsGoalName ?? 'Kế hoạch'}`
+                  : isTransfer
+                    ? 'Chuyển quỹ'
+                    : cat
+                      ? getCategoryFullName(cat, cats)
+                      : 'Không có nhóm'}
+            </b>
+          </div>
+          <strong style={{ color: amountColor }}>
+            {amountPrefix}
+            {money(tx.amount)}
+          </strong>
         </div>
 
-        {/* Thẻ 1: Thông tin giao dịch chính */}
-        <div
-          className="card"
-          style={{
-            padding: '20px 18px',
-            borderRadius: 18,
-            marginBottom: 14,
-            background: 'var(--card)',
-            border: '1px solid var(--bd)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 12 }}>
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: '50%',
-                background: isSavingsAlloc
-                  ? 'rgba(16, 185, 129, 0.18)'
-                  : isSavingsWithdraw
-                    ? 'rgba(245, 158, 11, 0.18)'
-                    : isTransfer
-                      ? 'rgba(59, 130, 246, 0.18)'
-                      : cat?.color
-                        ? cat.color + '26'
-                        : 'rgba(255,255,255,0.08)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 24,
-                flexShrink: 0,
-              }}
-            >
-              {isSavingsTx
-                ? (tx.savingsGoalIcon || '🎯')
-                : isTransfer
-                  ? '🔁'
-                  : (cat?.icon ?? '❓')}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--fg)' }}>
-                {isSavingsAlloc
-                  ? `Phân bổ mục tiêu: ${tx.savingsGoalName ?? 'Kế hoạch'}`
-                  : isSavingsWithdraw
-                    ? `Rút từ mục tiêu: ${tx.savingsGoalName ?? 'Kế hoạch'}`
-                    : isTransfer
-                      ? 'Chuyển quỹ'
-                      : cat
-                        ? getCategoryFullName(cat, cats)
-                        : 'Không có nhóm'}
-              </div>
-              {tx.note && (
-                <div className="mut" style={{ fontSize: 14, marginTop: 2 }}>
-                  {tx.note}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Số tiền lớn */}
-          <div
-            style={{
-              fontSize: 32,
-              fontWeight: 800,
-              letterSpacing: -0.5,
-              color: amountColor,
-              marginBottom: 16,
-              lineHeight: 1.2,
-            }}
-          >
-            {amountPrefix}{money(tx.amount)}
-          </div>
-
-          {/* Đường phân cách */}
-          <div style={{ height: 1, background: 'var(--bd)', marginBottom: 14 }} />
-
-          {/* Dòng Ngày giao dịch */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '6px 0',
-              fontSize: 15,
-            }}
-          >
-            <span style={{ fontSize: 18, width: 22, textAlign: 'center' }}>📅</span>
-            <span>{[formattedDate, txTimeLabel(tx)].filter(Boolean).join(' · ')}</span>
-          </div>
-
-          {/* Dòng Quỹ / Ví */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '6px 0',
-              fontSize: 15,
-            }}
-          >
-            <span style={{ fontSize: 18, width: 22, textAlign: 'center' }}>👛</span>
-            <span>
-              {isSavingsAlloc ? (
-                <>
-                  <b>{fromFund?.name ?? 'Ví Tiết Kiệm'}</b> ➔ <b>🎯 {tx.savingsGoalName ?? 'Mục tiêu'}</b>
-                </>
-              ) : isSavingsWithdraw ? (
-                <>
-                  <b>🎯 {tx.savingsGoalName ?? 'Mục tiêu'}</b> ➔ <b>{fromFund?.name ?? 'Ví Tiết Kiệm'}</b>
-                </>
-              ) : isTransfer ? (
-                <>
-                  <b>{fromFund?.name ?? 'Ví nguồn'}</b> ➔ <b>{toFund?.name ?? 'Ví đích'}</b>
-                </>
-              ) : (
-                <span>{fromFund?.name ?? 'Chưa chọn ví'}</span>
-              )}
+        <div className="card dl-rows">
+          <div className="dl-row">
+            <span className="lb">Ngày</span>
+            <span className="vl">
+              {formattedDate}
+              {txTimeLabel(tx) && <small>{txTimeLabel(tx)}</small>}
             </span>
           </div>
-
-          {/* Thông tin trả góp thẻ tín dụng (nếu đã chuyển đổi) */}
-          {instStatus && (
-            <div
-              style={{
-                marginTop: 12,
-                padding: '10px 12px',
-                borderRadius: 12,
-                border: '1px solid color-mix(in srgb, var(--acc) 35%, var(--bd))',
-                background: 'color-mix(in srgb, var(--acc) 8%, transparent)',
-                fontSize: 13,
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <b style={{ color: 'var(--acc)' }}>
-                  📅 Trả góp {instStatus.termMonths} tháng ({money(instStatus.monthlyAmount)}/kỳ)
-                </b>
-                <span className="pill-tag" style={{ fontSize: 12 }}>
-                  Đã trả {instStatus.paidCycles}/{instStatus.termMonths} kỳ
-                </span>
-              </div>
-              <div className="mut" style={{ marginTop: 4, fontSize: 12 }}>
-                Chuyển đổi ngày: <b>{fmtDmy(instStatus.startDate)}</b> · Bắt đầu sao kê:{' '}
-                <b>{fmtDmy(instStatus.firstStatementDate)}</b>
-              </div>
-              <div className="mut" style={{ marginTop: 2, fontSize: 12 }}>
-                Còn lại: <b className="exp">{instStatus.remainingCycles} kỳ ({money(instStatus.remainingBalance)})</b> · Hoàn tất:{' '}
-                <b>{fmtDmy(instStatus.finalDueDate)}</b>
-              </div>
+          <div className="dl-row">
+            <span className="lb">{isTransfer ? 'Từ' : 'Ví'}</span>
+            <span className="vl">
+              {isSavingsWithdraw ? `🎯 ${tx.savingsGoalName ?? 'Mục tiêu'}` : fromFund ? `${fromFund.icon} ${fromFund.name}` : 'Chưa chọn ví'}
+            </span>
+          </div>
+          {isTransfer && (
+            <div className="dl-row">
+              <span className="lb">Đến</span>
+              <span className="vl">
+                {isSavingsAlloc
+                  ? `🎯 ${tx.savingsGoalName ?? 'Mục tiêu'}`
+                  : isSavingsWithdraw
+                    ? (fromFund?.name ?? 'Ví Tiết Kiệm')
+                    : toFund
+                      ? `${toFund.icon} ${toFund.name}`
+                      : 'Ví đích'}
+              </span>
             </div>
           )}
-
-          {/* Huy hiệu ghi chú (nếu có) */}
-          {(tx.excludeFromReport || tx.recurringId) && (
-            <div
-              style={{
-                display: 'flex',
-                gap: 8,
-                marginTop: 10,
-                paddingTop: 10,
-                borderTop: '1px dashed var(--bd)',
-                flexWrap: 'wrap',
-              }}
-            >
-              {tx.excludeFromReport && (
-                <span className="pill-tag" style={{ color: 'var(--mut)', borderColor: 'var(--bd)' }}>
-                  🚫 Không tính vào báo cáo
-                </span>
-              )}
-              {tx.recurringId && (
-                <span className="pill-tag" style={{ color: 'var(--acc)', borderColor: 'var(--acc)' }}>
-                  🔄 Hóa đơn định kỳ
-                </span>
-              )}
+          {tx.note && (
+            <div className="dl-row">
+              <span className="lb">Ghi chú</span>
+              <span className="vl">{tx.note}</span>
+            </div>
+          )}
+          {tx.excludeFromReport && (
+            <div className="dl-row">
+              <span className="lb">Báo cáo</span>
+              <span className="vl">Không tính vào</span>
+            </div>
+          )}
+          {tx.recurringId && (
+            <div className="dl-row">
+              <span className="lb">Nguồn</span>
+              <span className="vl">Khoản định kỳ</span>
             </div>
           )}
         </div>
 
-        {/* Thẻ 2: Các thao tác liên quan */}
-        <div
-          className="card"
-          style={{
-            padding: 0,
-            borderRadius: 18,
-            overflow: 'hidden',
-            background: 'var(--card)',
-            border: '1px solid var(--bd)',
-          }}
-        >
-          {isCreditExpense && (
-            <>
-              <button
-                type="button"
-                onClick={() => setShowInstallmentModal(true)}
-                style={{
-                  width: '100%',
-                  padding: '15px 18px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  background: 'transparent',
-                  border: 0,
-                  color: 'var(--acc)',
-                  fontSize: 15,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'background 0.15s ease',
-                }}
-                className="detail-action-btn"
-              >
-                <span>🔄</span>
-                <span>
+        {isCreditExpense && (
+          <div className="card dl-rows">
+            <button type="button" className="dl-row" onClick={() => setShowInstallmentModal(true)}>
+              <span className="vl l">
+                {instStatus ? `Trả góp ${instStatus.termMonths} tháng` : 'Chuyển sang trả góp'}
+                <small>
                   {instStatus
-                    ? `Tuỳ chỉnh trả góp (${instStatus.termMonths} tháng · còn ${instStatus.remainingCycles} kỳ)`
-                    : 'Chuyển đổi trả góp (3 / 6 / 12 / 24 tháng)'}
+                    ? `${money(instStatus.monthlyAmount)}/kỳ, đã trả ${instStatus.paidCycles}/${instStatus.termMonths} kỳ`
+                    : '3, 6, 12 hoặc 24 tháng'}
+                </small>
+              </span>
+              <ChevronRight size={20} aria-hidden />
+            </button>
+            {instStatus && (
+              <div className="dl-row">
+                <span className="lb">Còn lại</span>
+                <span className="vl">
+                  {money(instStatus.remainingBalance)}
+                  <small>kỳ cuối {fmtDmy(instStatus.finalDueDate)}</small>
                 </span>
-              </button>
-              <div style={{ height: 1, background: 'var(--bd)' }} />
-            </>
-          )}
+              </div>
+            )}
+          </div>
+        )}
 
-          {/* Sao chép giao dịch */}
-          <button
-            type="button"
-            onClick={handleDuplicate}
-            style={{
-              width: '100%',
-              padding: '15px 18px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              background: 'transparent',
-              border: 0,
-              color: 'var(--acc)',
-              fontSize: 15,
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'background 0.15s ease',
-            }}
-            className="detail-action-btn"
-          >
-            <span>📄</span>
-            <span>Sao chép giao dịch</span>
+        <div className="dl-quick" style={{ marginBottom: 0 }}>
+          <button type="button" className="btn" onClick={handleDuplicate}>
+            <Copy size={20} aria-hidden /> Sao chép
           </button>
-
-          <div style={{ height: 1, background: 'var(--bd)' }} />
-
-          {/* Xóa giao dịch */}
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={deleting}
-            style={{
-              width: '100%',
-              padding: '15px 18px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              background: 'transparent',
-              border: 0,
-              color: 'var(--exp)',
-              fontSize: 15,
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'background 0.15s ease',
-            }}
-            className="detail-action-btn"
-          >
-            <span>🗑️</span>
-            <span>{deleting ? 'Đang xóa...' : 'Xóa giao dịch'}</span>
+          <button type="button" className="btn dng" onClick={handleDelete} disabled={deleting}>
+            <Trash2 size={20} aria-hidden /> {deleting ? 'Đang xoá…' : 'Xoá'}
           </button>
         </div>
 
