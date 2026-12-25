@@ -4,6 +4,11 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.25.1] – 2026-12-25
+### 🎨 Dải điều hướng Android theo giao diện tối
+- App cài bằng Chrome: dải dưới đáy màu đen thay vì xanh lá.
+- Samsung Internet: báo cho trình duyệt giao diện app đang dùng để dải dưới đáy có thể đổi theo (đang chờ thử trên máy thật).
+
 ## [v2.25.0] – 2026-12-25
 ### 🎨 Mọi hộp thoại theo kiểu mới
 - **Hộp thoại nhập**: chỉnh số dư, chuyển tiền, nhóm giao dịch, ngân sách, khoản định kỳ, tạo/sửa kế hoạch tiết kiệm, thêm – rút tiền mục tiêu, nạp tiết kiệm, chuyển trả góp, đăng nhập: số tiền ở thẻ lớn phía trên, thông tin thành từng dòng, nút Lưu bám đáy.

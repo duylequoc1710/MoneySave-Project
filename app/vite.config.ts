@@ -71,7 +71,8 @@ export default defineConfig({
         name: 'MoneySave',
         short_name: 'MoneySave',
         description: 'Ứng dụng quản lý tài chính cá nhân Offline-first',
-        theme_color: '#0b9e63',
+        // Chrome Android tô dải điều hướng dưới đáy bằng màu này; thanh trạng thái trên cùng theo <meta name="theme-color">
+        theme_color: '#000000',
         background_color: '#000000',
         display: 'standalone',
         start_url: '/',
