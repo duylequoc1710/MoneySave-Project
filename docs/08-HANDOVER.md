@@ -48,6 +48,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - **[UI] PO không duyệt làm lại giao diện (23/12/2026):** bỏ cả hai hướng A/B, giữ giao diện hiện tại (trừ trang Báo cáo, PO duyệt làm mới 25/12); chỉ làm các thay đổi nhỏ do PO đề xuất. Không tự đề xuất lại kế hoạch lớn.
 - **[v2.19.0] Lịch chi tiêu, nhắc sao lưu Drive đa thiết bị, lỗi hiển thị:** đã merge 25/12, chờ PO thử hai thiết bị thật (T-43…T-45). Trang Báo cáo mới: PO duyệt bản dựng 25/12, yêu cầu lịch trên "Tiền đi đâu?" và pha nét riêng.
 - **[v2.20.0] "Còn tiêu được":** PO chốt 25/12 thay cho "Tổng số dư chỉ đến hôm nay" (sợ cảm giác dư dả khi còn nợ thẻ); trả góp chỉ trừ kỳ tới. `computeTotalBalance` vẫn dùng ở ô chọn ví ("Tổng cộng"). v2.20.1 trừ cả tiền đã dành cho mục tiêu tiết kiệm (PO chốt). Chờ PO đối chiếu số thật.
+- **[v2.21.0] Tổng quan mới theo kiểu trang Báo cáo:** đã làm xong trên nhánh `claude/friendly-edison-32j1cy` (PR #13, nháp), chờ PO thử bản xem thử Vercel rồi mới merge. Bản xem thử tự nạp dữ liệu mẫu, chặn tài khoản thật (`previewDemo.ts`).
 - Backlog: đính kèm ảnh hoá đơn, đa tiền tệ, khoá PIN/WebAuthn.
 
 ## 7. Cách làm việc với PO
