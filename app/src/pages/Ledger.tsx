@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import EmptyState from '../components/EmptyState'
-import { CalendarDays, ChevronLeft, ChevronRight, ReceiptText, Search, X } from 'lucide-react'
+import { CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight, ReceiptText, Search, X } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addMonths, endOfMonth, format, parseISO, startOfMonth } from 'date-fns'
 import { vi } from 'date-fns/locale'
@@ -362,20 +362,12 @@ export default function Ledger() {
           >
             <span className={netChange > 0 ? 'inc' : netChange < 0 ? 'exp' : ''}>{moneySigned(netChange)}</span>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '14px 20px', marginTop: 10 }}>
-            <button
-              className="link-green"
-              style={{ background: 'none', border: 0, fontSize: 15, fontWeight: 500 }}
-              onClick={() => setShowReport(true)}
-            >
-              Xem báo cáo cho giai đoạn này
+          <div className="ledger-actions">
+            <button type="button" className="btn" onClick={() => setShowReport(true)}>
+              <ChartNoAxesColumn size={18} aria-hidden /> Xem báo cáo
             </button>
-            <button
-              className="link-green"
-              style={{ background: 'none', border: 0, fontSize: 15, fontWeight: 500 }}
-              onClick={() => setShowCalendar(true)}
-            >
-              <CalendarDays size="1.1em" aria-hidden style={{ verticalAlign: '-0.15em' }} /> Lịch chi tiêu
+            <button type="button" className="btn" onClick={() => setShowCalendar(true)}>
+              <CalendarDays size={18} aria-hidden /> Lịch chi tiêu
             </button>
           </div>
         </div>

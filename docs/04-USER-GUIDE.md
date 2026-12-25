@@ -72,7 +72,7 @@ Tính năng phân cấp danh mục chi tiêu chuẩn phương pháp quản lý n
     * **Nút "Sửa":** Nằm ở góc trên bên phải, chỉ khi bạn bấm vào nút này thì form chỉnh sửa mới mở ra.
 * **Lọc thời gian linh hoạt (`📅`):** Lọc theo khoảng ngày cụ thể (Từ ngày - Đến ngày), Tháng/Năm, hoặc các mốc nhanh: *Hôm nay, Tuần này, Quý này, Năm nay, Tất cả thời gian*.
 * **Bộ chọn Ví (`🌐 Tổng cộng ▾`):** Bấm để mở bảng chọn nhanh ví theo từng nhóm hoặc xem tổng hợp toàn bộ tài sản.
-* **Xem báo cáo cho giai đoạn này:**
+* **Xem báo cáo:**
   * **Thu nhập ròng:** Thể hiện tổng thu, tổng chi và mức thặng dư/thâm hụt.
   * **Báo cáo theo nhóm:** 2 biểu đồ Donut trực quan đặt cạnh nhau cho Khoản thu và Khoản chi.
   * **Chi tiết & Xu hướng:** Xem phân bổ tỷ lệ phần trăm theo từng nhóm hoặc biểu đồ cột xu hướng chi tiêu theo từng tuần trong tháng kèm đường so sánh trung bình 3 tháng trước.

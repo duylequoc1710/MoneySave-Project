@@ -11,7 +11,7 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 - **Tiền đi đâu?** thay hai biểu đồ tròn ở trang chính: thanh theo màu nhóm, vạch **mức thường** = trung bình các tháng có dữ liệu trong 3 tháng trước. Bấm nhóm → mở chi tiết nhóm đó. Ba trang chi tiết giữ nguyên.
 
 ### 📅 Lịch chi tiêu
-- Sổ giao dịch: nút **Lịch chi tiêu** cạnh "Xem báo cáo cho giai đoạn này". Lịch tháng, mỗi ngày ghi chênh lệch tiền vào − tiền ra (+ xanh, − đỏ), đầu lịch có tổng vào/ra/chênh lệch của tháng. Bấm một ngày → xem các giao dịch ngày đó. Số liệu lọc giống Báo cáo giai đoạn (không tính chuyển quỹ).
+- Sổ giao dịch: nút **Lịch chi tiêu** cạnh nút **Xem báo cáo** (tên cũ "Xem báo cáo cho giai đoạn này"). Lịch tháng, mỗi ngày ghi chênh lệch tiền vào − tiền ra (+ xanh, − đỏ), đầu lịch có tổng vào/ra/chênh lệch của tháng. Bấm một ngày → xem các giao dịch ngày đó. Số liệu lọc giống Báo cáo giai đoạn (không tính chuyển quỹ).
 
 ### ☁️ Sao lưu Google Drive khi dùng nhiều thiết bị
 - Thiết bị A đã sao lưu thì thiết bị B (cùng tài khoản MoneySave) **không nhắc lại**. Chỉ nhắc khi quá 24 giờ **và** dữ liệu đã đổi kể từ bản gần nhất.
