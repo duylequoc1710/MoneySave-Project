@@ -4,6 +4,16 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.21.0] – 2026-12-25
+### 🐷 Trang Tổng quan mới (theo kiểu trang Báo cáo)
+- **Còn tiêu được** thành thẻ lớn có thanh heo đất: phần xám là tiền cần giữ lại, phần xanh là tiền còn tiêu được. Bấm vào vẫn mở bảng trừ.
+- **Tháng này** gộp "Smart Insights" và "Báo cáo tháng này": đã chi, tiền vào, vạch mức thường, biểu đồ luỹ kế, một dòng nhận định. Bỏ biểu đồ cột so tuần/tháng trước.
+- Chi nhiều nhất có thanh theo màu nhóm. Mỗi thẻ tín dụng một dòng; nút **Tất toán** chỉ hiện ở thẻ sắp đến hạn, thẻ khác trả trong trang chi tiết.
+- Không đổi cách tính tiền, không đổi schema.
+- Bản xem thử theo nhánh trên Vercel tự nạp dữ liệu mẫu và chặn kết nối tài khoản thật (`previewDemo.ts`). App chính không chạy phần này.
+
+---
+
 ## [v2.20.1] – 2026-12-25
 ### 🐷 "Còn tiêu được" trừ cả tiền đã dành tiết kiệm
 - Bảng trừ thêm dòng **Đã dành tiết kiệm** = tiền đã phân bổ cho các mục tiêu, nằm trong ví tính vào tổng. Ví tiết kiệm "Không tính vào tổng" vốn chưa được cộng nên không trừ. Không trừ quá số tiền ví đang có.
