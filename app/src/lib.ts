@@ -1226,3 +1226,54 @@ export function txTimeLabel(t: Pick<Tx, 'date' | 'createdAt' | 'recurringId' | '
   const d = new Date(t.createdAt)
   return ymd(d) === t.date ? format(d, 'HH:mm') : `nhập ${fmtDmy(ymd(d))}`
 }
+
+export interface Spendable {
+  /** Tiền ví "Tính vào tổng" (không gồm thẻ), chỉ tính giao dịch đến hôm nay */
+  inWallet: number
+  cardDebt: number
+  scheduled: number
+  recurring: number
+  /** Nợ góp của các kỳ sau kỳ tới: chỉ để nhắc, KHÔNG trừ vào free */
+  laterInstallments: number
+  free: number
+}
+
+/**
+ * "Còn tiêu được" = tiền trong ví − mọi khoản phải trả đã biết. Trừ sớm, cộng muộn: thu/hoàn tiền/chuyển vào
+ * ngày tương lai chưa được cộng. Nợ mọi thẻ đều trừ (kể cả thẻ "Không tính vào tổng"); trả góp chỉ trừ kỳ tới.
+ * `recurring`: các lần phát sinh định kỳ sắp tới (upcomingRecurringTxs) chưa có trong `txs`.
+ */
+export function computeSpendable(funds: Fund[], txs: Tx[], recurring: Tx[], refDate: Date = new Date()): Spendable {
+  const today = ymd(refDate)
+  const cards = new Map(funds.filter(f => f.kind === 'credit').map(f => [f.id!, f]))
+  const wallets = getIncludedFunds(funds).filter(f => f.kind !== 'credit')
+  const walletIds = new Set(wallets.map(f => f.id!))
+  const past = txs.filter(t => t.date <= today)
+  const balanceNow = (f: Fund) => f.initialBalance + past.reduce((s, t) => s + effectOn(t, f.id!), 0)
+
+  let laterInstallments = 0
+  // Phần gốc của các kỳ góp sau kỳ tới: nằm trong nợ thẻ nhưng chưa phải để dành ngay
+  const deferred = (t: Tx) => {
+    const st = t.type === 'expense' && t.installment ? computeInstallmentStatus(t, cards.get(t.fundId), refDate) : null
+    if (!st || st.isCompleted || !st.totalAmountWithFee) return 0
+    const current = st.schedule[st.paidCycles].amount
+    laterInstallments += st.remainingBalance - current
+    return Math.max(0, Math.round((t.amount * st.remainingBalance) / st.totalAmountWithFee) - current)
+  }
+  // Tiền sẽ rời khỏi ví/thẻ. Trả nợ thẻ bỏ qua (đã nằm trong nợ thẻ), chuyển giữa các ví trong tổng cũng bỏ qua.
+  const outflow = (t: Tx) => {
+    if (cards.has(t.fundId)) return t.type === 'expense' ? -effectOn(t, t.fundId) - deferred(t) : 0
+    if (!walletIds.has(t.fundId)) return 0
+    if (t.type === 'transfer' && t.toFundId != null && (cards.has(t.toFundId) || walletIds.has(t.toFundId))) return 0
+    return Math.max(0, -effectOn(t, t.fundId))
+  }
+
+  const inWallet = wallets.reduce((s, f) => s + balanceNow(f), 0)
+  const cardDebt = [...cards.values()].reduce((sum, f) => {
+    const later = past.filter(t => t.fundId === f.id).reduce((s, t) => s + deferred(t), 0)
+    return sum + Math.max(0, -balanceNow(f) - later)
+  }, 0)
+  const scheduled = txs.filter(t => t.date > today).reduce((s, t) => s + outflow(t), 0)
+  const recurringOut = recurring.reduce((s, t) => s + outflow(t), 0)
+  return { inWallet, cardDebt, scheduled, recurring: recurringOut, laterInstallments, free: inWallet - cardDebt - scheduled - recurringOut }
+}

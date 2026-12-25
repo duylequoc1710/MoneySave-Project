@@ -16,11 +16,11 @@ import {
   YAxis,
 } from 'recharts'
 import { addDays, addMonths, endOfMonth, format, getDaysInMonth, startOfMonth, startOfWeek } from 'date-fns'
-import { db, type Budget, type Category, type Fund, type SavingsGoal, type Tx } from '../db'
+import { db, upcomingRecurringTxs, type Budget, type Category, type Fund, type SavingsGoal, type Tx } from '../db'
 import {
   analyzeCreditFund,
   analyzeSavingsGoal,
-  computeTotalBalance,
+  computeSpendable,
   effectOn,
   filterReportableTxs,
   fmtDmy,
@@ -38,6 +38,7 @@ import {
 import TxForm, { type TxFormDraft } from '../components/TxForm'
 import TxDetailModal from '../components/TxDetailModal'
 import PeriodReport from '../components/PeriodReport'
+import SpendableModal from '../components/SpendableModal'
 import SmartInsightsModal from '../components/SmartInsightsModal'
 import CreditCardDetailModal from '../components/CreditCardDetailModal'
 import SavingsGoalsModal from '../components/SavingsGoalsModal'
@@ -56,6 +57,7 @@ const NO_GOALS: SavingsGoal[] = []
 export default function Overview() {
   const nav = useNavigate()
   const [hideBalance, setHideBalance] = useState(false)
+  const [showSpendable, setShowSpendable] = useState(false)
   const [reportSlide, setReportSlide] = useState<0 | 1>(0) // 0: Báo cáo xu hướng, 1: Báo cáo chi tiêu
   const [insightIdx, setInsightIdx] = useState(0)
   const [showInsightsModal, setShowInsightsModal] = useState(false)
@@ -115,10 +117,14 @@ export default function Overview() {
   const cMap = useMemo(() => new Map(cats.map(c => [c.id!, c])), [cats])
   const fMap = useMemo(() => new Map(funds.map(f => [f.id!, f])), [funds])
 
-  const balanceOf = (f: Fund) => f.initialBalance + txs.reduce((a, t) => a + effectOn(t, f.id!), 0)
+  const balanceOf = (f: Fund, list = txs) => f.initialBalance + list.reduce((a, t) => a + effectOn(t, f.id!), 0)
+  const txsToToday = useMemo(() => txs.filter(t => t.date <= ymd(today)), [txs, today])
   // Chỉ các ví "Tính vào tổng" (!excludeFromTotal) mới được đưa vào Tổng số dư & Báo cáo tổng hợp
   const includedFunds = useMemo(() => getIncludedFunds(funds, 0).filter(f => !f.archived), [funds])
-  const totalBalance = useMemo(() => computeTotalBalance(funds, txs, 0), [funds, txs])
+  const spendable = useMemo(
+    () => computeSpendable(funds, txs, upcomingRecurringTxs(recurrings, funds, txs, ymd(today), ymd(endOfMonth(today))), today),
+    [funds, txs, recurrings, today],
+  )
   const reportableTxs = useMemo(() => filterReportableTxs(txs, funds, 0), [txs, funds])
 
   const thisMonthKey = monthKey(today)
@@ -339,8 +345,10 @@ export default function Overview() {
       {/* 1. Header Tổng số dư kiểu MoneySave */}
       <div className="ml-balance-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="ml-total-num">{hideBalance ? '•••••••• ₫' : money(totalBalance)}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span className={`ml-total-num ${spendable.free < 0 ? 'exp' : ''}`}>
+              {hideBalance ? '•••••••• ₫' : money(spendable.free)}
+            </span>
             <button
               className="icon-btn"
               onClick={() => setHideBalance(v => !v)}
@@ -350,9 +358,12 @@ export default function Overview() {
               {hideBalance ? <EyeOff size={22} /> : <Eye size={22} />}
             </button>
           </div>
-          <div className="mut" style={{ fontSize: 13 }}>
-            Tổng số dư <span style={{ opacity: 0.6 }}>ⓘ</span>
-          </div>
+          <button type="button" className="spendable-btn" onClick={() => setShowSpendable(true)}>
+            <b>
+              Còn tiêu được <ChevronRight size={14} aria-hidden />
+            </b>
+            <span className="mut">Đang có trong ví: {hideBalance ? '•••••• ₫' : money(spendable.inWallet)}</span>
+          </button>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button
@@ -392,9 +403,10 @@ export default function Overview() {
           </div>
         )}
         {cashFunds.map(f => {
-          const bal = balanceOf(f)
+          const bal = balanceOf(f, txsToToday)
+          const planned = balanceOf(f)
           return (
-            <div className="row" key={f.id} onClick={() => nav('/accounts')} style={{ cursor: 'pointer' }}>
+            <div className="row" key={f.id} onClick={() => nav('/accounts')} style={{ cursor: 'pointer', flexWrap: 'wrap' }}>
               <div className="ico" style={{ background: f.color + '28' }}>
                 {f.icon}
               </div>
@@ -404,6 +416,11 @@ export default function Overview() {
               <div style={{ textAlign: 'right' }}>
                 <b className={bal < 0 ? 'exp' : ''}>{hideBalance ? '•••••• ₫' : money(bal)}</b>
               </div>
+              {planned !== bal && !hideBalance && (
+                <small className="mut" style={{ flexBasis: '100%', textAlign: 'right', fontSize: 13 }}>
+                  Gồm khoản ghi trước: {money(planned)}
+                </small>
+              )}
             </div>
           )
         })}
@@ -1265,6 +1282,7 @@ export default function Overview() {
           onOpenSavingsGoals={() => setShowSavingsModal(true)}
         />
       )}
+      {showSpendable && <SpendableModal data={spendable} hidden={hideBalance} onClose={() => setShowSpendable(false)} />}
     </>
   )
 }

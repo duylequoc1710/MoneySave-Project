@@ -227,6 +227,17 @@ export function computeDueDates(rec: RecurringTx, todayYmd: string, isFundArchiv
   return dates
 }
 
+/** Các lần phát sinh định kỳ sau hôm nay đến `untilYmd` mà sổ chưa ghi. Chỉ để tính trước, không lưu vào DB. */
+export function upcomingRecurringTxs(recs: RecurringTx[], funds: Fund[], txs: Tx[], todayYmd: string, untilYmd: string): Tx[] {
+  const archived = new Set(funds.filter(f => f.archived).map(f => f.id!))
+  const recorded = new Set(txs.filter(t => t.recurringId != null).map(t => `${t.recurringId}|${t.date}`))
+  return recs.flatMap(r =>
+    computeDueDates(r, untilYmd, archived.has(r.fundId) || (r.toFundId != null && archived.has(r.toFundId)))
+      .filter(date => date > todayYmd && !recorded.has(`${r.id}|${date}`))
+      .map(date => ({ type: r.type, amount: r.amount, date, fundId: r.fundId, toFundId: r.toFundId, note: r.name, createdAt: 0 })),
+  )
+}
+
 /**
  * Tính ngày phát sinh tiếp theo (> lastGeneratedDate hoặc >= startDate) để hiển thị cho người dùng
  */

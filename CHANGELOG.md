@@ -4,6 +4,15 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.20.0] – 2026-12-25
+### 💰 Tổng quan: "Còn tiêu được" thay "Tổng số dư"
+- Con số to nhất = tiền trong ví − nợ mọi thẻ tín dụng − khoản chi đã ghi trước − khoản định kỳ còn lại trong tháng; âm thì chuyển đỏ. Dưới đó là **Đang có trong ví** (đến hôm nay). Bấm vào để xem bảng trừ.
+- Trừ sớm, cộng muộn: tiền sắp nhận chỉ cộng khi đến ngày. Nợ thẻ luôn trừ, kể cả thẻ "Không tính vào tổng". Trả góp chỉ trừ kỳ tới, phần các kỳ sau ghi riêng. Lịch trả thẻ ghi trước không trừ hai lần.
+- "Ví của tôi" ở Tổng quan hiện số dư đến hôm nay, kèm dòng "Gồm khoản ghi trước" khi có. Các trang khác giữ cách tính cũ.
+- +4 test → 91/91. Không đổi schema, không sửa giao dịch.
+
+---
+
 ## [v2.19.0] – 2026-12-25
 ### 🐷 Trang Báo cáo giai đoạn mới
 - Tổng chi hiện thật to; **thanh heo đất** cho thấy tiền vào đã chi bao nhiêu %, còn giữ bao nhiêu %. Thêm trung bình mỗi ngày, ngày tiêu nhiều nhất, chọn nhanh Ngày/Tuần/Tháng/Năm/Khoảng.
