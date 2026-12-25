@@ -8,28 +8,12 @@ import { filterReportableTxs, fmtDmy, getCategoryFullName, money, monthKey, mont
  * và so với CÙNG KỲ (đến cùng ngày này của các tháng trước) thay vì nhân theo số ngày.
  */
 
-export type InsightTone = 'good' | 'warn' | 'danger' | 'info'
-
-export type InsightActionType = 'set_budget' | 'transfer_saving' | 'open_expense_report' | 'open_detail'
-
-export interface InsightCTA {
-  label: string
-  actionType: InsightActionType
-  categoryId?: number
-  suggestedLimit?: number
-  suggestedTransferAmount?: number
-}
-
 export interface HeroInsightCard {
   id: string
-  badge: string
   icon: string
-  tone: InsightTone
   title: string
-  body: string
   metricLabel: string
   metricValue: string
-  cta: InsightCTA
 }
 
 export interface CategoryRise {
@@ -42,6 +26,10 @@ export interface CategoryRise {
   risePct: number
   suggestedLimit: number
 }
+
+/** "+45%", từ 200% trở lên ghi "gấp N lần" cho dễ hiểu. */
+export const riseLabel = (r: CategoryRise) =>
+  r.risePct >= 200 ? `gấp ${Math.round(r.currentAmount / r.usualAmount)} lần` : `+${r.risePct}%`
 
 export interface WeekdayBarStat {
   dayIndex: number // 0 = T2 ... 6 = CN
@@ -81,7 +69,6 @@ export interface SmartInsightsResult {
     usualProgressPct: number // thường lệ đến hôm nay / TB tháng
     paceStatus: 'safe' | 'watch' | 'overpace'
     headline: string
-    copy: string
   }
   rises: CategoryRise[]
   net: {
@@ -101,7 +88,6 @@ export interface SmartInsightsResult {
     avgWeekendSpend: number
     weekendMultiplier: number
     peakDayLabel: string
-    copy: string
   }
   heroCards: HeroInsightCard[]
 }
@@ -200,10 +186,6 @@ export function computeSmartInsights(params: {
       : paceStatus === 'watch'
         ? 'Chi tiêu hơi cao hơn thường lệ'
         : 'Chi tiêu trong mức thường lệ'
-  const largeNote = largeThisMonth > 0 ? ` Trong đó khoản lớn (từ ${money(largeThreshold)}): ${money(largeThisMonth)}.` : ''
-  const forecastCopy = hasHistory
-    ? `Đến ${todayStr} đã chi ${money(thisMonthExpense)} (cùng kỳ các tháng trước: ${money(usualToDate)}).${largeNote} Dự kiến cả tháng ~${money(projectedMonthExpense)}, trung bình 3 tháng trước ${money(baselineExpense)}.`
-    : `Đến ${todayStr} đã chi ${money(thisMonthExpense)}.${largeNote} Nếu giữ nhịp chi hằng ngày hiện tại, cả tháng khoảng ~${money(projectedMonthExpense)} (ước tính thô vì chưa có tháng trước).`
 
   // Nhóm chi nhiều nhất tháng này
   const catSpend = new Map<number, number>()
@@ -261,10 +243,7 @@ export function computeSmartInsights(params: {
   const netSoFar = thisMonthIncome - thisMonthExpense
   const projectedNet = thisMonthIncome - projectedMonthExpense
   const suggestedSaving = thisMonthIncome > 0 && projectedNet >= 500_000 ? Math.floor(projectedNet / 100_000) * 100_000 : 0
-  const netCopy =
-    thisMonthIncome > 0
-      ? `Tháng ${monthStr}: thu ${money(thisMonthIncome)}, đã chi ${money(thisMonthExpense)}, hiện còn ${money(netSoFar)}. Nếu chi tiếp như dự báo, cuối tháng ${projectedNet >= 0 ? `còn khoảng ${money(projectedNet)}` : `thiếu khoảng ${money(-projectedNet)}`}.`
-      : `Chưa ghi thu nhập tháng ${monthStr}. Ghi khoản lương/thu nhập để xem tháng này còn dư bao nhiêu.`
+  const netCopy = `Chưa ghi thu nhập tháng ${monthStr}. Ghi khoản lương/thu nhập để xem tháng này còn dư bao nhiêu.`
 
   // Nhịp chi trong tuần: chỉ chi hằng ngày, chia đúng số lần mỗi thứ xuất hiện trong khoảng quan sát
   const startIso = hasHistory ? `${prevMonths[prevMonths.length - 1].key}-01` : `${thisKey}-01`
@@ -288,65 +267,34 @@ export function computeSmartInsights(params: {
   const weekendMultiplier = avgWeekdaySpend > 0 ? +(avgWeekendSpend / avgWeekdaySpend).toFixed(1) : 1
   const peak = weekdayStats.reduce((a, b) => (b.avgAmount > a.avgAmount ? b : a))
   const peakDayLabel = peak.avgAmount > 0 ? peak.fullLabel : '—'
-  const weeklyCopy =
-    weekendMultiplier >= 1.3
-      ? `Chi hằng ngày (không tính khoản lớn) vào T7–CN trung bình ${money(avgWeekendSpend)}/ngày, gấp ${weekendMultiplier} lần ngày thường (${money(avgWeekdaySpend)}/ngày). Ngày chi nhiều nhất: ${peakDayLabel}.`
-      : `Chi hằng ngày (không tính khoản lớn) khá đều: ngày thường ${money(avgWeekdaySpend)}/ngày, cuối tuần ${money(avgWeekendSpend)}/ngày. Ngày chi nhiều nhất: ${peakDayLabel}.`
 
   // Thẻ nhận định ở Tổng quan
   const heroCards: HeroInsightCard[] = [
     {
       id: 'forecast',
-      badge: 'Dự báo cuối tháng',
       icon: paceStatus === 'overpace' ? '🔥' : paceStatus === 'watch' ? '⏳' : '🧭',
-      tone: !hasHistory ? 'info' : paceStatus === 'overpace' ? 'danger' : paceStatus === 'watch' ? 'warn' : 'good',
       title: forecastHeadline,
-      body: forecastCopy,
       metricLabel: 'Dự kiến cả tháng',
       metricValue: `~${money(projectedMonthExpense)}`,
-      cta:
-        topCid > 0
-          ? {
-              label: topCat.currentLimit ? `🎯 Sửa hạn mức ${topCat.name}` : `🎯 Đặt hạn mức cho ${topCat.name}`,
-              actionType: 'set_budget',
-              categoryId: topCid,
-              suggestedLimit: topCat.suggestedLimit,
-            }
-          : { label: '📊 Xem báo cáo chi', actionType: 'open_expense_report' },
     },
   ]
   if (rises.length > 0) {
     const r = rises[0]
     heroCards.push({
       id: `rise-${r.categoryId}`,
-      badge: 'Tăng so với cùng kỳ',
       icon: r.categoryIcon,
-      tone: 'warn',
       title: `${r.categoryName} cao hơn thường lệ ${money(r.extraAmount)}`,
-      body: `Đến ${todayStr} đã chi ${money(r.currentAmount)} cho ${r.categoryName} (không tính khoản lớn); cùng kỳ các tháng trước trung bình ${money(r.usualAmount)}.`,
       metricLabel: 'So với cùng kỳ',
-      metricValue: `+${r.risePct}%`,
-      cta: { label: `🎯 Hạn mức ${r.categoryName}`, actionType: 'set_budget', categoryId: r.categoryId, suggestedLimit: r.suggestedLimit },
+      metricValue: riseLabel(r),
     })
   }
   if (thisMonthIncome > 0) {
     heroCards.push({
       id: 'net',
-      badge: 'Thu – chi tháng này',
       icon: projectedNet >= 0 ? '🌱' : '⚠️',
-      tone: projectedNet >= 0 ? 'good' : 'danger',
       title: projectedNet >= 0 ? `Dự kiến cuối tháng còn dư ~${money(projectedNet)}` : `Dự kiến chi vượt thu ~${money(-projectedNet)}`,
-      body: netCopy,
       metricLabel: 'Hiện còn',
       metricValue: money(netSoFar),
-      cta:
-        suggestedSaving > 0
-          ? {
-              label: `💸 Chuyển ${money(suggestedSaving)} vào ${savingFund?.name ?? 'tiết kiệm'}`,
-              actionType: 'transfer_saving',
-              suggestedTransferAmount: suggestedSaving,
-            }
-          : { label: '📊 Xem báo cáo chi', actionType: 'open_expense_report' },
     })
   }
 
@@ -371,7 +319,6 @@ export function computeSmartInsights(params: {
       usualProgressPct,
       paceStatus,
       headline: forecastHeadline,
-      copy: forecastCopy,
     },
     rises,
     net: {
@@ -385,7 +332,7 @@ export function computeSmartInsights(params: {
       savingFundName: savingFund?.name ?? 'Ví Tiết Kiệm',
       copy: netCopy,
     },
-    weekly: { weekdayStats, avgWeekdaySpend, avgWeekendSpend, weekendMultiplier, peakDayLabel, copy: weeklyCopy },
+    weekly: { weekdayStats, avgWeekdaySpend, avgWeekendSpend, weekendMultiplier, peakDayLabel },
     heroCards,
   }
 }

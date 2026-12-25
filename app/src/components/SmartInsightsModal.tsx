@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { money } from '../lib.ts'
-import type { SmartInsightsResult } from '../smartInsights.ts'
+import { riseLabel, type SmartInsightsResult } from '../smartInsights.ts'
 
 interface SmartInsightsModalProps {
   insights: SmartInsightsResult
@@ -10,20 +10,21 @@ interface SmartInsightsModalProps {
   onOpenExpenseReport: () => void
 }
 
-const statBox = (label: string, value: string, cls?: string, color?: string) => (
-  <div className="group-stat-box" style={{ cursor: 'default' }}>
-    <div>
-      <div className="mut" style={{ fontSize: 12 }}>
-        {label}
+const softBox = { padding: '12px 14px', borderRadius: 12, background: 'color-mix(in srgb, var(--fg) 5%, transparent)', fontSize: 14 }
+
+/** Bảng số liệu: mỗi ý một dòng "nhãn – số", thay cho đoạn văn dài. */
+const facts = (rows: Array<[label: string, value: string, cls?: string]>) => (
+  <div className="si-facts">
+    {rows.map(([label, value, cls]) => (
+      <div key={label}>
+        <span className="mut">{label}</span>
+        <b className={cls}>{value}</b>
       </div>
-      <b className={cls} style={{ fontSize: 17, color }}>
-        {value}
-      </b>
-    </div>
+    ))}
   </div>
 )
 
-const softBox = { padding: '12px 14px', borderRadius: 12, background: 'color-mix(in srgb, var(--fg) 5%, transparent)', fontSize: 14 }
+const shortName = (name: string) => name.split(' › ').at(-1)
 
 export default function SmartInsightsModal({
   insights,
@@ -45,9 +46,9 @@ export default function SmartInsightsModal({
             Đóng
           </button>
           <div style={{ textAlign: 'center' }}>
-            <b style={{ fontSize: 17 }}>🧠 Smart Insights</b>
+            <b style={{ fontSize: 17 }}>Smart Insights</b>
             <div className="mut" style={{ fontSize: 12 }}>
-              Tháng {insights.monthStr} · Hôm nay {insights.todayStr}
+              Đến {insights.todayStr}
             </div>
           </div>
           <button
@@ -64,149 +65,140 @@ export default function SmartInsightsModal({
         </div>
 
         {/* 1. Dự báo cuối tháng */}
-        <div className="card">
-          <div className="card-head" style={{ marginBottom: 8 }}>
-            <b>🧭 1. Dự báo cuối tháng</b>
-            <span className="pill-tag" style={{ color: paceColor, fontWeight: 700 }}>
-              {!hasHistory ? 'Chưa đủ dữ liệu' : forecast.paceStatus === 'overpace' ? 'Cao hơn thường lệ' : forecast.paceStatus === 'watch' ? 'Hơi cao' : 'Bình thường'}
-            </span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
-            {statBox(`Đã chi (${forecast.elapsedDays}/${forecast.daysInMonth} ngày)`, money(forecast.thisMonthExpense), 'exp')}
-            {statBox('Dự kiến cả tháng', `~${money(forecast.projectedMonthExpense)}`, undefined, paceColor)}
-          </div>
+        <div className="card rp-hero ov-hero" style={{ cursor: 'default' }}>
+          <small>Dự kiến chi cả tháng</small>
+          <strong>~{money(forecast.projectedMonthExpense)}</strong>
+          <b style={{ display: 'block', margin: '4px 0 14px', color: paceColor }}>{forecast.headline}</b>
           {hasHistory && (
-            <div style={{ ...softBox, marginBottom: 10 }}>
-              <div className="mut" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6, gap: 8 }}>
-                <span>
-                  Đã chi: <b style={{ color: paceColor }}>{forecast.spendProgressPct}%</b> mức TB tháng
-                </span>
-                <span>
-                  Cùng kỳ thường lệ: <b>{forecast.usualProgressPct}%</b>
-                </span>
-              </div>
-              <div className="sparkbar-track" style={{ height: 10 }}>
-                <div
-                  className="sparkbar-fill"
-                  style={{ width: `${forecast.spendProgressPct > 0 ? Math.min(100, Math.max(4, forecast.spendProgressPct)) : 0}%`, background: paceColor }}
-                />
-                <div
-                  title={`Thường lệ đến hôm nay: ${forecast.usualProgressPct}%`}
-                  style={{
-                    position: 'absolute',
-                    left: `${Math.min(98, Math.max(2, forecast.usualProgressPct))}%`,
-                    top: -3,
-                    bottom: -3,
-                    width: 3,
-                    borderRadius: 2,
-                    background: 'var(--fg)',
-                  }}
-                />
-              </div>
-              <div className="mut" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginTop: 6, gap: 8 }}>
-                <span>
-                  Chi hằng ngày: <b>{money(forecast.dailyRate)}/ngày</b>
-                </span>
-                <span>
-                  TB 3 tháng trước: <b>{money(forecast.baselineExpense)}</b>
-                </span>
-              </div>
+            <div className="ov-pace">
+              <span className="rp-track" aria-hidden>
+                <span style={{ width: `${Math.min(100, forecast.spendProgressPct)}%`, background: paceColor }} />
+                <i style={{ left: `${Math.min(99, forecast.usualProgressPct)}%` }} />
+              </span>
+              <span className="rp-line mut">
+                <small>Đã chi {forecast.spendProgressPct}%</small>
+                <small>Thường tới nay: {forecast.usualProgressPct}%</small>
+              </span>
             </div>
           )}
-          <p style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 6 }}>{forecast.copy}</p>
-          {forecast.expectedLargeRemaining > 0 && (
-            <p className="mut" style={{ fontSize: 13, lineHeight: 1.45, marginBottom: 10 }}>
-              Dự kiến đã tính thêm {money(forecast.expectedLargeRemaining)} khoản lớn thường có mỗi tháng nhưng tháng này chưa phát sinh.
-            </p>
-          )}
-          {topCat.id > 0 && (
-            <button
-              type="button"
-              className="btn primary"
-              style={{ width: '100%', justifyContent: 'center', borderRadius: 12 }}
-              onClick={() => onQuickBudget(topCat.id, topCat.suggestedLimit)}
-            >
-              🎯 {topCat.currentLimit ? 'Sửa' : 'Đặt'} hạn mức "{topCat.name}" – nhóm chi nhiều nhất ({money(topCat.amount)})
-            </button>
-          )}
+          {facts([
+            [`Đã chi (${forecast.elapsedDays}/${forecast.daysInMonth} ngày)`, money(forecast.thisMonthExpense)],
+            ...(hasHistory
+              ? ([
+                  ['Thường tới ngày này', money(forecast.usualToDate)],
+                  ['Thường cả tháng', money(forecast.baselineExpense)],
+                ] as Array<[string, string]>)
+              : []),
+            ['Chi hằng ngày', `${money(forecast.dailyRate)}/ngày`],
+            ...(forecast.largeThisMonth > 0 ? ([['Khoản lớn đã chi', money(forecast.largeThisMonth)]] as Array<[string, string]>) : []),
+            ...(forecast.expectedLargeRemaining > 0
+              ? ([['Khoản lớn có thể còn', `~${money(forecast.expectedLargeRemaining)}`]] as Array<[string, string]>)
+              : []),
+          ])}
+          <small style={{ marginTop: 8 }}>
+            Khoản lớn: từ {money(forecast.largeThreshold)}, không tính vào chi hằng ngày.
+            {!hasHistory && ' Đây là ước tính thô vì chưa có tháng trước.'}
+          </small>
         </div>
+
+        {topCat.id > 0 && (
+          <div className="card si-row">
+            <span className="ico round" style={{ background: topCat.color + '28' }}>{topCat.icon}</span>
+            <span className="rp-cat-body" style={{ gap: 0 }}>
+              <small className="mut rp-name">Chi nhiều nhất · {topCat.pctOfMonth}%</small>
+              <b className="rp-name">{shortName(topCat.name)}</b>
+              <span style={{ whiteSpace: 'nowrap' }}>{money(topCat.amount)}</span>
+            </span>
+            <button type="button" className="btn" onClick={() => onQuickBudget(topCat.id, topCat.suggestedLimit)}>
+              Hạn mức
+            </button>
+          </div>
+        )}
 
         {/* 2. Nhóm chi tăng so với cùng kỳ */}
-        <div className="card">
-          <div className="card-head" style={{ marginBottom: 8 }}>
-            <b>📈 2. Nhóm chi tăng so với cùng kỳ</b>
-          </div>
-          <p className="mut" style={{ fontSize: 13, marginBottom: 12, lineHeight: 1.45 }}>
-            So chi hằng ngày (không tính khoản từ {money(forecast.largeThreshold)}) từ đầu tháng đến hôm nay với cùng kỳ các tháng trước.
-          </p>
-          {rises.map(r => (
-            <div key={r.categoryId} style={{ border: '1px solid var(--bd)', borderRadius: 14, padding: '12px 14px', marginBottom: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <b>
-                  {r.categoryIcon} {r.categoryName}
-                </b>
-                <span className="pill-tag" style={{ color: 'var(--warn)', fontWeight: 700 }}>
-                  +{r.risePct}%
-                </span>
-              </div>
-              <div className="mut" style={{ fontSize: 13, lineHeight: 1.45, marginBottom: 10 }}>
-                Đã chi {money(r.currentAmount)} · cùng kỳ thường lệ {money(r.usualAmount)} · cao hơn {money(r.extraAmount)}
-              </div>
-              <button
-                type="button"
-                className="btn"
-                style={{ width: '100%', justifyContent: 'center', fontSize: 14, borderRadius: 10 }}
-                onClick={() => onQuickBudget(r.categoryId, r.suggestedLimit)}
-              >
-                🎯 Hạn mức tháng cho {r.categoryName}
+        <div className="rp-head">
+          <b>Nhóm chi tăng</b>
+          <small className="mut" style={{ fontSize: 13 }}>so với cùng kỳ</small>
+        </div>
+        {rises.map(r => (
+          <div className="card" key={r.categoryId}>
+            <div className="si-row" style={{ marginBottom: 12 }}>
+              <span className="ico round" style={{ background: 'color-mix(in srgb, var(--warn) 16%, transparent)' }}>{r.categoryIcon}</span>
+              <span className="rp-cat-body" style={{ gap: 0 }}>
+                <b className="rp-name">{shortName(r.categoryName)}</b>
+                <small style={{ color: 'var(--warn)' }}>
+                  {riseLabel(r)} thường lệ
+                </small>
+              </span>
+              <button type="button" className="btn" onClick={() => onQuickBudget(r.categoryId, r.suggestedLimit)}>
+                Hạn mức
               </button>
             </div>
-          ))}
-          {rises.length === 0 && (
-            <div style={softBox}>
-              {!hasHistory
-                ? 'Cần ít nhất 1 tháng dữ liệu trước để so sánh.'
-                : forecast.elapsedDays < 5
-                  ? 'Từ ngày 05 trở đi sẽ so sánh (đầu tháng ít dữ liệu, dễ báo sai).'
-                  : '✅ Không có nhóm nào chi cao bất thường so với cùng kỳ.'}
-            </div>
-          )}
-        </div>
+            {(
+              [
+                ['Tháng này', r.currentAmount, 'var(--warn)'],
+                ['Thường lệ', r.usualAmount, 'var(--mut)'],
+              ] as const
+            ).map(([label, amount, color]) => (
+              <div key={label} style={{ marginTop: 8 }}>
+                <div className="rp-line" style={{ fontSize: 14, marginBottom: 4 }}>
+                  <span className="mut">{label}</span>
+                  <b>{money(amount)}</b>
+                </div>
+                <span className="rp-track" aria-hidden>
+                  <span style={{ width: `${Math.max(2, (amount / r.currentAmount) * 100)}%`, background: color }} />
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+        {rises.length === 0 && (
+          <div className="card" style={{ fontSize: 14 }}>
+            {!hasHistory
+              ? 'Cần ít nhất 1 tháng dữ liệu trước để so sánh.'
+              : forecast.elapsedDays < 5
+                ? 'Từ ngày 05 trở đi sẽ so sánh (đầu tháng ít dữ liệu, dễ báo sai).'
+                : 'Không có nhóm nào chi cao bất thường.'}
+          </div>
+        )}
 
         {/* 3. Thu – chi tháng này */}
+        <div className="rp-head">
+          <b>Thu chi tháng này</b>
+        </div>
         <div className="card">
-          <div className="card-head" style={{ marginBottom: 8 }}>
-            <b>🌱 3. Thu – chi tháng này</b>
-          </div>
-          {net.hasIncome && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
-              {statBox('Hiện còn', money(net.netSoFar), net.netSoFar >= 0 ? 'inc' : 'exp')}
-              {statBox('Dự kiến cuối tháng', money(net.projectedNet), net.projectedNet >= 0 ? 'inc' : 'exp')}
-            </div>
-          )}
-          <p style={{ fontSize: 14, lineHeight: 1.5, marginBottom: net.suggestedSaving > 0 ? 12 : 0 }}>{net.copy}</p>
+          {net.hasIncome
+            ? facts([
+                ['Tiền vào', money(net.income), 'inc'],
+                ['Đã chi', money(net.expense)],
+                ['Hiện còn', money(net.netSoFar), net.netSoFar >= 0 ? '' : 'exp'],
+                [net.projectedNet >= 0 ? 'Dự kiến dư' : 'Dự kiến thiếu', `~${money(Math.abs(net.projectedNet))}`, net.projectedNet >= 0 ? 'inc' : 'exp'],
+              ])
+            : <div style={softBox}>{net.copy}</div>}
           {net.suggestedSaving > 0 && (
             <button
               type="button"
-              className="btn primary"
-              style={{ width: '100%', justifyContent: 'center', borderRadius: 12 }}
+              className="btn pri"
+              style={{ width: '100%', marginTop: 12 }}
               onClick={() => {
                 onClose()
                 onQuickTransferSaving(net.suggestedSaving)
               }}
             >
-              💸 Chuyển {money(net.suggestedSaving)} vào {net.savingFundName}
+              Chuyển {money(net.suggestedSaving)} vào {net.savingFundName}
             </button>
           )}
         </div>
 
         {/* 4. Nhịp chi trong tuần */}
+        <div className="rp-head">
+          <b>Nhịp chi trong tuần</b>
+          <small className="mut" style={{ fontSize: 13 }}>trừ khoản lớn</small>
+        </div>
         <div className="card">
-          <div className="card-head" style={{ marginBottom: 8 }}>
-            <b>📅 4. Nhịp chi trong tuần</b>
-            <span className="pill-tag">Nhiều nhất: {weekly.peakDayLabel}</span>
-          </div>
-          <p style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 12 }}>{weekly.copy}</p>
+          <b style={{ display: 'block', marginBottom: 12 }}>
+            {weekly.weekendMultiplier >= 1.3 ? `Cuối tuần chi gấp ${weekly.weekendMultiplier} lần ngày thường` : 'Chi khá đều giữa ngày thường và cuối tuần'}
+          </b>
           <div
             style={{
               display: 'grid',
@@ -238,6 +230,11 @@ export default function SmartInsightsModal({
               </div>
             ))}
           </div>
+          {facts([
+            ['Ngày thường', `${money(weekly.avgWeekdaySpend)}/ngày`],
+            ['Cuối tuần', `${money(weekly.avgWeekendSpend)}/ngày`],
+            ['Chi nhiều nhất', weekly.peakDayLabel],
+          ])}
         </div>
       </div>
     </div>,

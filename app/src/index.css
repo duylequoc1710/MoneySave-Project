@@ -1449,6 +1449,35 @@ h2 {
 .ov-row + .ov-row {
   border-top: 1px solid var(--bd);
 }
+.si-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 14px;
+}
+.si-facts > div + div {
+  border-top: 1px solid var(--bd);
+}
+.si-facts b {
+  white-space: nowrap;
+}
+.si-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.si-row .rp-name {
+  white-space: nowrap;
+}
+.si-row small {
+  font-size: 13px;
+}
+.si-row .btn {
+  flex: none;
+  white-space: nowrap;
+}
 .ov-due {
   display: flex;
   align-items: center;

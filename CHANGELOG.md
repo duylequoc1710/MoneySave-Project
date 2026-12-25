@@ -9,6 +9,7 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 - **Còn tiêu được** thành thẻ lớn có thanh heo đất: phần xám là tiền cần giữ lại, phần xanh là tiền còn tiêu được. Bấm vào vẫn mở bảng trừ.
 - **Tháng này** gộp "Smart Insights" và "Báo cáo tháng này": đã chi, tiền vào, vạch mức thường, biểu đồ luỹ kế, một dòng nhận định. Bỏ biểu đồ cột so tuần/tháng trước.
 - Chi nhiều nhất có thanh theo màu nhóm. Mỗi thẻ tín dụng một dòng; nút **Tất toán** chỉ hiện ở thẻ sắp đến hạn, thẻ khác trả trong trang chi tiết.
+- **Smart Insights** sắp xếp lại: con số dự kiến thật to, mỗi ý một dòng "nhãn – số" thay đoạn văn, nhóm chi tăng có hai thanh so sánh tháng này với thường lệ.
 - Không đổi cách tính tiền, không đổi schema.
 - Bản xem thử theo nhánh trên Vercel tự nạp dữ liệu mẫu và chặn kết nối tài khoản thật (`previewDemo.ts`). App chính không chạy phần này.
 

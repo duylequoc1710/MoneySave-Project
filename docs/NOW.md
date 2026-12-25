@@ -4,4 +4,5 @@
 - PO saw mock-up, asked for a real-app preview with sample data before merge. NOT merged; wait for PO's words.
 - Preview = Vercel branch URL; `previewDemo.ts` seeds sample data and blocks external fetch, gated by hostname `-git-claude-`.
 - Open for PO: section order (month card moved up), week/month bar chart removed, "Tất toán" only on due-soon cards.
+- PO tried the sample-data app (sent a screenshot of Smart Insights): modal rearranged into label-value rows.
 - Next: PO tries preview, fix feedback, `/ponytail-review`, then propose merge.
