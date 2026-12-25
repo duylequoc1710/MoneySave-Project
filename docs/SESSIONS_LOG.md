@@ -33,7 +33,8 @@
 2. Nguyên nhân nhắc lặp: mốc sao lưu Drive chỉ nằm trong `localStorage` từng máy; máy đã nối Drive còn bị nhắc thêm file JSON.
 3. PO duyệt bản dựng trang Báo cáo → đã làm vào `PeriodReport` màn chính (lịch trên "Tiền đi đâu?"). Nét riêng, tránh giống app mẫu: thanh heo đất, vạch "mức thường", giữ màu và biểu tượng nhóm của người dùng.
 4. Kit: repo kit có lần đẩy 24/12, sau lần giao 23/12; không gắn repo kit vào phiên này nên chưa biết nội dung.
-5. v2.19.0 merge 25/12 (PR #10). v2.20.0: Tổng quan hiện "Còn tiêu được" + "Đang có trong ví"; PO chọn phương án hai con số, trả góp trừ kỳ tới. Quy tắc: `01-SRS` FR-61.
+5. v2.19.0 merge 25/12 (PR #10). v2.20.0: Tổng quan hiện "Còn tiêu được" + "Đang có trong ví"; PO chọn phương án hai con số, trả góp trừ kỳ tới. Quy tắc: `01-SRS` FR-61. Merge 25/12 (PR #11).
+6. v2.20.1: trừ thêm tiền đã dành cho mục tiêu tiết kiệm (PO chốt).
 
 ## 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)
 

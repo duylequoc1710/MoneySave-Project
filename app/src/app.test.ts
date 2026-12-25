@@ -41,6 +41,7 @@ import {
   type Category,
   type Fund,
   type RecurringTx,
+  type SavingsGoal,
   type Tx,
 } from './db.ts'
 import {
@@ -1049,30 +1050,38 @@ describe('Còn tiêu được: trừ sớm, cộng muộn', () => {
       tx('transfer', 300, '2027-01-05', { toFundId: 2 }),
       tx('income', 5000, '2026-12-25'),
     ]
-    const s = computeSpendable([wallet, card], txs, [tx('expense', 10, '2026-12-28')], now)
-    assert.deepEqual(s, { inWallet: 1000, cardDebt: 300, scheduled: 140, recurring: 10, laterInstallments: 0, free: 550 })
+    const s = computeSpendable([wallet, card], txs, [tx('expense', 10, '2026-12-28')], [], now)
+    assert.deepEqual(s, { inWallet: 1000, cardDebt: 300, scheduled: 140, recurring: 10, savings: 0, laterInstallments: 0, free: 550 })
   })
   it('Ví trong/ngoài tổng: chuyển nội bộ bỏ qua, chuyển ra ngoài tổng thì trừ; thẻ dư tiền không cộng thêm', async () => {
     const { computeSpendable } = await import('./lib.ts')
     const funds = [wallet, f(3), f(4, { excludeFromTotal: true, initialBalance: 777 }), { ...card, initialBalance: 50 }]
     const txs = [tx('transfer', 200, '2026-12-20', { toFundId: 3 }), tx('transfer', 60, '2026-12-20', { toFundId: 4 }), tx('expense', 9, '2026-12-20', { fundId: 4 })]
-    const s = computeSpendable(funds, txs, [], now)
+    const s = computeSpendable(funds, txs, [], [], now)
     assert.deepEqual([s.inWallet, s.cardDebt, s.scheduled, s.free], [1000, 0, 60, 940])
   })
   it('Trả góp: chỉ trừ kỳ tới, phần còn lại ghi riêng', async () => {
     const { computeSpendable } = await import('./lib.ts')
     const installment = { termMonths: 12, startDate: '2026-12-05', firstStatementDate: '2026-12-20', monthlyAmount: 100, totalAmountWithFee: 1200 } as Tx['installment']
     const buy = tx('expense', 1200, '2026-12-05', { fundId: 2, installment })
-    const s = computeSpendable([wallet, card], [buy], [], now)
+    const s = computeSpendable([wallet, card], [buy], [], [], now)
     assert.deepEqual([s.cardDebt, s.laterInstallments, s.free], [100, 1100, 900])
     // Tháng sau đã trả kỳ 1 → vẫn chỉ trừ kỳ 2
-    const paid = computeSpendable([wallet, card], [buy, tx('transfer', 100, '2027-01-04', { toFundId: 2 })], [], new Date(2027, 0, 10))
+    const paid = computeSpendable([wallet, card], [buy, tx('transfer', 100, '2027-01-04', { toFundId: 2 })], [], [], new Date(2027, 0, 10))
     assert.deepEqual([paid.inWallet, paid.cardDebt, paid.laterInstallments], [900, 100, 1000])
     // Quá hạn mà chưa trả kỳ 1 → phải để dành cả hai kỳ
-    assert.equal(computeSpendable([wallet, card], [buy], [], new Date(2027, 0, 10)).cardDebt, 200)
+    assert.equal(computeSpendable([wallet, card], [buy], [], [], new Date(2027, 0, 10)).cardDebt, 200)
     // Có phí chuyển đổi → để dành đủ số tiền kỳ tới gồm phí
     const fee = { ...buy, installment: { ...installment!, monthlyAmount: 110, totalAmountWithFee: 1320 } }
-    assert.equal(computeSpendable([wallet, card], [fee], [], now).cardDebt, 110)
+    assert.equal(computeSpendable([wallet, card], [fee], [], [], now).cardDebt, 110)
+  })
+  it('Tiết kiệm: trừ tiền đã phân bổ trong ví tính vào tổng, không quá số dư ví, bỏ ví ngoài tổng', async () => {
+    const { computeSpendable } = await import('./lib.ts')
+    const goal = (savingsFundId: number, allocatedAmount: number) => ({ name: '', savingsFundId, allocatedAmount, targetAmount: 9999 }) as SavingsGoal
+    const funds = [wallet, f(5, { initialBalance: 500 }), f(6, { initialBalance: 800, excludeFromTotal: true })]
+    const run = (goals: SavingsGoal[]) => { const s = computeSpendable(funds, [], [], goals, now); return [s.savings, s.free] }
+    assert.deepEqual(run([goal(5, 200), goal(5, 100), goal(6, 800)]), [300, 1200])
+    assert.deepEqual(run([goal(5, 900)]), [500, 1000])
   })
   it('Định kỳ: chỉ các lần sau hôm nay trong tháng, bỏ lần đã ghi, đã tắt hoặc ví lưu trữ', async () => {
     const { upcomingRecurringTxs } = await import('./db.ts')

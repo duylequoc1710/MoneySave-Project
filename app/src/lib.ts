@@ -1233,6 +1233,8 @@ export interface Spendable {
   cardDebt: number
   scheduled: number
   recurring: number
+  /** Đã phân bổ cho mục tiêu tiết kiệm và còn nằm trong các ví tính vào tổng */
+  savings: number
   /** Nợ góp của các kỳ sau kỳ tới: chỉ để nhắc, KHÔNG trừ vào free */
   laterInstallments: number
   free: number
@@ -1243,7 +1245,7 @@ export interface Spendable {
  * ngày tương lai chưa được cộng. Nợ mọi thẻ đều trừ (kể cả thẻ "Không tính vào tổng"); trả góp chỉ trừ kỳ tới.
  * `recurring`: các lần phát sinh định kỳ sắp tới (upcomingRecurringTxs) chưa có trong `txs`.
  */
-export function computeSpendable(funds: Fund[], txs: Tx[], recurring: Tx[], refDate: Date = new Date()): Spendable {
+export function computeSpendable(funds: Fund[], txs: Tx[], recurring: Tx[], goals: SavingsGoal[], refDate: Date = new Date()): Spendable {
   const today = ymd(refDate)
   const cards = new Map(funds.filter(f => f.kind === 'credit').map(f => [f.id!, f]))
   const wallets = getIncludedFunds(funds).filter(f => f.kind !== 'credit')
@@ -1275,5 +1277,15 @@ export function computeSpendable(funds: Fund[], txs: Tx[], recurring: Tx[], refD
   }, 0)
   const scheduled = txs.filter(t => t.date > today).reduce((s, t) => s + outflow(t), 0)
   const recurringOut = recurring.reduce((s, t) => s + outflow(t), 0)
-  return { inWallet, cardDebt, scheduled, recurring: recurringOut, laterInstallments, free: inWallet - cardDebt - scheduled - recurringOut }
+
+  // Ví ngoài tổng chưa được cộng nên không trừ; đã tiêu lạm vào tiền dành thì chỉ trừ phần còn trong ví
+  const allocated = new Map<number, number>()
+  for (const g of goals) {
+    const id = findSavingsFund(funds, g.savingsFundId)?.id
+    if (id != null) allocated.set(id, (allocated.get(id) ?? 0) + Math.max(0, g.allocatedAmount || 0))
+  }
+  const savings = wallets.reduce((s, f) => s + Math.min(allocated.get(f.id!) ?? 0, Math.max(0, balanceNow(f))), 0)
+
+  const free = inWallet - cardDebt - scheduled - recurringOut - savings
+  return { inWallet, cardDebt, scheduled, recurring: recurringOut, savings, laterInstallments, free }
 }
