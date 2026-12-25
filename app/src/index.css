@@ -1463,10 +1463,12 @@ h2 {
 .ov-due.bg-rec {
   font-size: 13px;
   flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 14px;
   padding-left: 54px;
 }
-.bg-rec > span {
-  flex: 1;
+.bg-rec > .ios-switch {
+  margin-left: auto;
 }
 .bg-rec small {
   display: block;
@@ -1481,21 +1483,13 @@ h2 {
     font-size: 15px;
   }
   .ov-due.bg-rec {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    padding-left: 50px;
-  }
-  .bg-rec > span {
-    flex: 1 0 100%;
+    padding-left: 0;
   }
 }
 .bg-rec .ios-switch::before {
   content: '';
   position: absolute;
   inset: -7px 0;
-}
-.bg-rec .btn {
-  white-space: nowrap;
 }
 /* Trang Cài đặt: dòng bấm được */
 .set-row {
@@ -2088,6 +2082,9 @@ h2 {
   display: block;
   font-size: 13px;
   color: var(--mut);
+}
+.dl .rp-tile small.exp {
+  color: var(--exp);
 }
 .dl .rp-pair .rp-tile b {
   font-size: 16px;

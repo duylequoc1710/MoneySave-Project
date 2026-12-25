@@ -685,7 +685,9 @@ export interface CreditCardAnalysis {
   activeInstallmentsCount: number
   monthlyInstallmentTotal: number
   remainingInstallmentBalance: number
-  statusTag: 'optimal' | 'due-soon' | 'closing-soon' | 'normal'
+  /** Phần nợ kỳ đã chốt đã qua hạn (không gồm phần trả góp chưa tới kỳ); 0 nếu chưa quá hạn */
+  overdueDebt: number
+  statusTag: 'overdue' | 'optimal' | 'due-soon' | 'closing-soon' | 'normal'
   advice: string
 }
 
@@ -722,9 +724,7 @@ export function analyzeCreditFund(fund: Fund, txs: Tx[], refDate: Date = new Dat
   const dueOfLastStmt = dueDateForStatement(lastStmt, statementDay, dueDay)
   const dueOfNextStmt = dueDateForStatement(nextStmt, statementDay, dueDay)
 
-  const nextDue = dueOfLastStmt >= today ? dueOfLastStmt : dueOfNextStmt
   const daysUntilStatement = differenceInCalendarDays(nextStmt, today)
-  const daysUntilDue = differenceInCalendarDays(nextDue, today)
   const daysUntilNextCycleDue = differenceInCalendarDays(dueOfNextStmt, today)
 
   // Giao dịch phát sinh hôm nay (sau ngày chốt kỳ trước) sẽ vào kỳ sao kê nextStmt và thanh toán vào dueOfNextStmt
@@ -756,6 +756,19 @@ export function analyzeCreditFund(fund: Fund, txs: Tx[], refDate: Date = new Dat
     }, 0)
   const previousStatementDebt = Math.max(0, Math.min(debt, debtAtLastStmt - paymentsAfterLastStmt))
 
+  // Gốc trả góp của các kỳ chưa lên sao kê nằm trong previousStatementDebt nhưng chưa phải trả → không coi là quá hạn
+  const unbilledInstallments = txs
+    .filter(t => t.fundId === fund.id && t.type === 'expense' && t.installment && t.date <= lastStmtYmd)
+    .reduce((s, t) => {
+      const st = computeInstallmentStatus(t, fund, today)!
+      return s + (t.amount * st.schedule.filter(c => c.statementDate > lastStmtYmd).length) / st.termMonths
+    }, 0)
+  const unpaidDue = Math.round(previousStatementDebt - unbilledInstallments)
+  // Dưới 1,000 ₫ là phần lẻ do làm tròn tiền trả góp từng kỳ
+  const overdueDebt = dueOfLastStmt < today && unpaidDue >= 1000 ? unpaidDue : 0
+  const nextDue = overdueDebt > 0 || dueOfLastStmt >= today ? dueOfLastStmt : dueOfNextStmt
+  const daysUntilDue = differenceInCalendarDays(nextDue, today)
+
   // Tính tổng trả góp đang hoạt động trên thẻ
   const installmentStatuses = txs
     .filter(t => t.fundId === fund.id && t.type === 'expense' && t.installment)
@@ -768,7 +781,10 @@ export function analyzeCreditFund(fund: Fund, txs: Tx[], refDate: Date = new Dat
   let statusTag: CreditCardAnalysis['statusTag'] = 'normal'
   let advice = `Miễn lãi ${interestFreeDaysToday} ngày · Hạn TT kỳ mới: ${format(dueOfNextStmt, 'dd/MM/yyyy')}.`
 
-  if (previousStatementDebt > 0 && daysUntilDue <= 5) {
+  if (overdueDebt > 0) {
+    statusTag = 'overdue'
+    advice = `⚠️ Quá hạn từ ${format(nextDue, 'dd/MM/yyyy')}: kỳ chốt ${format(lastStmt, 'dd/MM')} còn ${money(overdueDebt)} chưa trả.`
+  } else if (previousStatementDebt > 0 && daysUntilDue <= 5) {
     statusTag = 'due-soon'
     advice = `⚠️ Kỳ chốt ${format(lastStmt, 'dd/MM')} còn ${money(previousStatementDebt)} đến hạn TT ngày ${format(nextDue, 'dd/MM/yyyy')} (${daysUntilDue} ngày).`
   } else if (previousStatementDebt === 0 && debt > 0 && daysUntilDue <= 5 && dueOfLastStmt >= today) {
@@ -799,6 +815,7 @@ export function analyzeCreditFund(fund: Fund, txs: Tx[], refDate: Date = new Dat
     nextCycleDueDate: ymd(dueOfNextStmt),
     daysUntilNextCycleDue,
     previousStatementDebt,
+    overdueDebt,
     interestFreeDaysToday,
     currentCycleSpend,
     scheduledCycleSpend,

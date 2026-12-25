@@ -11,7 +11,10 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 - **Chi tiết thẻ**: dư nợ và số tiền còn dùng được ở đầu, hai kỳ sao kê cạnh nhau, khoản trả góp chạm để mở. Khi còn nợ kỳ đã chốt, nút "Tất toán" ghi "Trả kỳ đã chốt" cho đúng số tiền được trả.
 - **Kế hoạch tiết kiệm**: thanh heo đất, mục tiêu chạm để mở, sửa – xoá – lịch sử nằm trong nút "⋯".
 - Sửa lỗi dư nợ đè lên dòng "Hạn TT" và số "Đã phân bổ" bị cắt trên màn iPhone.
-- Không đổi cách tính tiền, không đổi schema.
+- **Thẻ quá hạn** hiện "Quá hạn từ …" với đúng hạn cũ, thay vì nhảy sang hạn của kỳ sau. Phần trả góp chưa tới kỳ không bị báo quá hạn.
+- Thêm giao dịch: chuyển từ "Chuyển tiền" về "Chi tiêu"/"Thu nhập" thì tự tắt "Không tính vào báo cáo", khoản chi không còn bị loại khỏi báo cáo mà không hay.
+- Định kỳ: "Ghi ngay" thành chữ bấm được cạnh ngày, tách khỏi công tắc bật/tắt.
+- Không đổi số dư, số nợ và số tiền cần trả; không đổi schema.
 
 ## [v2.22.0] – 2026-12-25
 ### 🎨 Sổ giao dịch, Ví của tôi, Ngân sách theo kiểu trang Báo cáo

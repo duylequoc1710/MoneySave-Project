@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
 - 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
 - 2026-12-25-01 – Phiên 2026-12-25-01 – MoneySave · Opus 10 · Chỉnh nhỏ giao diện
 - 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)
@@ -27,6 +28,19 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
+
+1. v2.23.0 (PR #15), PO duyệt bản dựng rồi giao merge 25/12: 4 hộp thoại theo kiểu mới (FR-65/T-52).
+2. Sửa hai lỗi cũ theo PO: thẻ quá hạn hiện đúng hạn cũ (FR-66/T-53); rời "Chuyển tiền" thì tự tắt "Không tính vào báo cáo".
+3. PO góp ý "Ghi ngay" cạnh công tắc thiếu thẩm mỹ → thành chữ bấm được cạnh ngày.
+4. **Lưu ý cho AI tiếp theo:**
+   - Waiting on PO: check v2.23.0 on a real iPhone; older items in the 2026-12-25-02 entry.
+   - `previousStatementDebt` still includes the whole principal of installments, so "Trả kỳ đã chốt" / "Cần trả" offers more than the due part on cards with installments (`overdueDebt` excludes it). Money logic: told PO, not changed.
+   - Expenses saved earlier with the wrong "Không tính vào báo cáo" flag are not repaired; PO can spot them in the ledger.
+   - Sub-modals (goal form, allocate, deposit, installment convert, category, budget, recurring forms) are still old style: ask PO first.
+   - Shared pieces: CSS `.dl*`, `SheetHead`, `variant="row"` on `InAppSelect`/`NumericInputBox`, `label` on `DateInput`. Sticky footer needs the negative `bottom` (sheet padding).
+5. Đo: khởi động ~85k · đỉnh ~340k · compact 0 · cache 97.3% · chi phí quy đổi 1475k · ghi lại cache 0 lần · subagent 1 lần · effort medium · làm 28 phút · suite < 1 phút. Giao việc: Sonnet 1 (soi ảnh giao diện), Haiku 0.
 
 ## 2026-12-25-02 – Phiên 2026-12-25-02 – MoneySave · Opus 11 · Giao diện Tổng quan
 

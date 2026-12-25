@@ -201,7 +201,8 @@ export default function TxForm({
               onClick={() => {
                 setType(t)
                 setCategoryId('')
-                if (t === 'transfer') setExcludeFromReport(true)
+                // Rời "Chuyển tiền" thì trả lại mặc định, kẻo khoản chi bị loại khỏi báo cáo mà không hay
+                if (t === 'transfer' || type === 'transfer') setExcludeFromReport(t === 'transfer')
               }}
             >
               {t === 'expense' ? 'Chi tiêu' : t === 'income' ? 'Thu nhập' : 'Chuyển tiền'}

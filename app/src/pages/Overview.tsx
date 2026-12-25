@@ -567,7 +567,7 @@ export default function Overview() {
         )}
         {allCreditFunds.map(f => {
           const info = analyzeCreditFund(f, txs, today)
-          const due = info.statusTag === 'due-soon'
+          const due = info.statusTag === 'due-soon' || info.statusTag === 'overdue'
           return (
             <div key={f.id}>
               <CreditRow fund={f} info={info} show={hideBalance ? show : undefined} onClick={() => setViewingCreditFundId(f.id!)} />

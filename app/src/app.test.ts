@@ -752,6 +752,33 @@ describe('Thẻ tín dụng: báo cáo tổng & kỳ sao kê', () => {
     assert.equal(a.currentCycleSpend, 500) // 200 + 300 (không tính 19/10 và 21/11)
     assert.equal(a.scheduledCycleSpend, 300)
   })
+  it('Quá hạn: giữ hạn cũ và cảnh báo khi kỳ đã chốt chưa trả; trả đủ hoặc chỉ còn trả góp chưa tới kỳ thì không', () => {
+    // Chốt 20/10, hạn 05/11
+    const old = tx(1, 7, '2026-10-15', 1_200_000)
+    const onDue = analyzeCreditFund(card, [old], new Date(2026, 10, 5))
+    assert.equal(onDue.statusTag, 'due-soon')
+    assert.equal(onDue.overdueDebt, 0)
+    const late = analyzeCreditFund(card, [old], new Date(2026, 10, 6))
+    assert.equal(late.statusTag, 'overdue')
+    assert.equal(late.nextDueDate, '2026-11-05')
+    assert.equal(late.daysUntilDue, -1)
+    assert.equal(late.overdueDebt, 1_200_000)
+    const paid = analyzeCreditFund(card, [old, tx(2, 7, '2026-11-03', 1_200_000, 'income')], new Date(2026, 10, 6))
+    assert.equal(paid.overdueDebt, 0)
+    assert.equal(paid.nextDueDate, '2026-12-05')
+
+    // Trả góp 6 kỳ, kỳ đầu lên sao kê 20/10: đã trả kỳ 1 thì không quá hạn, dù cả gốc còn trong dư nợ
+    const inst: Tx = {
+      ...tx(3, 7, '2026-10-10', 10_000_000),
+      installment: { termMonths: 6, startDate: '2026-10-10', firstStatementDate: '2026-10-20', conversionFeePct: 0, totalAmountWithFee: 10_000_000, monthlyAmount: 1_666_667 },
+    }
+    const unpaid = analyzeCreditFund(card, [inst], new Date(2026, 10, 6))
+    assert.equal(unpaid.overdueDebt, 1_666_667)
+    const paidOne = analyzeCreditFund(card, [inst, tx(4, 7, '2026-11-03', 1_666_667, 'income')], new Date(2026, 10, 6))
+    assert.equal(paidOne.overdueDebt, 0)
+    assert.equal(paidOne.previousStatementDebt, 8_333_333) // con số nợ giữ nguyên cách tính
+    assert.notEqual(paidOne.statusTag, 'overdue')
+  })
 })
 
 describe('Nhắc sao lưu định kỳ', () => {

@@ -833,8 +833,8 @@ export default function CreditCardDetailModal({
           )}
         </div>
 
-        {/* Chỉ hiện cảnh báo khi thực sự có nợ kỳ cũ sắp đến hạn */}
-        {info.statusTag === 'due-soon' && <p className="dl-warn">{info.advice}</p>}
+        {/* Chỉ hiện cảnh báo khi thực sự có nợ kỳ cũ sắp đến hạn hoặc quá hạn */}
+        {(info.statusTag === 'due-soon' || info.statusTag === 'overdue') && <p className="dl-warn">{info.advice}</p>}
 
         <div className="rp-pair" style={{ marginBottom: 12 }}>
           <div className="card rp-tile">
@@ -842,7 +842,9 @@ export default function CreditCardDetailModal({
             <b className={info.previousStatementDebt > 0 ? 'exp' : 'inc'}>
               {info.previousStatementDebt > 0 ? money(info.previousStatementDebt) : 'Đã trả đủ'}
             </b>
-            <small>Hạn {fmtDmy(info.nextDueDate)}</small>
+            <small className={info.overdueDebt > 0 ? 'exp' : ''}>
+              {info.overdueDebt > 0 ? 'Quá hạn' : 'Hạn'} {fmtDmy(info.nextDueDate)}
+            </small>
           </div>
           <div className="card rp-tile">
             <small>Kỳ mới tới {fmtDmy(info.nextStatementDate).slice(0, 5)}</small>
