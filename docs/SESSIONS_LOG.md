@@ -31,7 +31,7 @@
 
 1. v2.19.0: lịch chi tiêu, nhắc sao lưu Drive theo mốc chung giữa thiết bị, sửa 3 lỗi hiển thị + "Gần đây" (chi tiết `CHANGELOG.md`). Không đổi schema Dexie.
 2. Nguyên nhân nhắc lặp: mốc sao lưu Drive chỉ nằm trong `localStorage` từng máy; máy đã nối Drive còn bị nhắc thêm file JSON.
-3. Bản dựng trang Thống kê theo ảnh PO gửi: `docs/mockups/2026-12-25-thong-ke.html`, chưa duyệt, chưa đụng code app.
+3. PO duyệt bản dựng trang Báo cáo → đã làm vào `PeriodReport` màn chính (lịch trên "Tiền đi đâu?"). Nét riêng, tránh giống app mẫu: thanh heo đất, vạch "mức thường", giữ màu và biểu tượng nhóm của người dùng.
 4. Kit: repo kit có lần đẩy 24/12, sau lần giao 23/12; không gắn repo kit vào phiên này nên chưa biết nội dung.
 
 ## 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)

@@ -1024,4 +1024,11 @@ describe('Lịch chi tiêu: dòng tiền từng ngày', () => {
     )
     assert.deepEqual([...m], [['2026-12-01', { inc: 500, exp: 200 }], ['2026-12-03', { inc: 0, exp: 50 }]])
   })
+  it('Mức thường theo nhóm: chia theo số tháng có dữ liệu, không tính tháng đang xem', async () => {
+    const { usualByCategory } = await import('./lib.ts')
+    const tx = (amount: number, date: string, categoryId: number) => ({ type: 'expense', amount, date, categoryId, fundId: 1, note: '', createdAt: 0 }) as Tx
+    const m = usualByCategory([tx(100, '2026-11-05', 1), tx(300, '2026-10-05', 1), tx(50, '2026-10-06', 2), tx(999, '2026-12-01', 1), tx(999, '2026-08-01', 1)], 'expense', new Date(2026, 11, 1))
+    assert.deepEqual([...m], [[1, 200], [2, 25]])
+    assert.equal(usualByCategory([], 'expense', new Date(2026, 11, 1)).size, 0)
+  })
 })

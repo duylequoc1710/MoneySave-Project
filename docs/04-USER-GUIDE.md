@@ -55,6 +55,7 @@ Tính năng phân cấp danh mục chi tiêu chuẩn phương pháp quản lý n
 * **Gán nhanh các nhóm con:** Khi tạo/sửa nhóm cha, màn hình hiển thị danh sách checklist các nhóm con để bạn tick chọn nhanh (ví dụ: gán `Ăn uống`, `Di chuyển`, `Hoá đơn`, `Nhà cửa` vào nhóm `Thiết Yếu 50%`).
 * **Hiển thị trực quan:** Danh sách nhóm trong trang quản lý được thụt đầu dòng với đường nối nhánh rõ ràng.
 * **Chọn nhóm khi ghi chép:** Khi thêm giao dịch mới, bộ chọn nhóm phân thành từng nhóm cha (`optgroup`) và các nhóm con tương ứng, cho phép chọn nhanh và chính xác.
+* **Báo cáo giai đoạn:** thanh heo đất = phần tiền vào đã chi (xám) và còn giữ (xanh); vạch trên thanh nhóm = mức thường chi mỗi tháng.
 * **Lịch chi tiêu:** Sổ giao dịch → *Lịch chi tiêu*: mỗi ngày hiện chênh lệch tiền vào − tiền ra; bấm một ngày để xem giao dịch.
 * **Xem báo cáo:** Báo cáo giai đoạn và top chi tiêu tự động hiển thị theo định dạng `Nhóm cha › Nhóm con` (VD: `Thiết Yếu 50% › Ăn uống`).
 

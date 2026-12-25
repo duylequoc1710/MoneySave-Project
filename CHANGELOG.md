@@ -5,6 +5,11 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 ---
 
 ## [v2.19.0] – 2026-12-25
+### 🐷 Trang Báo cáo giai đoạn mới
+- Tổng chi hiện thật to; **thanh heo đất** cho thấy tiền vào đã chi bao nhiêu %, còn giữ bao nhiêu %. Thêm trung bình mỗi ngày, ngày tiêu nhiều nhất, chọn nhanh Ngày/Tuần/Tháng/Năm/Khoảng.
+- Lịch chi tiêu nằm ngay trong trang (khi xem theo tháng), trên mục "Tiền đi đâu?".
+- **Tiền đi đâu?** thay hai biểu đồ tròn ở trang chính: thanh theo màu nhóm, vạch **mức thường** = trung bình các tháng có dữ liệu trong 3 tháng trước. Bấm nhóm → mở chi tiết nhóm đó. Ba trang chi tiết giữ nguyên.
+
 ### 📅 Lịch chi tiêu
 - Sổ giao dịch: nút **Lịch chi tiêu** cạnh "Xem báo cáo cho giai đoạn này". Lịch tháng, mỗi ngày ghi chênh lệch tiền vào − tiền ra (+ xanh, − đỏ), đầu lịch có tổng vào/ra/chênh lệch của tháng. Bấm một ngày → xem các giao dịch ngày đó. Số liệu lọc giống Báo cáo giai đoạn (không tính chuyển quỹ).
 
@@ -15,7 +20,7 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ### 🐞 Lỗi hiển thị
 - Khoản định kỳ: chữ không còn bị ép 6–8 dòng, nhãn chu kỳ không đè nút. Tab "THÁNG TRƯỚC" một hàng từ màn 320px. Chữ "Save" trong logo nền sáng đậm hơn. "Giao dịch gần đây" không hiện giao dịch ngày tương lai.
-- +3 test → 86/86. Không đổi schema.
+- +4 test → 87/87. Không đổi schema.
 
 ---
 

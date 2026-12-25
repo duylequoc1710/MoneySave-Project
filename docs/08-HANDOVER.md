@@ -10,7 +10,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - Quy trình: theo kit WORKFLOW 2.5 (23/12/2026) – nhật ký `docs/SESSIONS_LOG.md`, sổ tay `docs/NOW.md`, plugin cài bằng `.claude/cloud-setup.sh`, đúng bản kit đã thẩm định.
 - Git: working tree sạch, không có thay đổi chưa đẩy (đã kiểm tra 2026-11-04).
 - PO đã đổi rule Firebase (két `moneysave_users`), xác nhận 2 thiết bị đồng bộ khớp (2026-11-16). Giai đoạn 2 khoá két cũ: **PO báo đã hoàn tất (2026-11-16)** theo 09 §6.3 – rule chỉ còn `moneysave_users`. Nếu có lỗi đồng bộ: kiểm tra rule, hoàn tác theo 06 mục 5. Bước tuỳ chọn còn lại: xoá nhánh `moneysave_vaults` trên tab Data sau vài tuần ổn định.
-- `npm test`: 86/86 pass. Nhánh phiên 10 = v2.19.0 (chờ merge); `main` = v2.18.1 (sửa lịch chọn ngày màn hẹp – 2026-12-08; v2.18.0: số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
+- `npm test`: 87/87 pass. Nhánh phiên 10 = v2.19.0 (chờ merge); `main` = v2.18.1 (sửa lịch chọn ngày màn hẹp – 2026-12-08; v2.18.0: số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
 - Tính năng hoàn thành đến v2.8.0: xem `../CHANGELOG.md`, `06-ROADMAP.md`, `01-SRS.md` (FR-01…FR-39).
 
 ## 3. Cấu trúc thư mục
@@ -45,9 +45,9 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - ✅ **[TODO-2]** PO đã xác minh trên máy thật – OK (2026-11-16, T-26).
 - ✅ **[TODO-3]** PO xác nhận bản live v2.16.0 trên Vercel OK (2026-11-16). Từ v2.16.1 có CI GitHub Actions chặn build lỗi trước khi lên `main`.
 - ✅ CI tự động (v2.16.1): `.github/workflows/ci.yml` chạy test/build/lint mỗi lần push/PR – xem tab Actions trên GitHub; badge CI trong README.
-- **[UI] PO không duyệt làm lại giao diện (23/12/2026):** bỏ cả hai hướng A/B, giữ giao diện hiện tại; chỉ làm các thay đổi nhỏ do PO đề xuất. Không tự đề xuất lại kế hoạch lớn.
-- **[v2.19.0] Lịch chi tiêu, nhắc sao lưu Drive đa thiết bị, lỗi hiển thị:** xong, chờ PO merge và thử hai thiết bị thật (T-43/T-44).
-- **Chờ PO quyết:** (1) Tổng số dư cộng cả giao dịch tương lai (`computeTotalBalance`), logic tiền nên phải hỏi; (2) bản dựng trang Thống kê `docs/mockups/2026-12-25-thong-ke.html`, PO tự hỏi về phong cách này ngày 25/12, chưa duyệt.
+- **[UI] PO không duyệt làm lại giao diện (23/12/2026):** bỏ cả hai hướng A/B, giữ giao diện hiện tại (trừ trang Báo cáo, PO duyệt làm mới 25/12); chỉ làm các thay đổi nhỏ do PO đề xuất. Không tự đề xuất lại kế hoạch lớn.
+- **[v2.19.0] Lịch chi tiêu, nhắc sao lưu Drive đa thiết bị, lỗi hiển thị:** xong, chờ PO merge và thử hai thiết bị thật (T-43…T-45). Trang Báo cáo mới: PO duyệt bản dựng 25/12, yêu cầu lịch trên "Tiền đi đâu?" và pha nét riêng.
+- **Chờ PO quyết:** Tổng số dư cộng cả giao dịch tương lai (`computeTotalBalance`), logic tiền nên phải hỏi.
 - Backlog: đính kèm ảnh hoá đơn, đa tiền tệ, khoá PIN/WebAuthn.
 
 ## 7. Cách làm việc với PO

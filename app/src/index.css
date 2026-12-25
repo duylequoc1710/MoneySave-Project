@@ -1278,20 +1278,149 @@ h2 {
   font-size: 20px;
   cursor: pointer;
 }
-.net-bar-track {
-  width: 100%;
-  background: var(--bar-track);
-  border: 1px solid var(--bar-bd);
-  border-radius: 9px;
-  overflow: hidden;
+/* Trang Báo cáo: con số chính, thanh heo đất, thanh nhóm có vạch "mức thường" */
+.rp-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 44px;
 }
-.net-bar-fill {
-  padding: 6px 10px;
-  color: #fff;
+.rp-link small,
+.rp-tile small {
+  display: block;
+  color: var(--mut);
   font-size: 13px;
+}
+.rp-link small.exp {
+  color: var(--exp);
+}
+.rp-hero {
+  border-radius: 24px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 12%, var(--card)), var(--card) 60%);
+}
+.rp-hero strong {
+  display: block;
+  font-size: 34px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.rp-pig-row {
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+}
+.rp-track {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--bar-track);
+}
+.rp-track > div,
+.rp-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+}
+.rp-pig-row .rp-track {
+  background: color-mix(in srgb, var(--acc) 45%, var(--card));
+}
+.rp-pig-row .rp-track > div {
+  background: color-mix(in srgb, var(--fg) 55%, var(--card));
+}
+.rp-pig-row .rp-track > .over {
+  background: var(--exp);
+}
+.rp-track > i,
+.rp-legend i {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 16px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--fg);
+  box-shadow: 0 0 0 2px var(--card);
+}
+.rp-pig {
+  width: 40px;
+  height: 40px;
+  margin-left: -4px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--acc);
+  color: var(--on-acc);
+  z-index: 1;
+}
+.rp-pig.over {
+  background: var(--exp);
+  color: var(--card);
+}
+.rp-pig-note {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 12px;
+  font-size: 14px;
   font-weight: 600;
-  border-radius: 8px;
+}
+.rp-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.rp-pair b {
+  font-size: 17px;
+}
+.rp-tile {
+  margin: 0;
+  padding: 12px 14px;
+}
+.rp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 8px 2px;
+  font-size: 18px;
+}
+.rp-cat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+}
+.rp-cat-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* tên dài không đẩy số tiền ra ngoài */
+  gap: 6px;
+}
+.rp-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
   white-space: nowrap;
+}
+.rp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rp-legend {
+  position: relative;
+  padding-left: 14px;
+  margin: 0 4px 14px;
+  font-size: 13px;
+}
+.rp-legend i {
+  left: 4px;
+  top: 2px;
 }
 .group-stat-box {
   background: color-mix(in srgb, var(--fg) 6%, transparent);
@@ -1600,6 +1729,11 @@ h2 {
   font-size: 12px;
   letter-spacing: -0.04em;
   white-space: nowrap;
+}
+@media (max-width: 340px) {
+  .flow-cell b {
+    letter-spacing: -0.08em;
+  }
 }
 .flow-cell.pos,
 .flow-cell.neg {
