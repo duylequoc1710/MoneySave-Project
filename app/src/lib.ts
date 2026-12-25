@@ -465,6 +465,19 @@ export function filterReportableTxs(txs: Tx[], funds: Fund[], fundFilter = 0): T
   })
 }
 
+/** Tiền vào / tiền ra từng ngày (bỏ chuyển quỹ, vì không làm đổi tổng tiền). Truyền vào giao dịch đã lọc bằng filterReportableTxs. */
+export function dailyFlow(txs: Tx[], month: string): Map<string, { inc: number; exp: number }> {
+  const m = new Map<string, { inc: number; exp: number }>()
+  for (const t of txs) {
+    if (t.type === 'transfer' || !t.date.startsWith(month)) continue
+    const d = m.get(t.date) ?? { inc: 0, exp: 0 }
+    if (t.type === 'income') d.inc += t.amount
+    else d.exp += t.amount
+    m.set(t.date, d)
+  }
+  return m
+}
+
 /** Tập id ví mà danh sách giao dịch ở chế độ "Tổng cộng" cần hiển thị thu/chi (gồm cả thẻ tín dụng) */
 export function getFlowFundIds(funds: Fund[], fundFilter = 0): Set<number> {
   const ids = new Set(getIncludedFunds(funds, fundFilter).map(f => f.id!))

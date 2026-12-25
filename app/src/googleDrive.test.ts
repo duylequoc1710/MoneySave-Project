@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { backupDateFromName, buildMultipartBody, driveBackupName, driveQ, pickFilesToPrune, sortBackups } from './googleDrive.ts'
+import { backupContentHash, backupDateFromName, buildMultipartBody, driveBackupDue, driveBackupName, driveQ, pickFilesToPrune, sortBackups, uploadDriveBackup } from './googleDrive.ts'
 
 describe('Google Drive (S4a): quy ước tên file & dọn bản cũ', () => {
   it('Tên file theo ngày địa phương, đọc lại được ngày', () => {
@@ -31,5 +31,41 @@ describe('Google Drive (S4a): quy ước tên file & dọn bản cũ', () => {
     const body = buildMultipartBody({ name: 'x.json' }, '{"a":1}', 'B')
     assert.equal(body, '--B\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{"name":"x.json"}\r\n--B\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n--B--')
     assert.equal(driveQ("Bob's \\ dir"), "Bob\\'s \\\\ dir")
+  })
+})
+
+describe('Google Drive: không nhắc / không tạo file thừa khi dùng nhiều thiết bị', () => {
+  const H = 3600_000
+  it('Chỉ nhắc khi quá 24 giờ VÀ dữ liệu đã đổi sau bản sao lưu gần nhất', () => {
+    const now = 1000 * H
+    assert.equal(driveBackupDue({ lastBackupAt: null, changedAt: 0, now }), true)
+    assert.equal(driveBackupDue({ lastBackupAt: now - 2 * H, changedAt: now - H, now }), false)
+    assert.equal(driveBackupDue({ lastBackupAt: now - 50 * H, changedAt: now - 60 * H, now }), false)
+    assert.equal(driveBackupDue({ lastBackupAt: now - 50 * H, changedAt: now - H, now }), true)
+  })
+  it('Cùng dữ liệu, khác giờ xuất → cùng hash; bản mới nhất giống hệt → không ghi gì lên Drive; dữ liệu đổi → có ghi', async () => {
+    const a = '{"app":"MoneyGo","exportedAt":"2026-12-24T01:00:00Z","txs":[1]}'
+    const b = a.replace('24T01', '25T09')
+    const hash = await backupContentHash(a)
+    assert.equal(await backupContentHash(b), hash)
+    assert.notEqual(await backupContentHash(a.replace('[1]', '[2]')), hash)
+    const writes: string[] = []
+    const real = globalThis.fetch
+    globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
+      if (init.method) writes.push(init.method)
+      const files = url.includes('mimeType')
+        ? [{ id: 'dir', name: 'MoneySave Backup' }]
+        : [{ id: 'f1', name: 'MoneySave-2026-12-24.json', appProperties: { hash } }]
+      return new Response(JSON.stringify({ files }), { headers: { 'content-type': 'application/json' } })
+    }) as typeof fetch
+    try {
+      const now = new Date(2026, 11, 25)
+      assert.equal((await uploadDriveBackup('t', b, now)).unchanged, true)
+      assert.deepEqual(writes, [])
+      assert.ok(!(await uploadDriveBackup('t', b.replace('[1]', '[2]'), now)).unchanged)
+      assert.deepEqual(writes, ['POST'])
+    } finally {
+      globalThis.fetch = real
+    }
   })
 })

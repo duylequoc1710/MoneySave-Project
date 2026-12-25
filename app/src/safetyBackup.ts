@@ -61,7 +61,7 @@ export function pickSnapshotToReplace(
   return same?.id ?? null
 }
 
-const stripExportedAt = (j: string) => j.replace(/"exportedAt":\s*"[^"]*"/, '')
+export const stripExportedAt = (j: string) => j.replace(/"exportedAt":\s*"[^"]*"/, '')
 
 /** Lưu một bản sao. Không bao giờ ném lỗi ra ngoài để không chặn thao tác chính. */
 export async function saveSafetySnapshot(json: string, reason: string, kind: SnapshotKind = 'event'): Promise<void> {

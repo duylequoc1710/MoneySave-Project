@@ -297,10 +297,11 @@ export default function Overview() {
   const recentTxs = useMemo(() => {
     const flowIds = getFlowFundIds(funds, 0)
     return [...txs]
+      .filter(t => t.date <= ymd(today)) // giao dịch ghi trước (ngày tương lai) chưa phải "gần đây"
       .filter(t => flowIds.has(t.fundId) || (t.toFundId != null && flowIds.has(t.toFundId)))
       .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
       .slice(0, 5)
-  }, [txs, funds])
+  }, [txs, funds, today])
 
   const cashFunds = includedFunds.filter(f => f.kind !== 'credit')
   const allCreditFunds = useMemo(

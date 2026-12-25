@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-25-01 – Phiên 2026-12-25-01 – MoneySave · Opus 10 · Chỉnh nhỏ giao diện
 - 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)
 - 2026-12-23-03 – Phiên 2026-12-23-03 – MoneySave · Opus 09 · kit 2.5, rà giao diện
 - 2026-12-23-02 – Phiên 2026-12-23-02 – MoneySave · đồng bộ quy tắc từ kit (WORKFLOW 2.4 → 2.5)
@@ -25,6 +26,13 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-25-01 – Phiên 2026-12-25-01 – MoneySave · Opus 10 · Chỉnh nhỏ giao diện
+
+1. v2.19.0: lịch chi tiêu, nhắc sao lưu Drive theo mốc chung giữa thiết bị, sửa 3 lỗi hiển thị + "Gần đây" (chi tiết `CHANGELOG.md`). Không đổi schema Dexie.
+2. Nguyên nhân nhắc lặp: mốc sao lưu Drive chỉ nằm trong `localStorage` từng máy; máy đã nối Drive còn bị nhắc thêm file JSON.
+3. Bản dựng trang Thống kê theo ảnh PO gửi: `docs/mockups/2026-12-25-thong-ke.html`, chưa duyệt, chưa đụng code app.
+4. Kit: repo kit có lần đẩy 24/12, sau lần giao 23/12; không gắn repo kit vào phiên này nên chưa biết nội dung.
 
 ## 2026-12-23-04 – Phiên 2026-12-23-04 – MoneySave · đồng bộ từ kit (máy quét skill, bản plugin mới)
 

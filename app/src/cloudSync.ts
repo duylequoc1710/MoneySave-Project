@@ -346,6 +346,30 @@ async function secureWrite(uid: string, payload: EncryptedVaultPayload): Promise
   }
 }
 
+/**
+ * Mốc sao lưu Google Drive dùng chung giữa các thiết bị cùng tài khoản: `moneysave_users/{uid}/driveBackupAt` (chỉ 1 số).
+ * Nằm cạnh `vault`/`meta`, không đụng tới két. Lỗi/chưa đăng nhập → bỏ qua, chỉ dùng mốc trên máy.
+ */
+export async function fetchSharedDriveBackupAt(): Promise<number | null> {
+  try {
+    const uid = getAuthUser()?.uid
+    if (!uid) return null
+    const r = await secureGet<number>(uid, '/driveBackupAt')
+    return !r.denied && typeof r.data === 'number' ? r.data : null
+  } catch {
+    return null
+  }
+}
+export async function shareDriveBackupAt(at: number): Promise<void> {
+  try {
+    const uid = getAuthUser()?.uid
+    const url = uid && (await secureUrl(uid, '/driveBackupAt'))
+    if (url) await fetch(url, { method: 'PUT', body: JSON.stringify(at) })
+  } catch {
+    /* thiết bị khác chỉ bị nhắc thừa, không mất dữ liệu */
+  }
+}
+
 /** Xác định két đang dùng cho tài khoản; tự sao chép két cũ sang két bảo mật lần đầu. */
 async function resolveAccountMode(cfg: CloudSyncConfig, uid: string): Promise<AccountMode> {
   const c = accountModeCache

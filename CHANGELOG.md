@@ -4,6 +4,21 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.19.0] – 2026-12-25
+### 📅 Lịch chi tiêu
+- Sổ giao dịch: nút **Lịch chi tiêu** cạnh "Xem báo cáo cho giai đoạn này". Lịch tháng, mỗi ngày ghi chênh lệch tiền vào − tiền ra (+ xanh, − đỏ), đầu lịch có tổng vào/ra/chênh lệch của tháng. Bấm một ngày → xem các giao dịch ngày đó. Số liệu lọc giống Báo cáo giai đoạn (không tính chuyển quỹ).
+
+### ☁️ Sao lưu Google Drive khi dùng nhiều thiết bị
+- Thiết bị A đã sao lưu thì thiết bị B (cùng tài khoản MoneySave) **không nhắc lại**. Chỉ nhắc khi quá 24 giờ **và** dữ liệu đã đổi kể từ bản gần nhất.
+- Dữ liệu không đổi → **không tạo thêm file** trên Drive. Trước khi sao lưu, app lấy dữ liệu mới nhất từ thiết bị khác để không ghi đè bằng bản cũ.
+- Máy đã nối Drive không còn bị nhắc thêm việc tải file JSON. Không xoá bản sao lưu nào.
+
+### 🐞 Lỗi hiển thị
+- Khoản định kỳ: chữ không còn bị ép 6–8 dòng, nhãn chu kỳ không đè nút. Tab "THÁNG TRƯỚC" một hàng từ màn 320px. Chữ "Save" trong logo nền sáng đậm hơn. "Giao dịch gần đây" không hiện giao dịch ngày tương lai.
+- +3 test → 86/86. Không đổi schema.
+
+---
+
 ## [v2.18.1] – 2026-12-08
 ### 🐞 Sửa lịch chọn ngày giao dịch
 - Màn hình hẹp (~320px, iPhone SE/mini hoặc chữ phóng to): mỗi ô ngày bị ép rộng 56px nên cột Chủ nhật tràn ra ngoài (mất ngày 6, 13, 20, 27…) và ngày lệch khỏi hàng T2…CN (01/12/2026 nằm dưới T4 thay vì T3). Nay lưới luôn đủ 7 cột, ô co theo màn hình. Chỉ sửa CSS (`index.css`), không đổi dữ liệu.

@@ -202,7 +202,7 @@ export default function Budgets() {
               const fund = fMap.get(rec.fundId)
               const nextDate = getNextOccurrence(rec, todayStr)
               return (
-                <div className="row" key={rec.id} style={{ opacity: rec.active ? 1 : 0.55 }}>
+                <div className="row" key={rec.id} style={{ opacity: rec.active ? 1 : 0.55, flexWrap: 'wrap', rowGap: 8 }}>
                   <div
                     className="ico"
                     style={{ background: (cat?.color ?? '#10b981') + '22', cursor: 'pointer' }}
@@ -218,36 +218,38 @@ export default function Budgets() {
                         {rec.frequency === 'monthly' && rec.dayOfMonth ? ` · ngày ${rec.dayOfMonth}` : ''}
                       </span>
                     </div>
-                    <small style={{ whiteSpace: 'normal', lineHeight: 1.35 }}>
-                      Quỹ: {fund?.name ?? '—'}
-                      {fund?.archived ? ' (❄️ Ví đang lưu trữ/đóng băng)' : ''}
-                      {rec.type === 'transfer' ? ` → ${fMap.get(rec.toFundId ?? -1)?.name ?? '—'}` : ''} · Kỳ tới:{' '}
-                      <b>{fmtDmy(nextDate)}</b>
-                      {rec.lastGeneratedDate ? ` (Đã chạy: ${fmtDmy(rec.lastGeneratedDate)})` : ''}
-                    </small>
                   </div>
-                  <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0, whiteSpace: 'nowrap' }}>
-                    <b className={rec.type === 'income' ? 'inc' : rec.type === 'expense' ? 'exp' : ''}>
-                      {rec.type === 'income' ? '+' : rec.type === 'expense' ? '-' : ''}
-                      {money(rec.amount)}
-                    </b>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button
-                        className="btn"
-                        style={{ padding: '7px 10px', fontSize: 12 }}
-                        title="Phát sinh giao dịch ngay hôm nay"
-                        onClick={() => triggerNow(rec)}
-                      >
-                        Chi ngay
-                      </button>
-                      <button
-                        className="btn"
-                        style={{ padding: '7px 10px', fontSize: 12 }}
-                        onClick={() => toggleRecActive(rec)}
-                      >
-                        {rec.active ? 'Đang bật' : 'Tạm dừng'}
-                      </button>
-                    </div>
+                  <b
+                    className={rec.type === 'income' ? 'inc' : rec.type === 'expense' ? 'exp' : ''}
+                    style={{ whiteSpace: 'nowrap' }}
+                  >
+                    {rec.type === 'income' ? '+' : rec.type === 'expense' ? '-' : ''}
+                    {money(rec.amount)}
+                  </b>
+                  <small style={{ whiteSpace: 'normal', lineHeight: 1.35, flexBasis: '100%', margin: 0, cursor: 'pointer' }} onClick={() => setRecEdit(rec)}>
+                    Quỹ: {fund?.name ?? '—'}
+                    {fund?.archived ? ' (❄️ Ví đang lưu trữ/đóng băng)' : ''}
+                    {rec.type === 'transfer' ? ` → ${fMap.get(rec.toFundId ?? -1)?.name ?? '—'}` : ''} · Kỳ tới:{' '}
+                    <b>{fmtDmy(nextDate)}</b>
+                    {rec.lastGeneratedDate ? ` (Đã chạy: ${fmtDmy(rec.lastGeneratedDate)})` : ''}
+                  </small>
+                  {/* Mô tả và nút nằm hàng riêng để chữ không bị ép trên màn hẹp */}
+                  <div style={{ flexBasis: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                    <button
+                      className="btn"
+                      style={{ padding: '7px 10px', fontSize: 12 }}
+                      title="Phát sinh giao dịch ngay hôm nay"
+                      onClick={() => triggerNow(rec)}
+                    >
+                      Chi ngay
+                    </button>
+                    <button
+                      className="btn"
+                      style={{ padding: '7px 10px', fontSize: 12 }}
+                      onClick={() => toggleRecActive(rec)}
+                    >
+                      {rec.active ? 'Đang bật' : 'Tạm dừng'}
+                    </button>
                   </div>
                 </div>
               )

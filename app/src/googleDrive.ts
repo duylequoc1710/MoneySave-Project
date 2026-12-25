@@ -9,6 +9,8 @@
  * - Phần đầu file là các hàm thuần (unit test được, xem googleDrive.test.ts).
  */
 
+import { stripExportedAt } from './safetyBackup.ts'
+
 export const GOOGLE_CLIENT_ID =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GOOGLE_CLIENT_ID) ||
   '356324629636-1qot1jbqm32k5v15tlatr37ong8o6ja4.apps.googleusercontent.com'
@@ -23,6 +25,8 @@ export interface DriveFile {
   name: string
   modifiedTime?: string
   size?: string
+  /** Metadata riêng của app trên file; hash = dấu vân tay nội dung (không tính exportedAt). */
+  appProperties?: { hash?: string }
 }
 
 // ---------------- Hàm thuần ----------------
@@ -54,6 +58,20 @@ export function pickFilesToPrune(files: DriveFile[], keep = DRIVE_KEEP): string[
   return sortBackups(files)
     .slice(keep)
     .map(f => f.id)
+}
+
+/** Dấu vân tay nội dung sao lưu – bỏ exportedAt để cùng dữ liệu thì cùng hash trên mọi thiết bị. */
+export async function backupContentHash(json: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(stripExportedAt(json)))
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('')
+}
+
+export const DRIVE_EVERY_MS = 24 * 3600_000
+
+/** Có cần nhắc sao lưu Drive? Chỉ khi quá 24 giờ VÀ dữ liệu đã đổi kể từ bản gần nhất (của bất kỳ thiết bị nào). */
+export function driveBackupDue(o: { lastBackupAt: number | null; changedAt: number; now: number }): boolean {
+  if (!o.lastBackupAt) return true
+  return o.now - o.lastBackupAt >= DRIVE_EVERY_MS && o.changedAt > o.lastBackupAt
 }
 
 /** Thân request multipart/related (metadata JSON + nội dung) cho Drive upload API. */
@@ -95,6 +113,11 @@ export function isDriveConnected(): boolean {
 export function lastDriveBackupAt(): number | null {
   const v = Number(lsGet(LAST_DRIVE_BACKUP_KEY))
   return Number.isFinite(v) && v > 0 ? v : null
+}
+
+/** Ghi nhận mốc sao lưu Drive (máy này hoặc thiết bị khác báo qua Cloud); chỉ tiến, không lùi. */
+export function noteDriveBackupAt(at: number) {
+  if (at > (lastDriveBackupAt() ?? 0)) lsSet(LAST_DRIVE_BACKUP_KEY, String(at))
 }
 
 // ---------------- Google Identity Services ----------------
@@ -228,7 +251,7 @@ async function listFiles(tok: string, q: string): Promise<DriveFile[]> {
   const params = new URLSearchParams({
     q,
     spaces: 'drive',
-    fields: 'files(id,name,modifiedTime,size)',
+    fields: 'files(id,name,modifiedTime,size,appProperties)',
     pageSize: '200',
   })
   const r = await api<{ files: DriveFile[] }>(tok, `${API}/files?${params}`)
@@ -258,11 +281,17 @@ export async function listDriveBackups(tok: string): Promise<DriveFile[]> {
   return sortBackups(await listFiles(tok, `'${driveQ(folder)}' in parents and trashed=false`))
 }
 
-/** Tải lên bản sao lưu hôm nay (ghi đè nếu đã có trong ngày) rồi dọn bản cũ. */
-export async function uploadDriveBackup(tok: string, json: string, now = new Date()): Promise<{ name: string; overwritten: boolean; pruned: number }> {
+/** Tải lên bản sao lưu hôm nay (ghi đè nếu đã có trong ngày) rồi dọn bản cũ. Bản mới nhất trên Drive đã giống hệt → không tạo thêm file. */
+export async function uploadDriveBackup(tok: string, json: string, now = new Date()): Promise<{ name: string; overwritten: boolean; pruned: number; unchanged?: boolean }> {
   const folder = await ensureFolder(tok)
   const name = driveBackupName(now)
   const files = await listFiles(tok, `'${driveQ(folder)}' in parents and trashed=false`)
+  const hash = await backupContentHash(json)
+  const newest = sortBackups(files)[0]
+  if (newest?.appProperties?.hash === hash) {
+    noteDriveBackupAt(Date.now())
+    return { name: newest.name, overwritten: false, pruned: 0, unchanged: true }
+  }
   const existing = files.find(f => f.name === name)
   const boundary = 'msb' + Math.random().toString(36).slice(2)
   const headers = { 'Content-Type': `multipart/related; boundary=${boundary}` }
@@ -270,16 +299,16 @@ export async function uploadDriveBackup(tok: string, json: string, now = new Dat
     await api(tok, `${UPLOAD}/files/${existing.id}?uploadType=multipart&fields=id`, {
       method: 'PATCH',
       headers,
-      body: buildMultipartBody({ name }, json, boundary),
+      body: buildMultipartBody({ name, appProperties: { hash } }, json, boundary),
     })
   } else {
     await api(tok, `${UPLOAD}/files?uploadType=multipart&fields=id`, {
       method: 'POST',
       headers,
-      body: buildMultipartBody({ name, parents: [folder], mimeType: 'application/json' }, json, boundary),
+      body: buildMultipartBody({ name, parents: [folder], mimeType: 'application/json', appProperties: { hash } }, json, boundary),
     })
   }
-  lsSet(LAST_DRIVE_BACKUP_KEY, String(Date.now()))
+  noteDriveBackupAt(Date.now())
   // Dọn bản cũ: chỉ xoá sau khi tải lên thành công; lỗi dọn dẹp không làm hỏng lượt sao lưu.
   const all = existing ? files : [...files, { id: '__new__', name }]
   let pruned = 0

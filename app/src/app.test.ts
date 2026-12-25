@@ -1013,3 +1013,15 @@ describe('Ngày mặc định theo khoảng đang xem & nhãn giờ ghi', () => 
     assert.equal(txTimeLabel({ date: '2026-11-16', createdAt: at, recurringId: 3 }), '')
   })
 })
+
+describe('Lịch chi tiêu: dòng tiền từng ngày', () => {
+  it('Cộng thu/chi theo ngày trong tháng, bỏ chuyển quỹ và tháng khác', async () => {
+    const { dailyFlow } = await import('./lib.ts')
+    const tx = (type: string, amount: number, date: string) => ({ type, amount, date, fundId: 1, note: '', createdAt: 0 }) as Tx
+    const m = dailyFlow(
+      [tx('income', 500, '2026-12-01'), tx('expense', 200, '2026-12-01'), tx('expense', 50, '2026-12-03'), tx('transfer', 999, '2026-12-03'), tx('expense', 7, '2026-11-30')],
+      '2026-12',
+    )
+    assert.deepEqual([...m], [['2026-12-01', { inc: 500, exp: 200 }], ['2026-12-03', { inc: 0, exp: 50 }]])
+  })
+})
