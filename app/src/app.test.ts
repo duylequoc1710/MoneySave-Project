@@ -785,8 +785,27 @@ describe('Thẻ tín dụng: báo cáo tổng & kỳ sao kê', () => {
     assert.equal(unpaid.overdueDebt, 1_666_667)
     const paidOne = analyzeCreditFund(card, [inst, tx(4, 7, '2026-11-03', 1_666_667, 'income')], new Date(2026, 10, 6))
     assert.equal(paidOne.overdueDebt, 0)
-    assert.equal(paidOne.previousStatementDebt, 8_333_333) // con số nợ giữ nguyên cách tính
+    assert.equal(paidOne.debt, 8_333_333) // tổng dư nợ giữ nguyên cách tính
+    assert.equal(paidOne.previousStatementDebt, 0)
     assert.notEqual(paidOne.statusTag, 'overdue')
+  })
+  it('Trả kỳ đã chốt: chỉ gồm phần đến hạn, không gồm gốc trả góp chưa lên sao kê', () => {
+    const inst: Tx = {
+      ...tx(1, 7, '2026-10-10', 6_000_000),
+      installment: { termMonths: 6, startDate: '2026-10-10', firstStatementDate: '2026-10-20', conversionFeePct: 0, totalAmountWithFee: 6_000_000, monthlyAmount: 1_000_000 },
+    }
+    const other = tx(2, 7, '2026-10-12', 700_000)
+    const at = (txs: Tx[]) => analyzeCreditFund(card, txs, new Date(2026, 10, 2))
+    const a = at([inst, other])
+    assert.equal(a.debt, 6_700_000)
+    assert.equal(a.previousStatementDebt, 1_700_000) // 1 kỳ góp + chi thường
+    assert.ok(a.advice.includes('1,700,000'))
+    // Trả một phần thì còn đúng phần thiếu; trả đủ thì hết nhắc
+    assert.equal(at([inst, other, tx(3, 7, '2026-11-01', 1_000_000, 'income')]).previousStatementDebt, 700_000)
+    assert.equal(at([inst, other, tx(3, 7, '2026-11-01', 1_700_000, 'income')]).previousStatementDebt, 0)
+    // Tất toán sớm khoản góp (đánh dấu đủ 6 kỳ) thì khoản chi thường vẫn phải trả
+    const early = { ...inst, installment: { ...inst.installment!, paidCyclesManual: 6 } }
+    assert.equal(at([early, other, tx(3, 7, '2026-10-15', 6_000_000, 'income')]).previousStatementDebt, 700_000)
   })
 })
 

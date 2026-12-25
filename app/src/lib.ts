@@ -680,7 +680,7 @@ export interface CreditCardAnalysis {
   /** Ngày hạn thanh toán của kỳ sao kê đang mở (ví dụ sao kê 20/10 -> 20/11 có hạn TT là 05/12) */
   nextCycleDueDate: string
   daysUntilNextCycleDue: number
-  /** Dư nợ còn lại của kỳ sao kê đã chốt (<= lastStatementDate) cần thanh toán vào hạn gần nhất (nextDueDate) */
+  /** Dư nợ còn lại của kỳ sao kê đã chốt (<= lastStatementDate) cần thanh toán vào hạn gần nhất (nextDueDate), không gồm gốc trả góp chưa lên sao kê */
   previousStatementDebt: number
   interestFreeDaysToday: number
   currentCycleSpend: number
@@ -759,18 +759,18 @@ export function analyzeCreditFund(fund: Fund, txs: Tx[], refDate: Date = new Dat
       const eff = effectOn(t, fund.id!)
       return eff > 0 ? s + eff : s
     }, 0)
-  const previousStatementDebt = Math.max(0, Math.min(debt, debtAtLastStmt - paymentsAfterLastStmt))
-
-  // Gốc trả góp của các kỳ chưa lên sao kê nằm trong previousStatementDebt nhưng chưa phải trả → không coi là quá hạn
+  // Gốc trả góp của các kỳ chưa lên sao kê (và chưa đánh dấu đã trả) vẫn nằm trong dư nợ nhưng chưa phải trả ở kỳ này
   const unbilledInstallments = txs
     .filter(t => t.fundId === fund.id && t.type === 'expense' && t.installment && t.date <= lastStmtYmd)
     .reduce((s, t) => {
       const st = computeInstallmentStatus(t, fund, today)!
-      return s + (t.amount * st.schedule.filter(c => c.statementDate > lastStmtYmd).length) / st.termMonths
+      const unbilled = st.schedule.filter(c => c.statementDate > lastStmtYmd && c.status !== 'paid').length
+      return s + (t.amount * unbilled) / st.termMonths
     }, 0)
-  const unpaidDue = Math.round(previousStatementDebt - unbilledInstallments)
+  const unpaidDue = Math.max(0, Math.round(Math.min(debt, debtAtLastStmt - paymentsAfterLastStmt) - unbilledInstallments))
   // Dưới 1,000 ₫ là phần lẻ do làm tròn tiền trả góp từng kỳ
-  const overdueDebt = dueOfLastStmt < today && unpaidDue >= 1000 ? unpaidDue : 0
+  const previousStatementDebt = unbilledInstallments > 0 && unpaidDue < 1000 ? 0 : unpaidDue
+  const overdueDebt = dueOfLastStmt < today && previousStatementDebt >= 1000 ? previousStatementDebt : 0
   const nextDue = overdueDebt > 0 || dueOfLastStmt >= today ? dueOfLastStmt : dueOfNextStmt
   const daysUntilDue = differenceInCalendarDays(nextDue, today)
 
