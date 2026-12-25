@@ -10,7 +10,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - Quy trình: theo kit WORKFLOW 2.5 (23/12/2026) – nhật ký `docs/SESSIONS_LOG.md`, sổ tay `docs/NOW.md`, plugin cài bằng `.claude/cloud-setup.sh`, đúng bản kit đã thẩm định.
 - Git: working tree sạch, không có thay đổi chưa đẩy (đã kiểm tra 2026-11-04).
 - PO đã đổi rule Firebase (két `moneysave_users`), xác nhận 2 thiết bị đồng bộ khớp (2026-11-16). Giai đoạn 2 khoá két cũ: **PO báo đã hoàn tất (2026-11-16)** theo 09 §6.3 – rule chỉ còn `moneysave_users`. Nếu có lỗi đồng bộ: kiểm tra rule, hoàn tác theo 06 mục 5. Bước tuỳ chọn còn lại: xoá nhánh `moneysave_vaults` trên tab Data sau vài tuần ổn định.
-- `npm test`: 98/98 pass. `main` = v2.25.0 (25/12/2026; trước đó v2.24.1, v2.24.0, v2.23.0, v2.22.0, v2.21.0, v2.20.1; v2.18.1: sửa lịch chọn ngày màn hẹp – 2026-12-08; v2.18.0: số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
+- `npm test`: 98/98 pass. `main` = v2.25.1 (25/12/2026; trước đó v2.25.0, v2.24.1, v2.24.0, v2.23.0, v2.22.0, v2.21.0, v2.20.1; v2.18.1: sửa lịch chọn ngày màn hẹp – 2026-12-08; v2.18.0: số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
 - Tính năng hoàn thành đến v2.8.0: xem `../CHANGELOG.md`, `06-ROADMAP.md`, `01-SRS.md` (FR-01…FR-39).
 
 ## 3. Cấu trúc thư mục
@@ -50,7 +50,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - **[v2.20.0] "Còn tiêu được":** PO chốt 25/12 thay cho "Tổng số dư chỉ đến hôm nay" (sợ cảm giác dư dả khi còn nợ thẻ); trả góp chỉ trừ kỳ tới. `computeTotalBalance` vẫn dùng ở ô chọn ví ("Tổng cộng"). v2.20.1 trừ cả tiền đã dành cho mục tiêu tiết kiệm (PO chốt). Chờ PO đối chiếu số thật.
 - **[v2.24.0] Ẩn khoản cân đối số dư khỏi danh sách (FR-67):** đã lên `main` (PR #16).
 - **[v2.24.1] Nút trả thẻ chỉ điền phần đến hạn (FR-66):** đã lên `main` (PR #17).
-- **[v2.25.1] Dải trắng dưới đáy trên Samsung Internet (FR-70):** PO báo 25/12; đang thử ở PR nháp, chưa xác nhận trên máy thật. Nếu vẫn trắng: trình duyệt không cho app đổi, đừng đoán tiếp.
+- **[v2.25.1] Dải trắng dưới đáy trên Samsung Internet (FR-70):** PO báo 25/12; đã lên `main` (PR #19), chờ PO xác nhận trên máy thật. Nếu vẫn trắng: trình duyệt không cho app đổi, đừng đoán tiếp.
 - **[v2.25.0] Mọi hộp thoại theo kiểu mới (FR-68):** đã lên `main` (PR #18).
 - **[v2.25.0] Cảm giác chạm (FR-69):** bàn phím số, rung nhẹ, phản hồi khi chạm đã lên `main` (PR #18), chờ PO thử máy Android thật.
 - **[Xong, không phải lỗi app] Màu trên Android:** PO xác nhận 25/12: app được cài từ Samsung Internet (S25 Ultra), chế độ tối của trình duyệt này ép tối trang. Không cần sửa màu.
