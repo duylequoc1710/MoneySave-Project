@@ -45,6 +45,7 @@
 | T-45 | v2.19.0: `app.test.ts` – `usualByCategory`. Playwright trang Báo cáo 320/375px, Sáng/Tối, Ngày/Tuần/Tháng/Năm: không tràn ngang; bấm ngày → giao dịch, bấm nhóm → chi tiết nhóm; kỳ không có tiền vào | ✅ tự động · ⏳ PO |
 | T-46 | v2.20.0: `app.test.ts` – `computeSpendable`, `upcomingRecurringTxs` (4 test). Playwright Tổng quan + bảng trừ 390px Tối, 320px Sáng (số âm): không tràn, bật ẩn số dư thì bảng không lộ số | ✅ dữ liệu mẫu; chờ PO đối chiếu số thật |
 | T-47 | v2.20.1: `app.test.ts` – tiền đã dành tiết kiệm (cộng theo ví, chặn theo số dư, bỏ ví ngoài tổng). Playwright bảng trừ 390/320px | ✅ dữ liệu mẫu; chờ PO đối chiếu số thật |
+| T-55 | v2.24.1: `app.test.ts` – phần đến hạn khi có trả góp (chưa trả, trả một phần, trả đủ, tất toán sớm). Playwright 320/390px: Tổng quan, chi tiết thẻ, số tiền điền sẵn trong form | ✅ |
 | T-54 | v2.24.0: `app.test.ts` – chỉ ẩn thu/chi cân đối, chuyển tiền/tiết kiệm vẫn hiện, số dư giữ nguyên. Playwright 320/390px: Tổng quan, Sổ (đóng/mở mục, tổng ngày, mở chi tiết) | ✅ |
 | T-53 | v2.23.0: `app.test.ts` – thẻ quá hạn (đúng ngày hạn, quá 1 ngày, đã trả đủ, trả góp đã/chưa trả kỳ). Playwright 320/390px: nhãn quá hạn, tự tắt "Không tính vào báo cáo", dòng định kỳ | ✅ |
 | T-52 | v2.23.0: Playwright 4 hộp thoại 320px Tối, 390px Sáng: không tràn; lưu chi tiêu, chuyển tiền + phí, định kỳ, sửa giao dịch, thêm/sửa ví, ±1 kỳ trả góp ghi đúng dữ liệu; bàn phím số không che ô nhập | ✅ dữ liệu mẫu; chờ PO xem trên iPhone |

@@ -4,6 +4,11 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.24.1] – 2026-12-25
+### 💳 Trả thẻ đúng phần đến hạn
+- Thẻ có trả góp: nút "Trả kỳ đã chốt", ô "Kỳ đã chốt", "Cần trả" ở Tổng quan và lời nhắc đến hạn chỉ tính phần đến hạn, không gồm gốc trả góp của các kỳ chưa lên sao kê.
+- Trả đủ phần đến hạn thì hết nhắc, dù khoản trả góp vẫn còn. Tổng dư nợ và số dư không đổi.
+
 ## [v2.24.0] – 2026-12-25
 ### 🧾 Khoản cân đối số dư không lẫn vào danh sách
 - Khoản thu/chi bật "Không tính vào báo cáo" không còn hiện trong danh sách ngày của Sổ giao dịch và "Giao dịch gần đây"; tổng từng ngày cũng không cộng.
