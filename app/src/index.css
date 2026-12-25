@@ -895,65 +895,6 @@ h2 {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent);
   background: color-mix(in srgb, var(--acc) 4%, var(--bg));
 }
-.ml-amount-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-.ml-amount-caption {
-  font-size: 12px;
-  color: var(--mut);
-  font-weight: 500;
-}
-.ml-amount-mode-badge {
-  font-size: 12px;
-  color: var(--acc);
-  font-weight: 600;
-}
-.ml-amount-val-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.ml-currency-pill {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--fg) 8%, transparent);
-  color: var(--mut);
-  letter-spacing: 0.02em;
-}
-.ml-amount-val {
-  font-size: 30px;
-  font-weight: 800;
-  color: var(--fg);
-  flex: 1;
-  letter-spacing: -0.02em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ml-amount-clear-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 0;
-  background: color-mix(in srgb, var(--fg) 14%, transparent);
-  color: var(--fg);
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.08s ease;
-}
-.ml-amount-clear-btn:active {
-  transform: scale(0.9);
-}
 
 /* In-App Calculator Keypad (1 khối chung chuẩn MoneySave) */
 .ml-keypad-container {
@@ -1522,10 +1463,12 @@ h2 {
 .ov-due.bg-rec {
   font-size: 13px;
   flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 14px;
   padding-left: 54px;
 }
-.bg-rec > span {
-  flex: 1;
+.bg-rec > .ios-switch {
+  margin-left: auto;
 }
 .bg-rec small {
   display: block;
@@ -1540,21 +1483,13 @@ h2 {
     font-size: 15px;
   }
   .ov-due.bg-rec {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    padding-left: 50px;
-  }
-  .bg-rec > span {
-    flex: 1 0 100%;
+    padding-left: 0;
   }
 }
 .bg-rec .ios-switch::before {
   content: '';
   position: absolute;
   inset: -7px 0;
-}
-.bg-rec .btn {
-  white-space: nowrap;
 }
 /* Trang Cài đặt: dòng bấm được */
 .set-row {
@@ -1659,9 +1594,6 @@ h2 {
 .ios-switch.on::after {
   transform: translateX(22px);
 }
-.wallet-toggle-group {
-  margin-top: 8px;
-}
 .wallet-toggle-card {
   background: color-mix(in srgb, var(--fg) 6%, var(--card));
   border: 1px solid var(--bd);
@@ -1672,26 +1604,6 @@ h2 {
   align-items: center;
   font-weight: 500;
   font-size: 16px;
-}
-.wallet-toggle-desc {
-  color: var(--mut);
-  font-size: 13px;
-  margin: 6px 8px 14px;
-}
-.wallet-action-row {
-  width: 100%;
-  background: color-mix(in srgb, var(--fg) 6%, var(--card));
-  border: 0;
-  border-bottom: 1px solid var(--bd);
-  padding: 15px 16px;
-  text-align: center;
-  color: var(--acc);
-  font-weight: 600;
-  font-size: 16px;
-  cursor: pointer;
-}
-.wallet-action-row:hover {
-  background: color-mix(in srgb, var(--fg) 10%, var(--card));
 }
 
 /* Chi tiết giao dịch (Transaction Detail View - Chuẩn MoneySave) */
@@ -2133,4 +2045,270 @@ h2 {
   border-color: var(--acc);
   background: color-mix(in srgb, var(--acc) 16%, transparent);
   font-weight: 600;
+}
+
+/* Hộp thoại kiểu mới (.dl): đầu gọn, thẻ lớn, dòng "nhãn – giá trị", nút chính bám đáy */
+.dl-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.dl-head b {
+  text-align: center;
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-ib {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  cursor: pointer;
+}
+.dl .card {
+  background: color-mix(in srgb, var(--fg) 4%, var(--card));
+}
+.dl .rp-hero {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--acc)) 15%, var(--card)), color-mix(in srgb, var(--fg) 4%, var(--card)) 65%);
+}
+.dl .rp-hero small {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+}
+.dl .rp-tile small.exp {
+  color: var(--exp);
+}
+.dl .rp-pair .rp-tile b {
+  font-size: 16px;
+}
+.dl .rp-line.mut {
+  flex-wrap: wrap;
+}
+.dl .rp-line.mut small {
+  white-space: nowrap;
+}
+.dl .dl-rows {
+  padding: 0 14px;
+}
+.dl-rows > * + *,
+.dl-rows .dl-row + .dl-row {
+  border-top: 1px solid var(--bd);
+}
+.dl-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+button.dl-row,
+.dl-row[role='button'] {
+  cursor: pointer;
+}
+.dl-row > svg {
+  flex: none;
+  color: var(--mut);
+}
+.dl-row .lb {
+  color: var(--mut);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.dl-row .vl {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-weight: 600;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.dl-row .vl.l {
+  text-align: left;
+}
+.dl-row .vl small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--mut);
+}
+.dl-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  text-align: right;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  font-size: 16px;
+}
+.dl-row:focus-within .lb,
+.dl-row.on .lb {
+  color: var(--acc);
+}
+.dl .seg button {
+  padding-inline: 4px;
+}
+.dl .si-facts {
+  padding-bottom: 10px;
+}
+/* sticky tính từ mép trong của padding .sheet nên phải bù lại phần padding đáy */
+.dl-foot {
+  position: sticky;
+  bottom: calc(-24px - env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 -18px calc(-24px - env(safe-area-inset-bottom));
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  background: var(--card);
+}
+.dl.kp-open .dl-foot {
+  position: static; /* không che ô đang nhập khi mở bàn phím số */
+}
+.dl-foot p {
+  flex: 1 0 100%;
+}
+.dl-foot .btn,
+.dl-full {
+  min-height: 50px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.dl-foot .btn.pri {
+  flex: 1;
+}
+.dl-full {
+  width: 100%;
+}
+.dl-amt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+.dl-amt.on {
+  border-color: var(--acc);
+}
+.dl-amt strong {
+  overflow-wrap: anywhere;
+}
+.dl-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.dl-id .ico {
+  width: 56px;
+  height: 56px;
+  font-size: 28px;
+}
+.dl-id strong {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+.dl-id + div {
+  gap: 0 !important;
+  justify-content: space-between;
+  margin-bottom: 0 !important;
+}
+.dl-quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dl-quick.three {
+  grid-template-columns: 1fr 1fr 48px;
+}
+.dl-quick .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dl-sel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--acc);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dl-warn {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--exp);
+}
+.dl-pig {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin-top: 12px;
+}
+.dl-pig .rp-pig {
+  position: absolute;
+  margin: 0;
+}
+.dl-marks {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.dl-marks span:nth-child(2) {
+  text-align: center;
+}
+.dl-marks span:last-child {
+  text-align: right;
+}
+.dl-marks b {
+  display: block;
+  color: var(--fg);
+}
+@media (max-width: 359px) {
+  .dl-quick {
+    gap: 6px;
+  }
+  .dl-quick .btn {
+    gap: 5px;
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+}
+
+.dl button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

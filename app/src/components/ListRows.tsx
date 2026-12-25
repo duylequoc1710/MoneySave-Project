@@ -53,8 +53,11 @@ export function CreditRow({ fund: f, info, show = money, note, onClick }: {
   note?: ReactNode
   onClick: () => void
 }) {
-  const due = info.statusTag === 'due-soon'
-  const status = due
+  const overdue = info.statusTag === 'overdue'
+  const due = overdue || info.statusTag === 'due-soon'
+  const status = overdue
+    ? `Quá hạn từ ${fmtDmy(info.nextDueDate).slice(0, 5)}`
+    : due
     ? `Đến hạn ${fmtDmy(info.nextDueDate).slice(0, 5)} · ${info.daysUntilDue > 0 ? `còn ${info.daysUntilDue} ngày` : 'hôm nay'}`
     : info.statusTag === 'closing-soon'
       ? `Chốt sao kê ${fmtDmy(info.nextStatementDate).slice(0, 5)}`

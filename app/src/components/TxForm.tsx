@@ -1,10 +1,11 @@
-import { ChevronRight } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, ChevronRight, X } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, processRecurringTransactions, type RecFrequency, type Tx, type TxType } from '../db'
 import { addDays } from 'date-fns'
 import { evaluateKeypadExpression, formatKeypadDisplay, frequentAmounts, lastFundForCategory, txFormPageDefaults, money, rankFrequentCategories, ymd } from '../lib'
 import DateInput from './DateInput'
+import SheetHead from './SheetHead'
 import Keypad, { NumericInputBox } from './Keypad'
 import CategoryPickerModal from './CategoryPickerModal'
 import { InAppSelect, fundsToSelectOptions } from './InAppSelectModal'
@@ -51,6 +52,7 @@ export default function TxForm({
   const [isRecurring, setIsRecurring] = useState(false)
   const [frequency, setFrequency] = useState<RecFrequency>('monthly')
   const [dayOfMonth, setDayOfMonth] = useState<string>(() => String(new Date().getDate()))
+  const [showMore, setShowMore] = useState(false)
   const [err, setErr] = useState('')
 
   const sheetRef = useRef<HTMLDivElement>(null)
@@ -178,18 +180,18 @@ export default function TxForm({
     }
   }
 
+  // Tuỳ chọn đang bật vẫn phải thấy được khi khung "Tuỳ chọn thêm" đang gập
+  const activeOptions = [
+    isRecurring && 'Lặp lại định kỳ',
+    excludeFromReport && 'Không tính vào báo cáo',
+    type === 'transfer' && hasFee && 'Có phí chuyển khoản',
+  ].filter(Boolean)
+  const amountText = formatKeypadDisplay(amount || '0')
+
   return (
     <div className="sheetbg" onClick={onClose} style={{ zIndex: 88 }}>
-      <div ref={sheetRef} className={`sheet ${showKeypad ? 'kp-open' : ''}`} onClick={e => e.stopPropagation()}>
-        <div className="ml-tx-header">
-          <button type="button" className="ml-tx-cancel-btn" onClick={onClose}>
-            Huỷ
-          </button>
-          <div className="ml-tx-title">
-            {tx ? 'Sửa Giao Dịch' : 'Thêm Giao Dịch'}
-          </div>
-          <div style={{ width: 48 }} />
-        </div>
+      <div ref={sheetRef} className={`sheet dl ${showKeypad ? 'kp-open' : ''}`} onClick={e => e.stopPropagation()}>
+        <SheetHead title={tx ? 'Sửa giao dịch' : 'Thêm giao dịch'} onClose={onClose} />
 
         <div className="seg">
           {(['expense', 'income', 'transfer'] as TxType[]).map(t => (
@@ -199,45 +201,52 @@ export default function TxForm({
               onClick={() => {
                 setType(t)
                 setCategoryId('')
-                if (t === 'transfer') setExcludeFromReport(true)
+                // Rời "Chuyển tiền" thì trả lại mặc định, kẻo khoản chi bị loại khỏi báo cáo mà không hay
+                if (t === 'transfer' || type === 'transfer') setExcludeFromReport(t === 'transfer')
               }}
             >
-              {t === 'expense' ? 'Chi tiêu' : t === 'income' ? 'Thu nhập' : 'Chuyển / Trả thẻ'}
+              {t === 'expense' ? 'Chi tiêu' : t === 'income' ? 'Thu nhập' : 'Chuyển tiền'}
             </button>
           ))}
         </div>
 
-        {/* Khối hiển thị Số tiền kiểu MoneySave – không kích hoạt bàn phím hệ thống của OS */}
+        {/* Ô số tiền mở bàn phím số trong app, không gọi bàn phím hệ thống */}
         <div
           ref={amountBoxRef}
-          className={`ml-amount-display-box ${showKeypad ? 'active' : ''}`}
+          role="button"
+          tabIndex={0}
+          className={`card rp-hero dl-amt ${showKeypad ? 'on' : ''}`}
+          style={{ '--tone': `var(--${type === 'expense' ? 'exp' : type === 'income' ? 'inc' : 'info'})` } as CSSProperties}
           onClick={() => setShowKeypad(true)}
+          onKeyDown={e => {
+            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault()
+              setShowKeypad(true)
+            }
+          }}
         >
-          <div className="ml-amount-head">
-            <span className="ml-amount-caption">Số tiền</span>
-            <span className="ml-amount-mode-badge">
-              {showKeypad ? 'Bàn phím đang mở' : 'Chạm để sửa'}
-            </span>
-          </div>
-          <div className="ml-amount-val-row">
-            <span className="ml-currency-pill">VND</span>
-            <span className="ml-amount-val">
-              {formatKeypadDisplay(amount || '0')}
-            </span>
-            {showKeypad && amount && amount !== '0' && (
-              <button
-                type="button"
-                className="ml-amount-clear-btn"
-                onClick={e => {
-                  e.stopPropagation()
-                  setAmount('0')
-                }}
-                aria-label="Xoá số tiền"
-              >
-                ✕
-              </button>
-            )}
-          </div>
+          <span>
+            <small>{type === 'expense' ? 'Số tiền chi' : type === 'income' ? 'Số tiền nhận' : 'Số tiền chuyển'}</small>
+            <strong
+              className={type === 'expense' ? 'exp' : type === 'income' ? 'inc' : ''}
+              style={amountText.length > 11 ? { fontSize: 28 } : undefined}
+            >
+              {amountText} ₫
+            </strong>
+          </span>
+          {showKeypad && amount && amount !== '0' && (
+            <button
+              type="button"
+              className="dl-ib"
+              onClick={e => {
+                e.stopPropagation()
+                setAmount('0')
+              }}
+              aria-label="Xoá số tiền"
+            >
+              <X size={20} aria-hidden />
+            </button>
+          )}
         </div>
 
         {/* Bàn phím số tích hợp liền mạch chuẩn MoneySave */}
@@ -245,82 +254,66 @@ export default function TxForm({
           <Keypad
             containerRef={keypadRef}
             value={amount}
-            onChange={setAmount}
+            onChange={v => {
+              setAmount(v)
+              setErr('')
+            }}
             onDone={() => setShowKeypad(false)}
             suggestions={frequentAmounts(recentTxs, selCat?.id)}
           />
         )}
 
-        {type !== 'transfer' && (
-          <div className="fld" style={{ marginTop: 14 }}>
-            <span>Nhóm chi tiêu / thu nhập</span>
-            <div
-              className="ml-select-tile"
-              onClick={() => setShowCatPicker(true)}
-              role="button"
-              tabIndex={0}
-            >
-              <div
-                className="ico round"
-                style={{
-                  background: (selCat?.color || 'var(--acc)') + '25',
-                  color: selCat?.color || 'var(--acc)',
-                  width: 36,
-                  height: 36,
-                  fontSize: 18,
-                }}
+        {type !== 'transfer' && !tx && frequentCats.length > 1 && (
+          <div className="quick-cats" style={{ margin: '0 0 12px' }} aria-label="Nhóm hay dùng">
+            {frequentCats.map(c => (
+              <button
+                key={c.id}
+                type="button"
+                className={c.id === selCat?.id ? 'on' : ''}
+                aria-pressed={c.id === selCat?.id}
+                onClick={() => pickCategory(c)}
               >
-                {selCat?.icon || '🏷️'}
-              </div>
-              <div className="grow" style={{ marginLeft: 8 }}>
-                <b style={{ fontSize: 15, display: 'block' }}>{selCat?.name || 'Chọn nhóm'}</b>
-              </div>
-              <span className="mut" style={{ fontSize: 18 }}><ChevronRight size="1em" aria-hidden /></span>
-            </div>
-            {!tx && frequentCats.length > 1 && (
-              <div className="quick-cats" aria-label="Nhóm hay dùng">
-                {frequentCats.map(c => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={c.id === selCat?.id ? 'on' : ''}
-                    aria-pressed={c.id === selCat?.id}
-                    onClick={() => pickCategory(c)}
-                  >
-                    <span aria-hidden>{c.icon}</span> {c.name}
-                  </button>
-                ))}
-              </div>
-            )}
+                <span aria-hidden>{c.icon}</span> {c.name}
+              </button>
+            ))}
           </div>
         )}
-        <div className="fld">
-          <span>{type === 'transfer' ? 'Từ quỹ (nguồn)' : 'Quỹ / Thẻ thanh toán'}</span>
+
+        <div className="card dl-rows">
+          {type !== 'transfer' && (
+            <button type="button" className="dl-row" onClick={() => setShowCatPicker(true)}>
+              <span className="lb">Nhóm</span>
+              <span className="vl">{selCat ? `${selCat.icon} ${selCat.name}` : 'Chọn nhóm'}</span>
+              <ChevronRight size={20} aria-hidden />
+            </button>
+          )}
           <InAppSelect
-            title={type === 'transfer' ? 'Chọn quỹ nguồn' : 'Chọn Quỹ / Thẻ thanh toán'}
+            variant="row"
+            label={type === 'transfer' ? 'Từ ví' : type === 'income' ? 'Nhận vào' : 'Trả bằng'}
+            title={type === 'transfer' ? 'Chọn quỹ nguồn' : 'Chọn Quỹ / Thẻ'}
             value={fid ?? 0}
             options={fundsToSelectOptions(funds)}
             onChange={v => setFundId(Number(v))}
           />
-        </div>
-        {type === 'transfer' && (
-          <div className="fld">
-            <span>Đến quỹ / Thẻ nhận</span>
+          {type === 'transfer' && (
             <InAppSelect
+              variant="row"
+              label="Đến ví / thẻ"
               title="Chọn quỹ / Thẻ nhận"
               value={toFundId === '' ? 0 : Number(toFundId)}
               options={fundsToSelectOptions(
                 funds.filter(f => f.id !== fid),
                 undefined,
-                { emptyOption: { value: 0, label: '— Chọn quỹ / thẻ nhận —', icon: '👛' } }
+                { emptyOption: { value: 0, label: 'Chọn ví / thẻ nhận', icon: '👛' } }
               )}
-              onChange={v => setToFundId(v === 0 ? '' : Number(v))}
+              onChange={v => {
+                setToFundId(v === 0 ? '' : Number(v))
+                setErr('')
+              }}
             />
-          </div>
-        )}
-        <div className="fld">
-          <span>{isRecurring ? 'Ngày bắt đầu áp dụng' : 'Ngày giao dịch'}</span>
+          )}
           <DateInput
+            label={isRecurring ? 'Bắt đầu từ' : 'Ngày'}
             value={date}
             onChange={val => {
               setDate(val)
@@ -328,122 +321,122 @@ export default function TxForm({
               if (d >= 1 && d <= 31) setDayOfMonth(String(d))
             }}
           />
+          <label className="dl-row">
+            <span className="lb">Ghi chú</span>
+            <input value={note} onChange={e => setNote(e.target.value)} placeholder="VD: Tiền điện" />
+          </label>
         </div>
-        <label className="fld">
-          <span>Ghi chú / Tên hóa đơn</span>
-          <input value={note} onChange={e => setNote(e.target.value)} placeholder="VD: Tiền điện, Xăng rửa xe..." />
-        </label>
 
-        {/* Tuỳ chọn Không tính vào báo cáo & Phí chuyển khoản */}
-        <div className="card" style={{ background: 'var(--bg)', marginBottom: 12, padding: 12 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 14 }}>Không tính vào báo cáo</div>
-              <small className="mut">
-                {type === 'transfer'
-                  ? 'Giao dịch chuyển và nhận sẽ được loại khỏi báo cáo ở cả hai ví'
-                  : 'Giao dịch này sẽ không đưa vào thống kê báo cáo Thu/Chi'}
+        <div className="card dl-rows">
+          <button type="button" className="dl-row" aria-expanded={showMore} onClick={() => setShowMore(v => !v)}>
+            <span className="vl l">
+              Tuỳ chọn thêm
+              <small>
+                {activeOptions.length > 0
+                  ? `Đang bật: ${activeOptions.join(', ')}`
+                  : tx
+                    ? 'Không tính vào báo cáo'
+                    : 'Định kỳ, không tính vào báo cáo'}
               </small>
-            </div>
-            <button
-              type="button"
-              className={`ios-switch ${excludeFromReport ? 'on' : ''}`}
-              onClick={() => setExcludeFromReport(v => !v)}
-              aria-label="Không tính vào báo cáo"
-            />
-          </div>
-
-          {type === 'transfer' && !tx && (
-            <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--bd)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 600, fontSize: 14 }}>Thêm phí chuyển khoản</span>
-                <button
-                  type="button"
-                  className={`ios-switch ${hasFee ? 'on' : ''}`}
-                  onClick={() => setHasFee(v => !v)}
-                  aria-label="Thêm phí chuyển khoản"
-                />
-              </div>
-              {hasFee && (
-                <div className="fld" style={{ marginTop: 8, marginBottom: 0 }}>
-                  <span>Phí chuyển khoản (₫)</span>
-                  <NumericInputBox
-                    variant="field"
-                    value={feeAmount}
-                    onChange={setFeeAmount}
-                    placeholder="VD: 3,300"
-                    suffix="₫"
-                    suggestions={[1100, 2200, 3300, 5500, 11000]}
+            </span>
+            <ChevronDown size={20} aria-hidden style={showMore ? { transform: 'rotate(180deg)' } : undefined} />
+          </button>
+          {showMore && (
+            <>
+              {!tx && (
+                <div className="dl-row">
+                  <span className="vl l">
+                    Lặp lại định kỳ<small>Tự ghi khi đến ngày</small>
+                  </span>
+                  <button
+                    type="button"
+                    className={`ios-switch ${isRecurring ? 'on' : ''}`}
+                    aria-pressed={isRecurring}
+                    onClick={() => setIsRecurring(v => !v)}
+                    aria-label="Lặp lại định kỳ"
                   />
                 </div>
               )}
-            </div>
+              {!tx && isRecurring && (
+                <InAppSelect<RecFrequency>
+                  variant="row"
+                  label="Chu kỳ"
+                  title="Chọn chu kỳ lặp"
+                  value={frequency}
+                  options={[
+                    { value: 'monthly', label: 'Hàng tháng', icon: '🗓️', subLabel: 'Lặp cố định theo ngày trong tháng' },
+                    { value: 'weekly', label: 'Hàng tuần', icon: '📅', subLabel: 'Lặp mỗi 7 ngày' },
+                    { value: 'daily', label: 'Hàng ngày', icon: '⏰', subLabel: 'Lặp mỗi ngày' },
+                    { value: 'yearly', label: 'Hàng năm', icon: '🎉', subLabel: 'Lặp mỗi năm 1 lần' },
+                  ]}
+                  onChange={v => setFrequency(v)}
+                />
+              )}
+              {!tx && isRecurring && frequency === 'monthly' && (
+                <NumericInputBox
+                  variant="row"
+                  label="Vào ngày (1-31)"
+                  value={dayOfMonth}
+                  onChange={setDayOfMonth}
+                  placeholder="1-31"
+                  suffix=""
+                  suggestions={[1, 5, 10, 15, 25, 30]}
+                  minVal={1}
+                  maxVal={31}
+                />
+              )}
+              <div className="dl-row">
+                <span className="vl l">
+                  Không tính vào báo cáo
+                  <small>{type === 'transfer' ? 'Loại khỏi báo cáo ở cả hai ví' : 'Không đưa vào thống kê thu, chi'}</small>
+                </span>
+                <button
+                  type="button"
+                  className={`ios-switch ${excludeFromReport ? 'on' : ''}`}
+                  aria-pressed={excludeFromReport}
+                  onClick={() => setExcludeFromReport(v => !v)}
+                  aria-label="Không tính vào báo cáo"
+                />
+              </div>
+              {type === 'transfer' && !tx && (
+                <div className="dl-row">
+                  <span className="vl l">Thêm phí chuyển khoản</span>
+                  <button
+                    type="button"
+                    className={`ios-switch ${hasFee ? 'on' : ''}`}
+                    aria-pressed={hasFee}
+                    onClick={() => setHasFee(v => !v)}
+                    aria-label="Thêm phí chuyển khoản"
+                  />
+                </div>
+              )}
+              {type === 'transfer' && !tx && hasFee && (
+                <NumericInputBox
+                  variant="row"
+                  label="Phí"
+                  value={feeAmount}
+                  onChange={setFeeAmount}
+                  placeholder="VD: 3,300"
+                  suggestions={[1100, 2200, 3300, 5500, 11000]}
+                />
+              )}
+            </>
           )}
         </div>
 
-        {!tx && (
-          <div className="card" style={{ background: 'var(--bg)', marginBottom: 12, padding: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 600, fontSize: 14 }}>
-                🔁 Cài làm Giao dịch định kỳ (tự động thực hiện khi đến ngày)
-              </span>
-              <button
-                type="button"
-                className={`ios-switch ${isRecurring ? 'on' : ''}`}
-                onClick={() => setIsRecurring(v => !v)}
-                aria-label="Giao dịch định kỳ"
-              />
-            </div>
-            {isRecurring && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 10 }}>
-                <div className="fld" style={{ marginBottom: 0 }}>
-                  <span>Chu kỳ lặp</span>
-                  <InAppSelect<RecFrequency>
-                    title="Chọn chu kỳ lặp"
-                    value={frequency}
-                    options={[
-                      { value: 'monthly', label: 'Hàng tháng', icon: '🗓️', subLabel: 'Lặp cố định theo ngày trong tháng' },
-                      { value: 'weekly', label: 'Hàng tuần', icon: '📅', subLabel: 'Lặp mỗi 7 ngày' },
-                      { value: 'daily', label: 'Hàng ngày', icon: '⏰', subLabel: 'Lặp mỗi ngày' },
-                      { value: 'yearly', label: 'Hàng năm', icon: '🎉', subLabel: 'Lặp mỗi năm 1 lần' },
-                    ]}
-                    onChange={v => setFrequency(v)}
-                  />
-                </div>
-                {frequency === 'monthly' && (
-                  <div className="fld" style={{ marginBottom: 0 }}>
-                    <span>Ngày cố định (1-31)</span>
-                    <NumericInputBox
-                      variant="field"
-                      value={dayOfMonth}
-                      onChange={setDayOfMonth}
-                      placeholder="1-31"
-                      suffix="ngày"
-                      suggestions={[1, 5, 10, 15, 25, 30]}
-                      minVal={1}
-                      maxVal={31}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {err && <p className="exp" style={{ marginBottom: 10 }}>{err}</p>}
-        <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+        <div className="dl-foot">
+          {err && (
+            <p className="exp" role="alert">
+              {err}
+            </p>
+          )}
           {tx && (
             <button type="button" className="btn dng" onClick={del}>
               Xoá
             </button>
           )}
-          <button
-            type="button"
-            className="btn pri"
-            style={{ flex: 1, padding: '13px 20px', fontSize: 16, borderRadius: 14 }}
-            onClick={save}
-          >
-            {isRecurring && !tx ? 'Lưu & Bật tự động' : 'Lưu'}
+          <button type="button" className="btn pri" onClick={save}>
+            {isRecurring && !tx ? 'Lưu & bật tự động' : 'Lưu'}
           </button>
         </div>
         {showCatPicker && (

@@ -235,7 +235,7 @@ export default function Budgets() {
                       {rec.active ? `Kỳ tới ${fmtDmy(next)}` : 'Đang tạm dừng'}
                       {rec.lastGeneratedDate && <small>Đã ghi {fmtDmy(rec.lastGeneratedDate)}</small>}
                     </span>
-                    <button type="button" className="btn" title="Ghi giao dịch này vào sổ hôm nay" onClick={() => triggerNow(rec)}>
+                    <button type="button" className="dl-sel" title="Ghi giao dịch này vào sổ hôm nay" onClick={() => triggerNow(rec)}>
                       Ghi ngay
                     </button>
                     <button

@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { ArrowLeftRight, SlidersHorizontal } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
 import { db, type Fund } from '../../db'
 import { evaluateKeypadExpression } from '../../lib'
 import { NumericInputBox } from '../Keypad'
+import SheetHead from '../SheetHead'
 import { Colors } from './Colors'
 
 export function FundForm({
@@ -53,123 +55,126 @@ export function FundForm({
 
   return (
     <div className="sheetbg" onClick={onClose}>
-      <div className="sheet" onClick={e => e.stopPropagation()}>
-        <div className="ledger-topbar" style={{ marginBottom: 14 }}>
-          <button className="close-pill-btn" onClick={onClose}>
-            Huỷ
-          </button>
-          <b style={{ fontSize: 17 }}>{f.id ? 'Cài đặt Ví' : 'Thêm Ví mới'}</b>
-          <button className="close-pill-btn" style={{ color: 'var(--acc)' }} onClick={save}>
-            Lưu
-          </button>
+      <div className="sheet dl" onClick={e => e.stopPropagation()}>
+        <SheetHead title={f.id ? 'Sửa ví' : 'Thêm ví'} onClose={onClose} />
+
+        <div className="card rp-hero" style={{ '--tone': color } as CSSProperties}>
+          <div className="dl-id">
+            <span className="ico round" style={{ background: color + '28' }}>{icon}</span>
+            <span>
+              <strong>{name || 'Ví mới'}</strong>
+              <small>{kind === 'credit' ? 'Thẻ tín dụng' : 'Ví / Tiết kiệm / Đầu tư'}</small>
+            </span>
+          </div>
+          <Colors v={color} on={setColor} />
         </div>
+
+        {f.id && (
+          <div className="dl-quick">
+            <button type="button" className="btn" onClick={() => onOpenTransfer(f)}>
+              <ArrowLeftRight size={20} aria-hidden /> Chuyển tiền
+            </button>
+            <button type="button" className="btn" onClick={() => onOpenAdjust(f)}>
+              <SlidersHorizontal size={20} aria-hidden /> Chỉnh số dư
+            </button>
+          </div>
+        )}
 
         <div className="seg">
           <button
+            type="button"
             className={kind === 'cash' ? 'on' : ''}
             onClick={() => {
               setKind('cash')
               if (icon === '💳') setIcon('👛')
             }}
           >
-            👛 Ví / Tiết kiệm / Đầu tư
+            Ví / Tiết kiệm
           </button>
           <button
+            type="button"
             className={kind === 'credit' ? 'on' : ''}
             onClick={() => {
               setKind('credit')
               if (icon === '👛' || icon === '💵') setIcon('💳')
             }}
           >
-            💳 Quỹ Tín Dụng
+            Thẻ tín dụng
           </button>
         </div>
 
-        <label className="fld">
-          <span>{kind === 'credit' ? 'Tên thẻ tín dụng' : 'Tên ví / quỹ'}</span>
-          <input
-            value={name}
-            onChange={e => setName(e.target.value)}
-            placeholder={kind === 'credit' ? 'VD: VIB Cash Back, VPBank StepUp...' : 'VD: Quỹ Chính, Investing, Saving LT...'}
-          />
-        </label>
-        <div style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: 10 }}>
-          <label className="fld">
-            <span>Biểu tượng</span>
+        <div className="card dl-rows">
+          <label className="dl-row">
+            <span className="lb">Tên</span>
+            <input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder={kind === 'credit' ? 'VD: VIB Cash Back' : 'VD: Quỹ Chính'}
+            />
+          </label>
+          <label className="dl-row">
+            <span className="lb">Biểu tượng</span>
             <input value={icon} onChange={e => setIcon(e.target.value)} />
           </label>
-          <div className="fld">
-            <span>{kind === 'credit' ? 'Số dư đầu (nhập âm nếu đang nợ)' : 'Số dư ban đầu (₫)'}</span>
-            <NumericInputBox
-              variant="field"
-              value={initialBalance}
-              onChange={setInitialBalance}
-              placeholder="0"
-              suffix="₫"
-              allowNegative
-              allowZeroDisplay
-            />
-          </div>
+          <NumericInputBox
+            variant="row"
+            label={kind === 'credit' ? 'Số dư đầu (âm nếu nợ)' : 'Số dư ban đầu'}
+            value={initialBalance}
+            onChange={setInitialBalance}
+            allowNegative
+            allowZeroDisplay
+          />
         </div>
         {kind === 'credit' && evaluateKeypadExpression(initialBalance) > 0 && (
-          <p className="exp" style={{ margin: '-4px 0 10px', fontSize: 13, lineHeight: 1.4 }}>
+          <p className="exp" style={{ margin: '-4px 0 12px', fontSize: 13, lineHeight: 1.4 }}>
             ⚠️ Số dư đầu đang là số dương. Thẻ tín dụng nên để <b>0</b> (chưa nợ) hoặc <b>số âm</b> (đang nợ sẵn); số dương sẽ làm Dư nợ luôn hiển thị 0 ₫.
           </p>
         )}
 
         {kind === 'credit' && (
-          <>
-            <div className="fld">
-              <span>Hạn mức tín dụng được cấp (₫)</span>
-              <NumericInputBox
-                variant="field"
-                value={creditLimit}
-                onChange={setCreditLimit}
-                placeholder="50,000,000"
-                suffix="₫"
-                suggestions={[20000000, 30000000, 50000000, 100000000]}
-              />
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, alignItems: 'end' }}>
-              <div className="fld" style={{ marginBottom: 0 }}>
-                <span style={{ whiteSpace: 'nowrap' }}>Ngày chốt sao kê (1-31)</span>
-                <NumericInputBox
-                  variant="field"
-                  value={statementDay}
-                  onChange={setStatementDay}
-                  placeholder="20"
-                  suffix="ngày"
-                  suggestions={[5, 10, 15, 20, 25]}
-                  minVal={1}
-                  maxVal={31}
-                />
-              </div>
-              <div className="fld" style={{ marginBottom: 0 }}>
-                <span style={{ whiteSpace: 'nowrap' }}>Hạn thanh toán (1-31)</span>
-                <NumericInputBox
-                  variant="field"
-                  value={dueDay}
-                  onChange={setDueDay}
-                  placeholder="5"
-                  suffix="ngày"
-                  suggestions={[5, 10, 15, 20, 25]}
-                  minVal={1}
-                  maxVal={31}
-                />
-              </div>
-            </div>
-          </>
+          <div className="card dl-rows">
+            <NumericInputBox
+              variant="row"
+              label="Hạn mức"
+              value={creditLimit}
+              onChange={setCreditLimit}
+              placeholder="50,000,000"
+              suggestions={[20000000, 30000000, 50000000, 100000000]}
+            />
+            <NumericInputBox
+              variant="row"
+              label="Ngày chốt sao kê"
+              value={statementDay}
+              onChange={setStatementDay}
+              placeholder="20"
+              suffix=""
+              suggestions={[5, 10, 15, 20, 25]}
+              minVal={1}
+              maxVal={31}
+            />
+            <NumericInputBox
+              variant="row"
+              label="Ngày đến hạn trả"
+              value={dueDay}
+              onChange={setDueDay}
+              placeholder="5"
+              suffix=""
+              suggestions={[5, 10, 15, 20, 25]}
+              minVal={1}
+              maxVal={31}
+            />
+          </div>
         )}
 
-        <Colors v={color} on={setColor} />
-
-        {/* 3 Nút gạt cài đặt ví chuẩn MoneySave */}
-        <div className="wallet-toggle-group">
-          <div className="wallet-toggle-card">
-            <span>Bật thông báo</span>
+        <div className="card dl-rows">
+          <div className="dl-row">
+            <span className="vl l">
+              Thông báo<small>Khi ví có giao dịch mới</small>
+            </span>
             <button
               type="button"
               className={`ios-switch ${notifyOnTx ? 'on' : ''}`}
+              aria-pressed={notifyOnTx}
               onClick={async () => {
                 const next = !notifyOnTx
                 setNotifyOnTx(next)
@@ -177,75 +182,54 @@ export function FundForm({
                   await Notification.requestPermission()
                 }
               }}
-              aria-label="Bật thông báo"
+              aria-label="Thông báo"
             />
           </div>
-          <p className="wallet-toggle-desc">Nhận thông báo khi ví có giao dịch mới.</p>
-
-          <div className="wallet-toggle-card">
-            <span>Không tính vào tổng</span>
+          <div className="dl-row">
+            <span className="vl l">
+              Không tính vào tổng<small>Bỏ số dư ví này khỏi "Tổng"</small>
+            </span>
             <button
               type="button"
               className={`ios-switch ${excludeFromTotal ? 'on' : ''}`}
+              aria-pressed={excludeFromTotal}
               onClick={() => setExcludeFromTotal(v => !v)}
               aria-label="Không tính vào tổng"
             />
           </div>
-          <p className="wallet-toggle-desc">Bỏ qua ví này và số dư khỏi "Tổng".</p>
-
-          <div className="wallet-toggle-card">
-            <span>Lưu trữ</span>
+          <div className="dl-row">
+            <span className="vl l">
+              Lưu trữ<small>Đóng băng ví, ngừng giao dịch định kỳ và hoá đơn</small>
+            </span>
             <button
               type="button"
               className={`ios-switch ${archived ? 'on' : ''}`}
+              aria-pressed={archived}
               onClick={() => setArchived(v => !v)}
               aria-label="Lưu trữ"
             />
           </div>
-          <p className="wallet-toggle-desc">Đóng băng ví này và ngừng tạo ra giao dịch định kỳ & hóa đơn.</p>
         </div>
 
-        {/* 2 nút hành động: Chuyển tiền đến ví khác & Điều chỉnh số dư (Ảnh 2) */}
         {f.id && (
-          <div className="card" style={{ padding: 0, overflow: 'hidden', marginTop: 14 }}>
-            <button
-              type="button"
-              className="wallet-action-row"
-              onClick={() => onOpenTransfer(f)}
-            >
-              Chuyển tiền đến ví khác
-            </button>
-            <button
-              type="button"
-              className="wallet-action-row"
-              style={{ borderBottom: 0 }}
-              onClick={() => onOpenAdjust(f)}
-            >
-              Điều chỉnh số dư
-            </button>
-          </div>
+          <button
+            type="button"
+            className="ov-link exp dl-full"
+            onClick={() => {
+              onDel(f)
+              onClose()
+            }}
+          >
+            Xoá ví này
+          </button>
         )}
 
-        {f.id && (
-          <div style={{ marginTop: 10, textAlign: 'center' }}>
-            <button
-              type="button"
-              className="btn dng"
-              style={{ width: '100%' }}
-              onClick={() => {
-                onDel(f)
-                onClose()
-              }}
-            >
-              Xoá ví này
-            </button>
-          </div>
-        )}
+        <div className="dl-foot">
+          <button type="button" className="btn pri" onClick={save}>
+            Lưu
+          </button>
+        </div>
       </div>
     </div>
   )
 }
-
-/**
- * Màn hình "Điều Chỉnh Số Dư" giống hệt Ảnh 3
- */
