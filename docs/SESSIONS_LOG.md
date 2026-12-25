@@ -32,14 +32,14 @@
 
 1. v2.21.0 (PR #13), PO nói "merge" 25/12: Tổng quan theo kiểu trang Báo cáo, Smart Insights dạng "nhãn – số", Cài đặt gọn. Không đổi cách tính tiền, không đổi schema.
 2. PO duyệt xoá bản sao an toàn trên máy cũ hơn 14 ngày (tối đa 15, luôn giữ 5 bản mới nhất): `pickSnapshotsToPrune`, FR-63/T-50. Drive vẫn giữ 30 bản.
-3. Bản xem thử theo nhánh (`previewDemo.ts`): chỉ chạy ở tên miền `-git-claude-`, tự nạp dữ liệu mẫu, chặn kết nối tài khoản thật.
+3. v2.22.0: Sổ, Ví, Ngân sách theo kiểu mới (FR-64/T-51), PO giao làm rồi merge luôn, không qua bản dựng. Bản xem thử theo nhánh (`previewDemo.ts`): chỉ chạy ở tên miền `-git-claude-`, tự nạp dữ liệu mẫu, chặn kết nối tài khoản thật.
 4. **Lưu ý cho AI tiếp theo:**
    - Waiting on PO: real Google Drive backup + restore from the new Settings layout; "Còn tiêu được" vs real numbers (T-46/T-47); Drive reminder on two devices (T-43..T-45).
-   - Not tested here: real iPhone, real Drive, live Vercel site (host blocked by the cloud network).
-   - Vercel posted no commit status on any PR #13 push although earlier PRs had one; `main` had one. Cause unknown.
-   - Not fixed: date+time truncated in "Giao dịch gần đây" on phones; some hints ellipsised at 320px.
-   - One screen per slice, mock-up first. Remaining screens in old style: Ledger, Accounts, Budgets.
-5. Đo: khởi động ~90k · đỉnh ~356k · compact 1 · cache 97.6% · chi phí quy đổi 1909k · ghi lại cache 0 lần · subagent 0 lần · effort medium · làm 46 phút · suite < 1 phút. Giao việc: Sonnet 0, Haiku 0.
+   - Not tested here: real iPhone, real Drive.
+   - Vercel posted no commit status on PR #13 or its merge commit, yet the live site did serve v2.21.0 (checked over HTTP; host `moneysavedl.vercel.app` is now allowed in the environment). Verify live by version string, not by status.
+   - All five main pages now share the report style (`rp-*`, `ov-*` CSS, `ListRows.tsx`). Modals (TxForm, FundForm, CreditCardDetailModal, SavingsGoalsModal, RecurringForm, BudgetFormModal) still old style: ask PO before touching.
+   - Expenses in transaction rows show red without a minus sign while day totals have one (old behaviour, kept).
+5. Đo: khởi động ~90k · đỉnh ~356k · compact 1 · cache 97.3% · chi phí quy đổi 2488k · ghi lại cache 0 lần (0 sau nghỉ, 0k) · subagent 2 lần (60k) · effort medium:80 · làm 64 phút. suite < 1 phút. Giao việc: Sonnet 1 (soi ảnh giao diện), Haiku 0.
 
 ## 2026-12-25-01 – Phiên 2026-12-25-01 – MoneySave · Opus 10 · Chỉnh nhỏ giao diện
 

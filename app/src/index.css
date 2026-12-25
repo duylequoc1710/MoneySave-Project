@@ -657,22 +657,6 @@ h2 {
     padding: 6px 2px;
   }
 }
-.day-card {
-  padding: 12px 16px;
-}
-.day-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 10px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--bd);
-}
-.day-big-num {
-  font-size: 32px;
-  font-weight: 300;
-  line-height: 1;
-}
 /* Pill Tag & Credit Card */
 .pill-tag {
   font-size: 12px;
@@ -1345,7 +1329,11 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+.rp-pair small {
+  display: block;
+}
 .rp-pair b {
+  white-space: nowrap;
   font-size: 17px;
 }
 .rp-tile {
@@ -1383,6 +1371,11 @@ h2 {
 .rp-name {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* Tên dài xuống dòng thay vì bị cắt */
+.rp-cat .rp-line > .rp-name {
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .rp-legend {
   position: relative;
@@ -1476,6 +1469,91 @@ h2 {
 }
 .si-row .btn {
   flex: none;
+  white-space: nowrap;
+}
+/* Sổ giao dịch, Ví của tôi, Ngân sách */
+.rp-cat .warn {
+  color: var(--warn);
+}
+.lg-net {
+  margin: 6px 0 12px;
+  font-size: 14px;
+}
+.lg-day {
+  min-height: 32px;
+  margin: 14px 4px 6px;
+  font-size: 15px;
+}
+.lg-day b:first-child::first-letter {
+  text-transform: uppercase;
+}
+.lg-day b:first-child {
+  display: block;
+}
+.ac-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.ac-chip {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  color: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.ac-other {
+  display: block;
+  padding: 12px 0 8px;
+  font-size: 13px;
+}
+.bg-top {
+  min-height: 44px;
+}
+.bg-off {
+  opacity: 0.7;
+}
+.ov-due.bg-rec {
+  font-size: 13px;
+  flex-wrap: nowrap;
+  padding-left: 54px;
+}
+.bg-rec > span {
+  flex: 1;
+}
+.bg-rec small {
+  display: block;
+  font-size: 13px;
+}
+@media (max-width: 359px) {
+  .rp-cat {
+    gap: 8px;
+  }
+  .rp-cat .rp-line {
+    gap: 6px;
+    font-size: 15px;
+  }
+  .ov-due.bg-rec {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-left: 50px;
+  }
+  .bg-rec > span {
+    flex: 1 0 100%;
+  }
+}
+.bg-rec .ios-switch::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+.bg-rec .btn {
   white-space: nowrap;
 }
 /* Trang Cài đặt: dòng bấm được */

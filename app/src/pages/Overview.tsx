@@ -8,22 +8,20 @@ import { addMonths, endOfMonth, format, getDaysInMonth, startOfMonth, startOfWee
 import { db, upcomingRecurringTxs, type Budget, type Category, type Fund, type SavingsGoal, type Tx } from '../db'
 import {
   analyzeCreditFund,
-  analyzeSavingsGoal,
   computeSpendable,
   effectOn,
   filterReportableTxs,
   fmtDmy,
-  fullViDate,
   getCategoryFullName,
   getFlowFundIds,
   getIncludedFunds,
   money,
   monthKey,
   type TimeFilter,
-  txTimeLabel,
   ymd,
 } from '../lib'
 import TxForm, { type TxFormDraft } from '../components/TxForm'
+import { CreditRow, GoalRow, TxRow } from '../components/ListRows'
 import TxDetailModal from '../components/TxDetailModal'
 import PeriodReport from '../components/PeriodReport'
 import SpendableModal from '../components/SpendableModal'
@@ -495,24 +493,9 @@ export default function Overview() {
           />
         )}
         {listTab === 'recent' &&
-          recentTxs.map(t => {
-            const c = cMap.get(t.categoryId ?? -1)
-            const f = fMap.get(t.fundId)
-            const isT = t.type === 'transfer'
-            return (
-              <div className="row" key={t.id} onClick={() => setViewingTx(t)} style={{ cursor: 'pointer' }}>
-                <div className="ico round" style={{ background: (c?.color ?? '#64748b') + '28', position: 'relative' }}>
-                  {isT ? '🔁' : (c?.icon ?? '❓')}
-                  {f && <span className="wallet-mini-badge">{f.icon}</span>}
-                </div>
-                <div className="grow">
-                  <b>{isT ? 'Chuyển quỹ' : (c?.name ?? 'Không nhóm')}</b>
-                  <small>{[fullViDate(t.date), txTimeLabel(t)].filter(Boolean).join(' · ')}</small>
-                </div>
-                <b className={t.type === 'income' ? 'inc' : t.type === 'expense' ? 'exp' : 'mut'}>{money(t.amount)}</b>
-              </div>
-            )
-          })}
+          recentTxs.map(t => (
+            <TxRow key={t.id} t={t} cats={cMap} funds={fMap} day={t.date === ymd(today) ? 'Hôm nay' : fmtDmy(t.date).slice(0, 5)} onClick={() => setViewingTx(t)} />
+          ))}
         {listTab !== 'recent' && topSpendList.length === 0 && (
           <EmptyState icon={PieChart} title="Chưa có khoản chi" hint="Khi có giao dịch chi, các nhóm chi nhiều nhất sẽ hiện ở đây." />
         )}
@@ -585,39 +568,9 @@ export default function Overview() {
         {allCreditFunds.map(f => {
           const info = analyzeCreditFund(f, txs, today)
           const due = info.statusTag === 'due-soon'
-          const status = due
-            ? `Đến hạn ${fmtDmy(info.nextDueDate).slice(0, 5)} · ${info.daysUntilDue > 0 ? `còn ${info.daysUntilDue} ngày` : 'hôm nay'}`
-            : info.statusTag === 'closing-soon'
-              ? `Chốt sao kê ${fmtDmy(info.nextStatementDate).slice(0, 5)}`
-              : `Miễn lãi ${info.interestFreeDaysToday} ngày`
           return (
             <div key={f.id}>
-              <button type="button" className="rp-link rp-cat" onClick={() => setViewingCreditFundId(f.id!)}>
-                <span className="ico round" style={{ background: f.color + '28' }}>{f.icon}</span>
-                <span className="rp-cat-body">
-                  <span className="rp-line">
-                    <span className="rp-name">{f.name}</span>
-                    <b className={info.debt > 0 ? 'exp' : 'inc'}>{info.debt > 0 && !hideBalance ? '-' : ''}{show(info.debt)}</b>
-                  </span>
-                  {info.creditLimit > 0 && (
-                    <span className="rp-track" aria-hidden>
-                      <span
-                        style={{
-                          width: `${info.debt > 0 ? Math.max(4, info.utilizationPct) : 0}%`,
-                          background: info.utilizationPct > 80 ? 'var(--exp)' : f.color,
-                        }}
-                      />
-                    </span>
-                  )}
-                  <span className="rp-line mut">
-                    <small className={due ? 'rp-name exp' : 'rp-name'}>
-                      {status}
-                      {info.activeInstallmentsCount > 0 && ` · ${info.activeInstallmentsCount} trả góp`}
-                    </small>
-                    {info.creditLimit > 0 && !due && <small>{info.utilizationPct}% hạn mức</small>}
-                  </span>
-                </span>
-              </button>
+              <CreditRow fund={f} info={info} show={hideBalance ? show : undefined} onClick={() => setViewingCreditFundId(f.id!)} />
               {due && (
                 <div className="ov-due">
                   <span>
@@ -655,34 +608,9 @@ export default function Overview() {
             </button>
           </div>
           <div className="card" style={{ padding: '6px 14px' }}>
-            {savingsGoals.slice(0, 3).map(g => {
-              const info = analyzeSavingsGoal(g, today)
-              return (
-                <button key={g.id} type="button" className="rp-link rp-cat" onClick={() => setShowSavingsModal(true)}>
-                  <span className="ico round" style={{ background: g.color + '28' }}>{g.icon}</span>
-                  <span className="rp-cat-body">
-                    <span className="rp-line">
-                      <span className="rp-name">{g.name}</span>
-                      <b className="inc">{show(info.allocatedAmount)}</b>
-                    </span>
-                    <span className="rp-track" aria-hidden>
-                      <span
-                        style={{
-                          width: `${info.allocatedAmount > 0 ? Math.min(100, Math.max(4, info.progressPct)) : 0}%`,
-                          background: info.isCompleted ? 'var(--inc)' : g.color,
-                        }}
-                      />
-                    </span>
-                    <span className="rp-line mut">
-                      <small className="rp-name">{info.progressPct}% của {show(info.targetAmount)}</small>
-                    </span>
-                    <small className="rp-name">
-                      Hạn {fmtDmy(g.targetDate)} · cần {show(info.monthlyNeededNow)}/tháng
-                    </small>
-                  </span>
-                </button>
-              )
-            })}
+            {savingsGoals.slice(0, 3).map(g => (
+              <GoalRow key={g.id} goal={g} today={today} show={show} onClick={() => setShowSavingsModal(true)} />
+            ))}
           </div>
         </>
       )}
