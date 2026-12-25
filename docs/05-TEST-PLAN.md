@@ -43,6 +43,7 @@
 | T-43 | v2.19.0: `app.test.ts` – `dailyFlow`. Playwright 320/375px: 31 ô không tràn số, bấm ngày → giao dịch → chi tiết; tab tháng 1 hàng, không tràn ngang; khoản định kỳ không đè chữ | ✅ |
 | T-44 | v2.19.0: `googleDrive.test.ts` – `driveBackupDue`, hash, không ghi khi trùng. Playwright, Cloud giả lập 5 tình huống: thiết bị khác đã sao lưu / không có thay đổi / máy chưa nối Drive → không nhắc; có thay đổi quá 24h / chưa sao lưu lần nào → nhắc. **Chờ PO thử với 2 thiết bị thật** | ✅ |
 | T-45 | v2.19.0: `app.test.ts` – `usualByCategory`. Playwright trang Báo cáo 320/375px, Sáng/Tối, Ngày/Tuần/Tháng/Năm: không tràn ngang; bấm ngày → giao dịch, bấm nhóm → chi tiết nhóm; kỳ không có tiền vào | ✅ tự động · ⏳ PO |
+| T-46 | v2.20.0: `app.test.ts` – `computeSpendable`, `upcomingRecurringTxs` (4 test). Playwright Tổng quan + bảng trừ 390px Tối, 320px Sáng (số âm): không tràn, bật ẩn số dư thì bảng không lộ số | ✅ dữ liệu mẫu; chờ PO đối chiếu số thật |
 | T-27 | v2.9.0: `pickSnapshotToReplace` gộp theo ngày; `describeBackup` đếm đúng & từ chối file sai (`backup.test.ts`); smoke Playwright: khôi phục hiện màn xem trước → khôi phục thành công. Thủ công trên iPhone/Android: nút Sao lưu mở bảng chia sẻ, lưu vào Tệp/Drive, lưu lần 2 chọn "Thay thế" | ✅ tự động · ⏳ PO xác nhận máy thật |
 | T-26 | Thủ công v2.8.0: bàn phím in-app + `InAppSelectModal` không bật bàn phím OS; báo cáo Phân bổ/Rút trong `PeriodReport`; anti-drag không gây đơ; nút Reload; `GlobalSearchModal` (logic tìm kiếm đã có unit test – xem T-29) | ✅ PO xác nhận trên máy thật (2026-11-16) |
 
