@@ -3,47 +3,76 @@ import { Cloud, Save } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import { backupReminderState, BACKUP_REMIND_DAYS, snoozeBackupReminder } from '../safetyBackup'
-import { isDriveConnected, lastDriveBackupAt, preloadGoogleDrive } from '../googleDrive'
+import { fetchSharedDriveBackupAt, getLastSyncedAt, getLocalMutatedAt, syncNowSmart } from '../cloudSync'
+import { DRIVE_EVERY_MS, driveBackupDue, isDriveConnected, lastDriveBackupAt, noteDriveBackupAt, preloadGoogleDrive } from '../googleDrive'
 import { runBackup, runDriveBackup } from './backupActions'
 
-const DRIVE_EVERY_MS = 24 * 3600_000
 const DRIVE_SNOOZE_KEY = 'moneysave_gdrive_snooze_until'
 
-/**
- * Đã kết nối Google Drive và quá 24 giờ chưa sao lưu lên Drive → trả về số giờ (null = chưa lần nào); không cần → undefined.
- * Không tự sao lưu ngầm: Google yêu cầu người dùng chạm để cấp mã truy cập mới (mã chỉ sống ~1 giờ).
- */
-function driveReminderState(now = Date.now()): { hoursSince: number | null } | undefined {
-  if (!isDriveConnected()) return undefined
+type Reminder = { kind: 'drive'; hoursSince: number | null } | { kind: 'file'; daysSince: number | null }
+
+function driveSnoozed(now: number): boolean {
   try {
-    if (Number(localStorage.getItem(DRIVE_SNOOZE_KEY)) > now) return undefined
+    return Number(localStorage.getItem(DRIVE_SNOOZE_KEY)) > now
   } catch {
-    /* ignore */
+    return false
   }
-  const last = lastDriveBackupAt()
-  if (last && now - last < DRIVE_EVERY_MS) return undefined
-  return { hoursSince: last ? Math.floor((now - last) / 3600_000) : null }
 }
 
-/** Thanh nhắc sao lưu: Google Drive mỗi 24 giờ (nếu đã kết nối), hoặc file JSON nếu quá 7 ngày (chỉ khi có giao dịch). */
+/**
+ * Cần nhắc gì lúc này? Hỏi Cloud trước: thiết bị khác đã sao lưu lên Drive thì máy này không nhắc lại.
+ * Không tự sao lưu ngầm: Google yêu cầu người dùng chạm để cấp mã truy cập mới (mã chỉ sống ~1 giờ).
+ */
+async function checkReminder(): Promise<Reminder | null> {
+  await syncNowSmart(true) // để biết thay đổi mới nhất từ thiết bị khác; không ném lỗi
+  const shared = await fetchSharedDriveBackupAt()
+  if (shared) noteDriveBackupAt(shared)
+  const now = Date.now()
+  const last = lastDriveBackupAt()
+  const changedAt = Math.max(getLocalMutatedAt(), getLastSyncedAt() ?? 0)
+  const due = driveBackupDue({ lastBackupAt: last, changedAt, now })
+  if (isDriveConnected()) {
+    if (!due || driveSnoozed(now)) return null
+    return { kind: 'drive', hoursSince: last ? Math.floor((now - last) / 3600_000) : null }
+  }
+  // Máy chưa nối Drive: chỉ nhắc tải file khi thiết bị khác cũng không có bản Drive nào còn mới
+  if (last && (!due || now - last < BACKUP_REMIND_DAYS * 86400_000)) return null
+  const file = backupReminderState(now)
+  return file ? { kind: 'file', ...file } : null
+}
+
+/** Thanh nhắc sao lưu: Google Drive (nếu đã kết nối), hoặc file JSON nếu quá 7 ngày (chỉ khi có giao dịch). */
 export default function BackupReminder() {
   const txCount = useLiveQuery(() => db.txs.count(), [], 0)
-  const [drive, setDrive] = useState(() => driveReminderState())
-  const [state, setState] = useState(() => backupReminderState())
+  const [reminder, setReminder] = useState<Reminder | null>(null)
 
   useEffect(() => {
-    if (drive) preloadGoogleDrive().catch(() => {})
-  }, [drive])
+    let alive = true
+    const check = () => {
+      if (document.visibilityState !== 'visible') return
+      checkReminder().then(r => {
+        if (!alive) return
+        setReminder(r)
+        if (r?.kind === 'drive') preloadGoogleDrive().catch(() => {})
+      })
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      alive = false
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [])
 
-  if (!txCount) return null
+  if (!txCount || !reminder) return null
 
-  if (drive) {
+  if (reminder.kind === 'drive') {
     const label =
-      drive.hoursSince === null
+      reminder.hoursSince === null
         ? 'Chưa sao lưu lên Google Drive lần nào.'
-        : drive.hoursSince < 48
-          ? `Đã ${drive.hoursSince} giờ chưa sao lưu lên Google Drive.`
-          : `Đã ${Math.floor(drive.hoursSince / 24)} ngày chưa sao lưu lên Google Drive.`
+        : reminder.hoursSince < 48
+          ? `Đã ${reminder.hoursSince} giờ chưa sao lưu lên Google Drive.`
+          : `Đã ${Math.floor(reminder.hoursSince / 24)} ngày chưa sao lưu lên Google Drive.`
     return (
       <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', margin: '8px 0' }}>
         <Cloud size={22} className="mut" />
@@ -55,10 +84,7 @@ export default function BackupReminder() {
           onClick={() => {
             // gọi ngay trong sự kiện chạm để popup Google không bị chặn
             runDriveBackup({ silentSuccess: true }).then(ok => {
-              if (ok) {
-                setDrive(undefined)
-                setState(undefined)
-              }
+              if (ok) setReminder(null)
             })
           }}
         >
@@ -74,7 +100,7 @@ export default function BackupReminder() {
             } catch {
               /* ignore */
             }
-            setDrive(undefined)
+            setReminder(null)
           }}
         >
           Để sau
@@ -83,19 +109,17 @@ export default function BackupReminder() {
     )
   }
 
-  if (!state) return null
-
   async function backupNow() {
-    if (await runBackup()) setState(undefined)
+    if (await runBackup()) setReminder(null)
   }
 
   return (
     <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', margin: '8px 0' }}>
       <Save size={22} className="mut" />
       <div className="grow" style={{ fontSize: 13 }}>
-        {state.daysSince === null
+        {reminder.daysSince === null
           ? 'Bạn chưa tải file sao lưu dữ liệu lần nào.'
-          : `Đã ${state.daysSince} ngày (quá ${BACKUP_REMIND_DAYS} ngày) chưa sao lưu dữ liệu.`}
+          : `Đã ${reminder.daysSince} ngày (quá ${BACKUP_REMIND_DAYS} ngày) chưa sao lưu dữ liệu.`}
       </div>
       <button type="button" className="btn pri" style={{ padding: '6px 12px', fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 }} onClick={backupNow}>
         Sao lưu
@@ -106,7 +130,7 @@ export default function BackupReminder() {
         style={{ padding: '6px 10px', fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 }}
         onClick={() => {
           snoozeBackupReminder(3)
-          setState(undefined)
+          setReminder(null)
         }}
       >
         Để sau

@@ -2,6 +2,7 @@ import { db, describeBackup, exportAll, importAll } from '../db'
 import { saveBackupFile, type SaveResult } from '../backupFile'
 import { markBackupDownloaded } from '../safetyBackup'
 import { fmtDmy } from '../lib'
+import { shareDriveBackupAt, syncNowSmart } from '../cloudSync'
 import { showAlert, showConfirm } from './AppDialog'
 import {
   DRIVE_FOLDER_NAME,
@@ -88,14 +89,18 @@ export async function runDriveBackup(opts: { silentSuccess?: boolean } = {}): Pr
   const tokenP = getDriveToken()
   try {
     const tok = await tokenP
+    // Lấy bản mới nhất từ thiết bị khác trước, để không ghi đè bản hôm nay trên Drive bằng dữ liệu cũ (không ném lỗi khi offline)
+    await syncNowSmart(true)
     const json = await exportAll()
     const r = await uploadDriveBackup(tok, json)
+    void shareDriveBackupAt(Date.now())
     markBackupDownloaded()
     if (!opts.silentSuccess)
       await showAlert({
-        title: 'Đã sao lưu lên Google Drive',
-        message:
-          `File "${r.name}" trong thư mục "${DRIVE_FOLDER_NAME}" trên Drive của bạn` +
+        title: r.unchanged ? 'Bản trên Drive đã là mới nhất' : 'Đã sao lưu lên Google Drive',
+        message: r.unchanged
+          ? `Dữ liệu không đổi so với file "${r.name}" nên không tạo thêm file mới.`
+          : `File "${r.name}" trong thư mục "${DRIVE_FOLDER_NAME}" trên Drive của bạn` +
           (r.overwritten ? ' (ghi đè bản cùng ngày).' : '.') +
           `\nGiữ tối đa ${DRIVE_KEEP} bản gần nhất (mỗi ngày 1 bản).`,
         tone: 'success',

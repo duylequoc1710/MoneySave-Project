@@ -465,6 +465,29 @@ export function filterReportableTxs(txs: Tx[], funds: Fund[], fundFilter = 0): T
   })
 }
 
+/** Tiền vào / tiền ra từng ngày (bỏ chuyển quỹ, vì không làm đổi tổng tiền). Truyền vào giao dịch đã lọc bằng filterReportableTxs. */
+export function dailyFlow(txs: Tx[], month: string): Map<string, { inc: number; exp: number }> {
+  const m = new Map<string, { inc: number; exp: number }>()
+  for (const t of txs) {
+    if (t.type === 'transfer' || !t.date.startsWith(month)) continue
+    const d = m.get(t.date) ?? { inc: 0, exp: 0 }
+    if (t.type === 'income') d.inc += t.amount
+    else d.exp += t.amount
+    m.set(t.date, d)
+  }
+  return m
+}
+
+/** "Mức thường chi/thu" mỗi nhóm: trung bình các tháng có dữ liệu trong 3 tháng trước `month` (mới dùng 1 tháng thì không bị chia 3). */
+export function usualByCategory(txs: Tx[], type: 'expense' | 'income', month: Date): Map<number, number> {
+  const keys = [1, 2, 3].map(n => monthKey(addMonths(month, -n)))
+  const prev = txs.filter(t => t.type === type && keys.includes(t.date.slice(0, 7)))
+  const months = new Set(prev.map(t => t.date.slice(0, 7))).size
+  const m = new Map<number, number>()
+  for (const t of prev) m.set(t.categoryId ?? 0, (m.get(t.categoryId ?? 0) ?? 0) + t.amount / months)
+  return m
+}
+
 /** Tập id ví mà danh sách giao dịch ở chế độ "Tổng cộng" cần hiển thị thu/chi (gồm cả thẻ tín dụng) */
 export function getFlowFundIds(funds: Fund[], fundFilter = 0): Set<number> {
   const ids = new Set(getIncludedFunds(funds, fundFilter).map(f => f.id!))

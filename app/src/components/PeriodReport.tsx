@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, PiggyBank } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import {
   Bar,
@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { addMonths, endOfMonth, format, getDaysInMonth, startOfMonth } from 'date-fns'
+import { addMonths, differenceInCalendarDays, endOfMonth, format, getDaysInMonth, parseISO, startOfMonth } from 'date-fns'
 import { type Category, type Fund, type Tx } from '../db'
 import {
   buildCalendarWeekBuckets,
@@ -24,12 +24,15 @@ import {
   getIncludedFunds,
   getMonthTabLabel,
   money,
+  moneyShort,
   monthKey,
   monthLabel,
   resolveTimeRange,
   type TimeFilter,
+  usualByCategory,
   ymd,
 } from '../lib'
+import FlowCalendar from './FlowCalendar'
 import { WalletSelectorPill } from './WalletPickerModal'
 import TimeRangeModal from './TimeRangeModal'
 import TxDetailModal from './TxDetailModal'
@@ -210,6 +213,7 @@ export default function PeriodReport({
 }: Props) {
   const [screen, setScreen] = useState<'main' | 'expense' | 'income' | 'net'>(initialScreen)
   const [subMode, setSubMode] = useState<'detail' | 'trend'>('detail')
+  const [flowTab, setFlowTab] = useState<'expense' | 'income'>('expense')
   const [showAvgCompare, setShowAvgCompare] = useState(true)
   const [expandedKey, setExpandedKey] = useState<string | null>(null)
   const [showTimeModal, setShowTimeModal] = useState(false)
@@ -295,7 +299,6 @@ export default function PeriodReport({
   const totalIncome = monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0)
   const totalExpense = monthTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
   const netIncome = totalIncome - totalExpense
-  const maxBar = Math.max(totalIncome, totalExpense, 1)
 
   // Giao dịch Tiết kiệm trong kỳ (Phân bổ & Rút quỹ tiết kiệm)
   const savingsPeriodTxs = useMemo(() => {
@@ -355,6 +358,29 @@ export default function PeriodReport({
     const incSum = prev3.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0)
     return { avg3Expense: expSum / 3, avg3Income: incSum / 3 }
   }, [reportableTxs, cur])
+
+  const flowCats = flowTab === 'expense' ? expenseCats : incomeCats
+  // Mức thường chỉ có nghĩa khi xem trọn một tháng
+  const usual = useMemo(
+    () => (resolvedRange.isMonthMode ? usualByCategory(reportableTxs, flowTab, cur) : null),
+    [resolvedRange.isMonthMode, reportableTxs, flowTab, cur],
+  )
+  const flowMax = Math.max(1, ...flowCats.slice(0, 6).flatMap(c => [c.amount, usual?.get(c.id) ?? 0]))
+
+  const keptPct = totalIncome > 0 ? Math.round((netIncome / totalIncome) * 100) : 0
+
+  const topDay = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const t of monthTxs) if (t.type === 'expense') m.set(t.date, (m.get(t.date) ?? 0) + t.amount)
+    return [...m].sort((a, b) => b[1] - a[1])[0]
+  }, [monthTxs])
+
+  // Số ngày đã qua trong kỳ; "Tất cả thời gian" tính từ giao dịch đầu tiên
+  const periodDays = useMemo(() => {
+    const first = effectiveFilter.mode === 'all' ? monthTxs.reduce((m, t) => (t.date < m ? t.date : m), ymd(today)) : from
+    const last = to > ymd(today) && first <= ymd(today) ? ymd(today) : to
+    return Math.max(1, differenceInCalendarDays(parseISO(last), parseISO(first)) + 1)
+  }, [effectiveFilter.mode, monthTxs, from, to, today])
 
   const isCurrentMonth = monthKey(cur) === monthKey(today)
   const elapsedDays = isCurrentMonth ? Math.max(1, today.getDate()) : getDaysInMonth(cur)
@@ -960,21 +986,39 @@ export default function PeriodReport({
             funds={funds}
             txs={allTxs}
           />
-          <button
-            className="circle-pill-btn"
-            onClick={() => setShowTimeModal(true)}
-            title="Chọn khoảng thời gian"
-          >
-            📅
-          </button>
+          <span style={{ flex: '0 9999 70px' }} />
         </div>
 
-        <div style={{ textAlign: 'center', margin: '4px 0 10px' }}>
-          <div className="mut" style={{ fontSize: 13 }}>
-            Số dư
+        {setTimeFilter && (
+          <div className="seg" role="tablist" style={{ margin: '6px 0 8px' }}>
+            {(
+              [
+                ['today', 'Ngày'],
+                ['week', 'Tuần'],
+                ['month', 'Tháng'],
+                ['year', 'Năm'],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                role="tab"
+                aria-selected={effectiveFilter.mode === mode}
+                className={effectiveFilter.mode === mode ? 'on' : ''}
+                onClick={() => (mode === 'month' ? updateMonth(nowMonth) : setTimeFilter({ ...effectiveFilter, mode }))}
+              >
+                {label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={['today', 'week', 'month', 'year'].includes(effectiveFilter.mode) ? '' : 'on'}
+              onClick={() => setShowTimeModal(true)}
+            >
+              Khoảng
+            </button>
           </div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>{money(currentTotalBalance)}</div>
-        </div>
+        )}
 
         {renderMonthBar()}
 
@@ -987,123 +1031,148 @@ export default function PeriodReport({
           onTouchCancel={handleTouchEnd}
           style={swipeStageStyle}
         >
-          <div style={{ padding: '4px 4px 14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-              <span className="mut">Số dư đầu</span>
-              <b>{money(openingBalance)}</b>
+          {/* Con số chính + thanh "heo đất": tiền vào đã chi bao nhiêu, còn giữ được bao nhiêu */}
+          <div className="card rp-hero">
+            <button type="button" className="rp-link" onClick={() => setScreen('expense')}>
+              <small>Bạn đã chi</small>
+              <strong>{money(totalExpense)}</strong>
+            </button>
+            <div className="rp-pig-row">
+              <div className="rp-track" aria-hidden>
+                <div
+                  className={netIncome < 0 ? 'over' : ''}
+                  style={{ width: `${totalIncome > 0 ? Math.min(100, (totalExpense / totalIncome) * 100) : totalExpense > 0 ? 100 : 0}%` }}
+                />
+              </div>
+              <span className={`rp-pig ${netIncome < 0 ? 'over' : ''}`}>
+                <PiggyBank size={22} aria-hidden />
+              </span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="mut">Số dư cuối</span>
-              <b>{money(closingBalance)}</b>
+            <div className="rp-pig-note">
+              {totalIncome <= 0 ? (
+                'Chưa có tiền vào trong kỳ này'
+              ) : netIncome < 0 ? (
+                `Chi vượt tiền vào ${money(-netIncome)}`
+              ) : (
+                <>
+                  <span className="mut">Đã chi {100 - keptPct}%</span>
+                  <span className="inc">Heo giữ {keptPct}%</span>
+                </>
+              )}
+            </div>
+            <div className="rp-pair">
+              <button type="button" className="rp-link" onClick={() => setScreen('income')}>
+                <small>Tiền vào</small>
+                <b className="inc">{money(totalIncome)}</b>
+              </button>
+              <button type="button" className="rp-link" onClick={() => setScreen('net')}>
+                <small>{netIncome >= 0 ? 'Dư ra' : 'Thiếu hụt'}</small>
+                <b className={netIncome >= 0 ? '' : 'exp'}>{money(Math.abs(netIncome))}</b>
+              </button>
             </div>
           </div>
 
-          {/* Card 1: Thu nhập ròng */}
-          <div className="card">
-            <div className="card-head">
-              <b style={{ fontSize: 17 }}>
-                Thu nhập ròng <span className="mut">?</span>
-              </b>
-              <span className="link-green" onClick={() => setScreen('net')}>
-                Xem chi tiết
-              </span>
+          <div className="rp-pair" style={{ marginBottom: 14 }}>
+            <div className="card rp-tile">
+              <small>TB mỗi ngày</small>
+              <b>{money(totalExpense / periodDays)}</b>
+              <small>{monthTxs.filter(t => t.type !== 'transfer').length} khoản thu chi</small>
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-              <span
-                style={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: '50%',
-                  background: netIncome >= 0 ? '#28c76f28' : '#f0534f28',
-                  color: netIncome >= 0 ? 'var(--inc)' : 'var(--exp)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontWeight: 700,
-                  fontSize: 14,
-                }}
-              >
-                {netIncome >= 0 ? '+' : '−'}
-              </span>
-              <b className={netIncome >= 0 ? 'inc' : 'exp'} style={{ fontSize: 22 }}>
-                {money(Math.abs(netIncome))}
-              </b>
-            </div>
-
-            {/* Thanh Khoản thu */}
-            <div style={{ marginBottom: 14, cursor: 'pointer' }} onClick={() => setScreen('income')}>
-              <div style={{ color: 'var(--info)', fontWeight: 600, fontSize: 17, marginBottom: 4 }}>
-                {money(totalIncome)}
-              </div>
-              <div className="net-bar-track">
-                <div
-                  className="net-bar-fill"
-                  style={{
-                    width: `${Math.max(18, Math.round((totalIncome / maxBar) * 100))}%`,
-                    background: '#0284c7',
-                  }}
-                >
-                  Khoản thu
-                </div>
-              </div>
-            </div>
-
-            {/* Thanh Khoản chi */}
-            <div style={{ cursor: 'pointer' }} onClick={() => setScreen('expense')}>
-              <div style={{ color: 'var(--exp)', fontWeight: 600, fontSize: 17, marginBottom: 4 }}>
-                {money(totalExpense)}
-              </div>
-              <div className="net-bar-track">
-                <div
-                  className="net-bar-fill"
-                  style={{
-                    width: `${Math.max(18, Math.round((totalExpense / maxBar) * 100))}%`,
-                    background: '#f0534f',
-                  }}
-                >
-                  Khoản chi
-                </div>
-              </div>
+            <div className="card rp-tile">
+              <small>Ngày tiêu nhiều nhất</small>
+              <b>{topDay ? fmtDmy(topDay[0]).slice(0, resolvedRange.isMonthMode ? 5 : 10) : '—'}</b>
+              <small>{topDay ? money(topDay[1]) : 'Chưa có khoản chi'}</small>
             </div>
           </div>
 
-          {/* Card 2: Báo cáo theo nhóm */}
-          <div className="card">
-            <b style={{ fontSize: 17, display: 'block', marginBottom: 12 }}>Báo cáo theo nhóm</b>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
-              <div className="group-stat-box" onClick={() => setScreen('income')}>
-                <div>
-                  <div className="mut" style={{ fontSize: 14 }}>
-                    Khoản thu
-                  </div>
-                  <b style={{ color: 'var(--info)', fontSize: 16 }}>{money(totalIncome)}</b>
-                </div>
-                <span className="mut" style={{ fontSize: 18 }}>
-                  <ChevronRight size="1em" aria-hidden />
-                </span>
+          {resolvedRange.isMonthMode && (
+            <>
+              <div className="rp-head">
+                <b>Lịch chi tiêu</b>
+                <small className="mut" style={{ fontSize: 13 }}>mỗi ô: tiền vào − tiền ra</small>
               </div>
+              <div className="card" style={{ padding: 8 }}>
+                <FlowCalendar month={cur} txs={reportableTxs} cats={cats} onSelectTx={setViewingTx} />
+              </div>
+            </>
+          )}
 
-              <div className="group-stat-box" onClick={() => setScreen('expense')}>
-                <div>
-                  <div className="mut" style={{ fontSize: 14 }}>
-                    Khoản chi
-                  </div>
-                  <b style={{ color: 'var(--exp)', fontSize: 16 }}>{money(totalExpense)}</b>
-                </div>
-                <span className="mut" style={{ fontSize: 18 }}>
-                  <ChevronRight size="1em" aria-hidden />
-                </span>
-              </div>
+          {/* Tiền đi đâu? – vạch dọc trên mỗi thanh = mức thường chi (TB 3 tháng trước) */}
+          <div className="rp-head">
+            <b>{flowTab === 'expense' ? 'Tiền đi đâu?' : 'Tiền từ đâu?'}</b>
+            <div className="seg" role="tablist" style={{ width: 132 }}>
+              {(['expense', 'income'] as const).map(k => (
+                <button key={k} type="button" role="tab" aria-selected={flowTab === k} className={flowTab === k ? 'on' : ''} onClick={() => setFlowTab(k)}>
+                  {k === 'expense' ? 'Chi' : 'Thu'}
+                </button>
+              ))}
             </div>
+          </div>
+          <div className="card" style={{ padding: '6px 14px' }}>
+            {flowCats.length === 0 && <div className="empty">Chưa có phát sinh trong giai đoạn này</div>}
+            {flowCats.slice(0, 6).map(c => {
+              const avg = usual?.get(c.id) ?? 0
+              const diff = c.amount - avg
+              const [parent, child] = c.name.split(' › ') // tên nhóm con lên trước; nhóm cha ở dòng phụ khi còn chỗ
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className="rp-link rp-cat"
+                  onClick={() => {
+                    setExpandedKey(`cat-${c.id}`)
+                    setScreen(flowTab)
+                  }}
+                >
+                  <span className="ico round" style={{ background: c.color + '28' }}>{c.icon}</span>
+                  <span className="rp-cat-body">
+                    <span className="rp-line">
+                      <span className="rp-name">{child ?? parent}</span>
+                      <b>{money(c.amount)}</b>
+                    </span>
+                    <span className="rp-track" aria-hidden>
+                      <span style={{ width: `${Math.max(2, (c.amount / flowMax) * 100)}%`, background: c.color }} />
+                      {avg > 0 && <i style={{ left: `${(avg / flowMax) * 100}%` }} />}
+                    </span>
+                    <span className="rp-line mut">
+                      <small className="rp-name">{c.pct}%{child && avg <= 0 ? ` · ${parent}` : ''}</small>
+                      {avg > 0 && (
+                        <small className={flowTab === 'expense' && diff >= 1000 ? 'exp' : ''}>
+                          {Math.abs(diff) < 1000 ? 'bằng mức thường' : `${diff > 0 ? 'hơn' : 'dưới'} mức thường ${moneyShort(Math.abs(diff)).replace(' ', '')}`}
+                        </small>
+                      )}
+                    </span>
+                  </span>
+                </button>
+              )
+            })}
+            {flowCats.length > 0 && (
+              <div style={{ textAlign: 'center', padding: '12px 0' }}>
+                <button type="button" className="link-green" style={{ background: 'none', border: 0 }} onClick={() => setScreen(flowTab)}>
+                  Xem chi tiết {flowCats.length > 6 ? `cả ${flowCats.length} nhóm` : ''}
+                </button>
+              </div>
+            )}
+          </div>
+          {usual && usual.size > 0 && (
+            <div className="mut rp-legend">
+              <i aria-hidden /> Vạch: mức thường {flowTab === 'expense' ? 'chi' : 'thu'} mỗi tháng (trung bình 3 tháng trước)
+            </div>
+          )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, alignItems: 'center' }}>
-              <div onClick={() => setScreen('income')} style={{ cursor: 'pointer' }}>
-                <DonutWithBadges items={incomeCats} size={156} />
+          <div className="card" style={{ display: 'grid', gap: 6 }}>
+            {(
+              [
+                ['Số dư đầu kỳ', openingBalance],
+                ['Số dư cuối kỳ', closingBalance],
+                ['Số dư hiện tại', currentTotalBalance],
+              ] as const
+            ).map(([label, v]) => (
+              <div key={label} className="rp-line">
+                <span className="mut">{label}</span>
+                <b>{money(v)}</b>
               </div>
-              <div onClick={() => setScreen('expense')} style={{ cursor: 'pointer' }}>
-                <DonutWithBadges items={expenseCats} size={156} />
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Card 3: Báo cáo Phân bổ & Rút Quỹ Tiết Kiệm (nếu có giao dịch trong kỳ) */}

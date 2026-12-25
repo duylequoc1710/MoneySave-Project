@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import EmptyState from '../components/EmptyState'
-import { CalendarDays, ChevronLeft, ChevronRight, ReceiptText, Search, X } from 'lucide-react'
+import { CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight, ReceiptText, Search, X } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addMonths, endOfMonth, format, parseISO, startOfMonth } from 'date-fns'
 import { vi } from 'date-fns/locale'
@@ -22,6 +22,7 @@ import {
 } from '../lib'
 import TxForm, { type TxFormDraft } from '../components/TxForm'
 import TxDetailModal from '../components/TxDetailModal'
+import FlowCalendarModal from '../components/FlowCalendarModal'
 import PeriodReport from '../components/PeriodReport'
 import { WalletSelectorPill } from '../components/WalletPickerModal'
 import TimeRangeModal from '../components/TimeRangeModal'
@@ -47,6 +48,7 @@ export default function Ledger() {
   const [edit, setEdit] = useState<Tx | null>(null)
   const [draftTx, setDraftTx] = useState<TxFormDraft | null>(null)
   const [showReport, setShowReport] = useState(false)
+  const [showCalendar, setShowCalendar] = useState(false)
   const [slideDir, setSlideDir] = useState<'next' | 'prev' | null>(null)
   const [dragOffsetX, setDragOffsetX] = useState(0)
 
@@ -360,13 +362,12 @@ export default function Ledger() {
           >
             <span className={netChange > 0 ? 'inc' : netChange < 0 ? 'exp' : ''}>{moneySigned(netChange)}</span>
           </div>
-          <div style={{ textAlign: 'center', marginTop: 10 }}>
-            <button
-              className="link-green"
-              style={{ background: 'none', border: 0, fontSize: 15, fontWeight: 500 }}
-              onClick={() => setShowReport(true)}
-            >
-              Xem báo cáo cho giai đoạn này
+          <div className="ledger-actions">
+            <button type="button" className="btn" onClick={() => setShowReport(true)}>
+              <ChartNoAxesColumn size={18} aria-hidden /> Xem báo cáo
+            </button>
+            <button type="button" className="btn" onClick={() => setShowCalendar(true)}>
+              <CalendarDays size={18} aria-hidden /> Lịch chi tiêu
             </button>
           </div>
         </div>
@@ -516,6 +517,17 @@ export default function Ledger() {
             setCur(next.month)
           }}
           onClose={() => setShowTimeModal(false)}
+        />
+      )}
+      {showCalendar && (
+        <FlowCalendarModal
+          month={cur}
+          allTxs={allTxs}
+          funds={funds}
+          cats={cats}
+          fundFilter={fundFilter}
+          onSelectTx={setViewingTx}
+          onClose={() => setShowCalendar(false)}
         />
       )}
       {showReport && (
