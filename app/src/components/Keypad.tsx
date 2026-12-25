@@ -14,6 +14,17 @@ interface KeypadProps {
   zIndex?: number
 }
 
+const KEYS = [
+  ['C', 'op-clear'], ['÷', 'op'], ['×', 'op'], ['⌫', 'op-del'],
+  ['7', 'num'], ['8', 'num'], ['9', 'num'], ['-', 'op'],
+  ['4', 'num'], ['5', 'num'], ['6', 'num'], ['+', 'op'],
+  ['1', 'num'], ['2', 'num'], ['3', 'num'],
+  ['0', 'num'], ['000', 'num'], ['.', 'num dot'],
+]
+
+/** Rung nhẹ trên Android; iPhone không có API này nên bỏ qua. */
+const buzz = () => navigator.vibrate?.(10)
+
 export default function Keypad({
   value,
   onChange,
@@ -24,6 +35,7 @@ export default function Keypad({
   portal = false,
   zIndex = 10050,
 }: KeypadProps) {
+  const lastDown = useRef(-Infinity)
   const cleanVal = (value || '').replace(/,/g, '').trim()
 
   const handleKeyPress = (btn: string) => {
@@ -156,7 +168,10 @@ export default function Keypad({
               key={amt}
               type="button"
               className="ml-keypad-chip"
-              onClick={() => onChange(String(amt))}
+              onClick={() => {
+                buzz()
+                onChange(String(amt))
+              }}
             >
               {amt.toLocaleString('en-US')}
             </button>
@@ -165,143 +180,39 @@ export default function Keypad({
       )}
 
       <div className="ml-keypad-grid">
-        <button
-          type="button"
-          className="ml-keypad-btn op-clear"
-          onClick={() => handleKeyPress('C')}
-        >
-          C
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn op"
-          onClick={() => handleKeyPress('÷')}
-        >
-          ÷
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn op"
-          onClick={() => handleKeyPress('×')}
-        >
-          ×
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn op-del"
-          onClick={() => handleKeyPress('⌫')}
-          aria-label="Xoá ký tự"
-        >
-          ⌫
-        </button>
-
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('7')}
-        >
-          7
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('8')}
-        >
-          8
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('9')}
-        >
-          9
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn op"
-          onClick={() => handleKeyPress('-')}
-        >
-          −
-        </button>
-
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('4')}
-        >
-          4
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('5')}
-        >
-          5
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('6')}
-        >
-          6
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn op"
-          onClick={() => handleKeyPress('+')}
-        >
-          +
-        </button>
-
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('1')}
-        >
-          1
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('2')}
-        >
-          2
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('3')}
-        >
-          3
-        </button>
+        {KEYS.map(([key, cls]) => (
+          <button
+            key={key}
+            type="button"
+            className={`ml-keypad-btn ${cls}`}
+            aria-label={key === '⌫' ? 'Xoá ký tự' : undefined}
+            // Nhận phím ngay khi ngón chạm xuống: bấm nhanh chồng ngón hoặc trượt tay thì trình duyệt không phát click
+            onPointerDown={e => {
+              if (e.button !== 0) return
+              lastDown.current = e.timeStamp
+              buzz()
+              // :active không bật khi đang chồng ngón nên phím tự nháy
+              e.currentTarget.animate([{ opacity: 0.35 }, { opacity: 1 }], 200)
+              handleKeyPress(key)
+            }}
+            // Chỉ dành cho phím cách / trình đọc màn hình (detail = 0, không kèm pointerdown), để không nhập hai lần
+            onClick={e => {
+              if (e.detail === 0 && e.timeStamp - lastDown.current > 500) handleKeyPress(key)
+            }}
+          >
+            {key === '-' ? '−' : key}
+          </button>
+        ))}
+        {/* Giữ click: đóng bàn phím ngay lúc chạm xuống thì cú chạm lọt xuống nút nằm bên dưới */}
         <button
           type="button"
           className="ml-keypad-btn btn-xong"
-          onClick={handleDone}
+          onClick={() => {
+            buzz()
+            handleDone()
+          }}
         >
           XONG
-        </button>
-
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('0')}
-        >
-          0
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn num"
-          onClick={() => handleKeyPress('000')}
-        >
-          000
-        </button>
-        <button
-          type="button"
-          className="ml-keypad-btn num dot"
-          onClick={() => handleKeyPress('.')}
-        >
-          .
         </button>
       </div>
     </div>

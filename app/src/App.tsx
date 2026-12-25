@@ -220,6 +220,7 @@ export default function App() {
       {updatedToast && (
         <div
           role="status"
+          className="tap"
           onClick={() => setUpdatedToast(null)}
           style={{
             position: 'fixed',

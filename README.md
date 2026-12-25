@@ -162,7 +162,7 @@ Sau khi đã tùy biến mã nguồn theo ý thích, bạn có thể đẩy lên
 
 Chi tiết đầy đủ từng bản phát hành được ghi nhận tại **[CHANGELOG.md](CHANGELOG.md)**:
 
-* **`v2.25.0` (2026-12-25):** Mọi hộp thoại theo kiểu mới.
+* **`v2.25.0` (2026-12-25):** Mọi hộp thoại theo kiểu mới; bàn phím số không mất số khi bấm nhanh, rung nhẹ, phản hồi khi chạm.
 * **`v2.24.1` (2026-12-25):** Nút trả thẻ chỉ điền phần đến hạn.
 * **`v2.24.0` (2026-12-25):** Khoản cân đối số dư không lẫn vào danh sách giao dịch.
 * **`v2.23.0` (2026-12-25):** Hộp thoại giao dịch, ví, thẻ, tiết kiệm theo kiểu mới.

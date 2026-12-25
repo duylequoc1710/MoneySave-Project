@@ -9,6 +9,9 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 - **Hộp thoại nhập**: chỉnh số dư, chuyển tiền, nhóm giao dịch, ngân sách, khoản định kỳ, tạo/sửa kế hoạch tiết kiệm, thêm – rút tiền mục tiêu, nạp tiết kiệm, chuyển trả góp, đăng nhập: số tiền ở thẻ lớn phía trên, thông tin thành từng dòng, nút Lưu bám đáy.
 - **Hộp thoại xem và chọn**: chi tiết giao dịch, chi tiết nhóm, tìm kiếm, khoảng thời gian, chọn ví – nhóm – ngày, lịch chi tiêu, còn tiêu được, cài đặt, bản sao lưu Drive dùng chung một kiểu tiêu đề và một kiểu danh sách.
 - Chỉnh số dư: "Chênh lệch" hiện ngay khi nhập. Danh sách chọn ví ghi số dư dưới tên, tên dài không còn bị cắt.
+- **Bàn phím số không mất số khi bấm nhanh**: nhận phím ngay lúc chạm xuống, kể cả khi hai ngón chồng nhau hoặc ngón bị trượt; mỗi lần chạm vào đúng một số.
+- **Rung nhẹ** khi bấm bàn phím số trên Android (iPhone không hỗ trợ).
+- **Phản hồi khi chạm**: mọi nút mờ đi, mọi dòng danh sách sáng nền lúc nhấn.
 - Không đổi cách tính tiền, cách lưu hay schema.
 
 ## [v2.24.1] – 2026-12-25
