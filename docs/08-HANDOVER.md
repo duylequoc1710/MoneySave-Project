@@ -57,6 +57,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - **[v2.23.0] Hộp thoại theo kiểu mới:** PO duyệt bản dựng 25/12, đã lên `main` (PR #15), kèm thẻ quá hạn FR-66.
 - **[v2.22.0] Sổ, Ví, Ngân sách theo kiểu mới:** PO giao "làm tiếp các giao diện cho hoàn thiện rồi merge" 25/12. Cả 5 trang chính đã cùng kiểu; dòng danh sách dùng chung ở `components/ListRows.tsx`. Các hộp thoại (thêm giao dịch, sửa ví, chi tiết thẻ…) chưa làm lại.
 - **[v2.21.0] Tổng quan, Smart Insights, Cài đặt theo kiểu mới:** PO nói "merge" 25/12 (PR #13). Bản sao trên máy chỉ giữ 14 ngày, luôn còn 5 bản (PO duyệt). Chờ PO thử sao lưu/khôi phục Google Drive thật. Bản xem thử theo nhánh tự nạp dữ liệu mẫu, chặn tài khoản thật (`previewDemo.ts`).
+- **[Theo dõi] Lệch số dư ví (29/12):** PO dừng tra soát, theo dõi trong tháng 1/2027. Bốn lỗ hổng chưa sửa, chờ PO duyệt: `SESSIONS_LOG.md` mục 2026-12-29-01.
 - Backlog: đính kèm ảnh hoá đơn, đa tiền tệ, khoá PIN/WebAuthn.
 
 ## 7. Cách làm việc với PO

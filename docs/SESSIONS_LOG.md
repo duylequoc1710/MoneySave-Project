@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-29-01 – Phiên 2026-12-29-01 – MoneySave · Opus 15 · Tra soát lệch số dư
 - 2026-12-25-05 – Phiên 2026-12-25-05 – MoneySave · Opus 14 · Kết quả thử trên S25 Ultra
 - 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
 - 2026-12-25-03 – Phiên 2026-12-25-03 – MoneySave · Opus 12 · Giao diện hộp thoại
@@ -30,6 +31,17 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-29-01 – Phiên 2026-12-29-01 – MoneySave · Opus 15 · Tra soát lệch số dư
+
+1. PO phải điều chỉnh số dư lớn ở ví ngân hàng ngày 29/12, nhờ tra soát giao dịch từ tháng 11. Đã đối chiếu 6 bản sao lưu (16/11–29/12). Không sửa code; số liệu cá nhân không ghi ở đây.
+2. Kết quả: số dư app tính đúng từ các giao dịch đã ghi; công thức số dư (`effectOn`) không đổi trong tháng 12. Một phần lệch được bù bởi ví tiền mặt (nhiều khả năng ghi nhầm ví). Phần còn lại chưa rõ, cần sao kê ngân hàng mới truy được.
+3. **PO chốt 29/12:** dừng tra soát, theo dõi tiếp trong tháng 1/2027.
+4. **Lưu ý cho AI tiếp theo:**
+   - Known holes, NOT fixed, PO has not approved a fix (ask first, money/sync): (a) `triggerNow` (`pages/Budgets.tsx`) sets `lastGeneratedDate` to today, so recording early duplicates the entry on the due date (seen once in real data, November); (b) `scheduleAutoPush` (`cloudSync.ts`) pushes the whole vault without checking the remote version, so two devices can overwrite each other (from code reading, not reproduced); (c) `TxForm` preselects a wallet (category wallet, last used, else first), easy to save to the wrong one; (d) wallet page and "Chỉnh số dư" count future-dated entries, "Còn tiêu được" does not.
+   - Before v2.25.0 the keypad could drop digits when typing fast, so amounts entered before 25/12 may be wrong. Not proven to be a cause here.
+   - If PO reports a new gap in January: ask for the backup before and after the adjustment plus the bank statement, and compare each wallet from the 29/12 adjustment on.
+5. Đo: khởi động ~88k · đỉnh ~323k · compact 0 · cache 95.7% · chi phí quy đổi 924k · ghi lại cache 0 lần (0 sau nghỉ, 0k) · subagent 0 lần (0k) · effort medium:26 · làm 21 phút Giao việc: Sonnet 0, Haiku 0.
 
 ## 2026-12-25-05 – Phiên 2026-12-25-05 – MoneySave · Opus 14 · Kết quả thử trên S25 Ultra
 
