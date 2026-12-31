@@ -6,9 +6,9 @@ Two different questions, do not mix them: the **"Triển khai"** (Deployment) se
 
 | Flow | When to choose | Example |
 |---|---|---|
-| **Mac** (local only) | Desktop software that needs something only the Mac has: macOS app, Xcode, system permissions, Keychain, USB device, data that exists only on the machine | MacDoctor |
+| **Mac** (local only) | Desktop software that needs something only the Mac has: macOS app, Xcode, system permissions, Keychain, USB device, data that exists only on the machine | A macOS utility |
 | **Cloud** (cloud only) | Small project, needs nothing on the Mac; wants to work from the phone anytime | Small web utility, docs |
-| **Mac + cloud** (flexible) | App runs on the internet (Vercel, Firebase, Supabase…); code and tests run on Linux. At the desk work on Mac, when out, hand off to cloud to continue | ERP, FAAGDuyle, MoneySave |
+| **Mac + cloud** (flexible) | App runs on the internet (Vercel, Firebase, Supabase…); code and tests run on Linux. At the desk work on Mac, when out, hand off to cloud to continue | A web app with a database |
 
 - Unsure which flow: a project with **deployment type A** (cloud) usually fits **Mac + cloud**; **type B** (runs on Mac) usually fits **Mac**, unless the pure-code part (logic, tests) is big enough to do on cloud.
 - A **Mac + cloud** project must list in `CLAUDE.md` a **"Việc chỉ làm trên Mac"** list (e.g. backups using Keychain, merges with migrations that need a backup first, browser screenshots inside the app, real-data operations or `.env` files). A cloud session that meets a listed task works up to a safe stopping point, then hands off to Mac, and does not try to do it itself.
