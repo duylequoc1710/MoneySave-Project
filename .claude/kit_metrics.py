@@ -5,7 +5,7 @@
   github  : đọc PR đã merge của một repo qua `gh api` -> số tính năng, thời gian hoàn thành, sửa lại.
 
 Ví dụ:
-  python3 kit_metrics.py session --project ERP --out docs/metrics/sessions.csv
+  python3 kit_metrics.py session --project MyApp --out docs/metrics/sessions.csv
   python3 kit_metrics.py github --repo owner/name --days 7
 Chỉ dùng thư viện chuẩn của Python (và lệnh `gh` cho phần github).
 """

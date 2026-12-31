@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2026-12-31-01 – Phiên 2026-12-31-01 – MoneySave · đồng bộ từ kit (WORKFLOW 2.5 → 2.6)
 - 2026-12-29-01 – Phiên 2026-12-29-01 – MoneySave · Opus 15 · Tra soát lệch số dư
 - 2026-12-25-05 – Phiên 2026-12-25-05 – MoneySave · Opus 14 · Kết quả thử trên S25 Ultra
 - 2026-12-25-04 – Phiên 2026-12-25-04 – MoneySave · Opus 13 · Cảm giác chạm và màu Android
@@ -31,6 +32,12 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2026-12-31-01 – Phiên 2026-12-31-01 – MoneySave · đồng bộ từ kit (WORKFLOW 2.5 → 2.6)
+
+1. Làm từ phiên kit theo lệnh `/kitsync`: `.claude/WORKFLOW.md` 2.5 → 2.6, thêm hướng dẫn `.claude/workflow/public.md` và máy soi `.claude/privacy_check.py`; file mẫu của kit không còn ví dụ mang tên riêng.
+2. `.claude/settings.json` thêm hook soi thông tin riêng (khóa, email thật, đường dẫn máy) trước mỗi `git push` và `gh`, bỏ link phiên Claude khỏi commit và PR. Bị chặn thì sửa ngay trong commit đó; thứ được phép công khai ghi vào `.claude/privacy-allow.txt`.
+3. `CLAUDE.md`: bỏ đường dẫn thư mục trên máy. Không đổi code app (vẫn bản hiện tại), dữ liệu hay schema.
 
 ## 2026-12-29-01 – Phiên 2026-12-29-01 – MoneySave · Opus 15 · Tra soát lệch số dư
 

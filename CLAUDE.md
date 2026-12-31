@@ -12,7 +12,7 @@ Quy tắc làm việc chung (xưng hô, ngôn ngữ, cách hỏi, nhánh/PR/merg
 
 ## Nơi làm việc
 
-**Mac + cloud** (xem `.claude/workflow/mac-cloud.md`): code và test chạy được trên Linux nên làm chủ yếu trên cloud; bàn giao qua nhánh trên GitHub. Thư mục trên Mac (`/Users/duyle/Sources/MoneySave-Project`) chỉ là bản sao, không tự cập nhật.
+**Mac + cloud** (xem `.claude/workflow/mac-cloud.md`): code và test chạy được trên Linux nên làm chủ yếu trên cloud; bàn giao qua nhánh trên GitHub. Thư mục trên Mac chỉ là bản sao, không tự cập nhật.
 
 - **Việc chỉ làm trên Mac/máy thật:** thao tác dữ liệu thật trong trình duyệt (nhập/khôi phục sao lưu, xem IndexedDB), file `app/.env.local`.
 - **Cố ý không lên git:** `.env*` (tạo lại từ `app/.env.example`), `node_modules` (`npm ci`).
