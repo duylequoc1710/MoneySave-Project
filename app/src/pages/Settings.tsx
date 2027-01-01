@@ -79,9 +79,10 @@ export default function Settings() {
 
   async function handleSyncNow() {
     setSyncMsg(null)
-    const res = await syncNowSmart()
+    const res = await syncNowSmart(false, true)
     if (res === 'pushed') setSyncMsg('✅ Đã mã hoá và đẩy dữ liệu máy này lên Cloud.')
     else if (res === 'pulled') setSyncMsg('✅ Đã tải và giải mã bản cập nhật mới nhất từ Cloud.')
+    else if (res === 'conflict' || res === 'error') setSyncMsg(null) // hiện lý do từ syncSnap.lastError
     else setSyncMsg('✅ Dữ liệu đã được đồng bộ, không có thay đổi mới.')
   }
 

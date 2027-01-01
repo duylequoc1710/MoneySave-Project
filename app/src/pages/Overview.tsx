@@ -273,8 +273,9 @@ export default function Overview() {
     if (isReloading) return
     setIsReloading(true)
     try {
-      await processRecurringTransactions().catch(() => {})
+      // Kéo bản mới trước, sinh khoản định kỳ sau: sinh trước thì máy bị coi là "vừa sửa"
       await syncNowSmart().catch(() => {})
+      await processRecurringTransactions().catch(() => {})
       if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations()
         for (const reg of regs) {

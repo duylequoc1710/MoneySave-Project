@@ -8,7 +8,7 @@ import SheetHead from '../SheetHead'
 export function AdjustBalanceModal({
   initialFund,
   funds,
-  txs,
+  txs: allTxs,
   onClose,
 }: {
   initialFund: Fund
@@ -18,6 +18,10 @@ export function AdjustBalanceModal({
 }) {
   const [fundId, setFundId] = useState<number>(initialFund.id!)
   const selectedFund = funds.find(f => f.id === fundId) ?? initialFund
+  // Số dư thực tế là của hôm nay: khoản ghi trước chưa xảy ra, tính vào thì chênh lệch bị cộng/trừ thừa
+  const today = ymd(new Date())
+  const txs = allTxs.filter(t => t.date <= today)
+  const upcoming = allTxs.filter(t => t.date > today).reduce((a, t) => a + effectOn(t, selectedFund.id!), 0)
   const currentBal =
     selectedFund.initialBalance + txs.reduce((a, t) => a + effectOn(t, selectedFund.id!), 0)
 
@@ -31,7 +35,7 @@ export function AdjustBalanceModal({
       await db.txs.add({
         type: diff > 0 ? 'income' : 'expense',
         amount: Math.abs(diff),
-        date: ymd(new Date()),
+        date: today,
         fundId: selectedFund.id!,
         toFundId: null,
         categoryId: null,
@@ -72,9 +76,17 @@ export function AdjustBalanceModal({
             }}
           />
           <div className="dl-row">
-            <span className="lb">Đang ghi trong sổ</span>
+            <span className="lb">Trong sổ đến hôm nay</span>
             <span className="vl">{money(currentBal)}</span>
           </div>
+          {upcoming !== 0 && (
+            <div className="dl-row">
+              <span className="vl l">
+                Ghi trước, chưa tới ngày<small>Trang Ví đã tính khoản này, ở đây thì chưa</small>
+              </span>
+              <span className="mut">{moneySigned(upcoming)}</span>
+            </div>
+          )}
           <div className="dl-row">
             <span className="lb">Chênh lệch</span>
             <span className={`vl ${diff > 0 ? 'inc' : diff < 0 ? 'exp' : 'mut'}`}>{moneySigned(diff)}</span>

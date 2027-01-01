@@ -8,6 +8,7 @@ const Settings = lazy(() => import('./pages/Settings'))
 import { CalendarClock, House, KeyRound, Plus, ReceiptText, UserRound, Wallet } from 'lucide-react'
 import TxForm from './components/TxForm'
 import AuthLanding from './components/AuthLanding'
+import { askSyncConflict } from './components/backupActions'
 import BackupReminder from './components/BackupReminder'
 import { AppDialogHost } from './components/AppDialog'
 import { applyTheme, getStoredTheme } from './lib'
@@ -86,7 +87,7 @@ export default function App() {
 
   useEffect(() => {
     applyTheme(getStoredTheme())
-    startRealtimeCloudSyncEngine()
+    startRealtimeCloudSyncEngine(askSyncConflict)
     const unsubAuth = subscribeAuth(setAuthUser)
     const unsubSync = subscribeSyncState(setSyncSnap)
     return () => {

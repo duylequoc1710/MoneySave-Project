@@ -86,19 +86,19 @@ export default function TxForm({
     .filter(c => c !== undefined)
   const selCat = type === 'transfer' ? undefined : (cats.find(c => c.id === categoryId) ?? frequentCats[0] ?? list[0])
   const usualFund = lastFundForCategory(recentTxs, selCat?.id)
+  // Chưa tự chọn ví: ví gắn với nhóm → ví hay dùng cho nhóm → ví duy nhất. Không có căn cứ thì để trống cho người dùng chọn
   const fid =
-    fundId === '' ? (selCat?.fundId ?? (funds.some(f => f.id === usualFund) ? usualFund : undefined) ?? funds[0]?.id) : fundId
+    fundId !== '' ? fundId : ([selCat?.fundId, usualFund].find(id => funds.some(f => f.id === id)) ?? (funds.length === 1 ? funds[0].id : undefined))
 
   function pickCategory(cat: (typeof cats)[number]) {
     if (cat.type !== type) setType(cat.type)
     setCategoryId(cat.id!)
-    if (!tx && !draft?.fundId && cat.fundId) setFundId(cat.fundId)
   }
 
   async function save() {
     const amt = evaluateKeypadExpression(amount)
     if (!amt || amt <= 0) return setErr('Nhập số tiền hợp lệ')
-    if (fid == null) return setErr('Chưa có quỹ')
+    if (fid == null) return setErr('Chọn ví cho giao dịch này')
     if (type === 'transfer' && (toFundId === '' || toFundId === fid)) return setErr('Chọn quỹ nhận khác quỹ nguồn')
     const cat = type === 'transfer' ? null : (selCat?.id ?? null)
 

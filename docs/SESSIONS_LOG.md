@@ -4,6 +4,7 @@
 
 ## Mục Lục
 
+- 2027-01-01-01 – Phiên 2027-01-01-01 – MoneySave · Opus 16 · Sửa lỗ hổng số dư
 - 2026-12-31-01 – Phiên 2026-12-31-01 – MoneySave · đồng bộ từ kit (WORKFLOW 2.5 → 2.6)
 - 2026-12-29-01 – Phiên 2026-12-29-01 – MoneySave · Opus 15 · Tra soát lệch số dư
 - 2026-12-25-05 – Phiên 2026-12-25-05 – MoneySave · Opus 14 · Kết quả thử trên S25 Ultra
@@ -32,6 +33,17 @@
 - 2026-10-24-02 – Nhật ký phiên làm việc – 2026-10-24 (Phiên 02)
 - 2026-10-24-01 – Session 2026-10-24-01
 
+
+## 2027-01-01-01 – Phiên 2027-01-01-01 – MoneySave · Opus 16 · Sửa lỗ hổng số dư
+
+1. Dựng lại được cả 4 lỗ hổng của mục 2026-12-29-01 trên app thật với dữ liệu giả. Nặng hơn ghi nhận cũ: máy mới dùng thử rồi mới đăng nhập sẽ thay toàn bộ két Cloud.
+2. **PO duyệt sửa cả 4 (01/01/2027).** Đã sửa ở v2.26.0 (FR-71, INC-20, T-59), PR #23. Không đổi schema, không đụng dữ liệu thật.
+3. Tự soát tìm thêm và sửa cùng lỗi: đăng nhập tài khoản khác trên máy đang có dữ liệu; "Đồng bộ ngay" báo ✅ dù lỗi mạng; form định kỳ tự điền ví.
+4. **Lưu ý cho AI tiếp theo:**
+   - Never call `pushLocalToCloud` for normal sync (it overwrites blindly); go through `syncNowSmart`. `pullCloudToLocal` has no caller and can be deleted.
+   - Known limits: check-then-write race under ~1 s between two devices; a device still running v2.25.1 keeps overwriting blindly until it updates; no auto-merge (auto-increment ids collide, needs a schema change).
+   - `app/e2e/balance-holes.mjs`: restart vite after editing source, otherwise modules load twice and sync checks fail for no real reason.
+5. Đo: khởi động ~90k · đỉnh ~324k · compact 0 · cache 96.7% · chi phí quy đổi 1282k · ghi lại cache 0 lần (0 sau nghỉ, 0k) · subagent 0 lần (0k) · effort high:35 · làm 17 phút Giao việc: Sonnet 0, Haiku 0.
 
 ## 2026-12-31-01 – Phiên 2026-12-31-01 – MoneySave · đồng bộ từ kit (WORKFLOW 2.5 → 2.6)
 

@@ -127,6 +127,7 @@ Tính năng phân cấp danh mục chi tiêu chuẩn phương pháp quản lý n
 * **Chi trong kỳ sao kê:** tính từ sau ngày chốt kỳ trước đến ngày chốt kỳ tới, gồm cả giao dịch bạn đã ghi trước (ví dụ dồn về ngày 01 tháng sau).
 * **Số dư đầu của thẻ:** để **0** nếu chưa nợ, **số âm** nếu đang nợ sẵn. Số dương làm Dư nợ luôn hiện 0 ₫ (app sẽ cảnh báo).
 * **Đồng bộ:** khi đã đăng nhập, dữ liệu tự động mã hoá và đồng bộ; không còn nút bật/tắt hay cấu hình Firebase thủ công.
+* **Hai máy cùng có thay đổi:** app hỏi giữ bản nào và liệt kê giao dịch sẽ mất. Bản không giữ nằm trong "Bản sao an toàn"; hãy nhập lại các khoản còn thiếu. Chọn "Để sau" thì máy này ngưng đồng bộ tới khi bấm "Đồng bộ ngay" trong Cài đặt.
 * **An toàn dữ liệu:** Cài đặt → *Bản sao an toàn tự động* (mỗi ngày 1 bản + trước mọi thao tác ghi đè) và *Kiểm tra toàn vẹn dữ liệu*. Nên bấm **Sao lưu (JSON)** và cất file ở nơi khác (Google Drive/iCloud/máy tính).
 
 ## 11. Sao lưu, khôi phục & quyền riêng tư (v2.12.0 – 2026-11-16)

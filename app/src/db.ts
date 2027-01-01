@@ -194,6 +194,7 @@ export function computeDueDates(rec: RecurringTx, todayYmd: string, isFundArchiv
   const start = parseISO(rec.startDate)
 
   if (rec.frequency === 'monthly') {
+    // So theo tháng: tháng đã ghi rồi thì đổi "Vào ngày" cũng không ghi thêm lần nữa
     const targetDay = rec.dayOfMonth ?? start.getDate()
     let cursor = new Date(start.getFullYear(), start.getMonth(), 1)
     const end = parseISO(todayYmd)
@@ -202,7 +203,7 @@ export function computeDueDates(rec: RecurringTx, todayYmd: string, isFundArchiv
       const maxD = getDaysInMonth(cursor)
       const occurrence = setDate(cursor, Math.min(Math.max(1, targetDay), maxD))
       const dStr = format(occurrence, 'yyyy-MM-dd')
-      if (dStr >= rec.startDate && dStr <= todayYmd && (!rec.lastGeneratedDate || dStr > rec.lastGeneratedDate)) {
+      if (dStr >= rec.startDate && dStr <= todayYmd && (!rec.lastGeneratedDate || dStr.slice(0, 7) > rec.lastGeneratedDate.slice(0, 7))) {
         dates.push(dStr)
       }
       cursor = addMonths(cursor, 1)
@@ -225,6 +226,12 @@ export function computeDueDates(rec: RecurringTx, todayYmd: string, isFundArchiv
     }
   }
   return dates
+}
+
+/** Kỳ mà "Ghi ngay" ghi thay: lần đến hạn gần nhất từ hôm nay trở đi mà chưa ghi. */
+export function dueDateForEarlyEntry(rec: RecurringTx, todayYmd: string): string {
+  const horizon = format(addDays(addYears(parseISO(todayYmd), 1), 1), 'yyyy-MM-dd')
+  return computeDueDates({ ...rec, active: true }, horizon).find(d => d >= todayYmd) ?? todayYmd
 }
 
 /** Các lần phát sinh định kỳ sau hôm nay đến `untilYmd` mà sổ chưa ghi. Chỉ để tính trước, không lưu vào DB. */
