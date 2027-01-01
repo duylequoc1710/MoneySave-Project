@@ -10,7 +10,7 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - Quy trình: theo kit WORKFLOW 2.6 (31/12/2026) – nhật ký `docs/SESSIONS_LOG.md`, sổ tay `docs/NOW.md`, plugin cài bằng `.claude/cloud-setup.sh`, đúng bản kit đã thẩm định.
 - Git: working tree sạch, không có thay đổi chưa đẩy (đã kiểm tra 2026-11-04).
 - PO đã đổi rule Firebase (két `moneysave_users`), xác nhận 2 thiết bị đồng bộ khớp (2026-11-16). Giai đoạn 2 khoá két cũ: **PO báo đã hoàn tất (2026-11-16)** theo 09 §6.3 – rule chỉ còn `moneysave_users`. Nếu có lỗi đồng bộ: kiểm tra rule, hoàn tác theo 06 mục 5. Bước tuỳ chọn còn lại: xoá nhánh `moneysave_vaults` trên tab Data sau vài tuần ổn định.
-- `npm test`: 98/98 pass. `main` = v2.25.1 (25/12/2026; trước đó v2.25.0, v2.24.1, v2.24.0, v2.23.0, v2.22.0, v2.21.0, v2.20.1; v2.18.1: sửa lịch chọn ngày màn hẹp – 2026-12-08; v2.18.0: số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
+- `npm test`: 105/105 pass. v2.26.0 ở PR #23 (01/01/2027), `main` = v2.25.1 (25/12/2026; trước đó v2.25.0, v2.24.1, v2.24.0, v2.23.0, v2.22.0, v2.21.0, v2.20.1; v2.18.1: sửa lịch chọn ngày màn hẹp – 2026-12-08; v2.18.0: số tiền hay nhập, Tổng quan gộp thẻ có tab, giờ ghi giao dịch, ngày mặc định theo tháng đang xem – 2026-11-16; trước đó v2.17.0 nhập nhanh + Smart Insights theo số liệu thật; CI GitHub Actions; U1–U5 giao diện xong). Dexie schema chính `version(4)` (không đổi); CSDL phụ `moneysave_safety` `version(2)` (thêm bảng `kv`).
 - Tính năng hoàn thành đến v2.8.0: xem `../CHANGELOG.md`, `06-ROADMAP.md`, `01-SRS.md` (FR-01…FR-39).
 
 ## 3. Cấu trúc thư mục
@@ -57,7 +57,8 @@ Stack: React 19, TypeScript, Vite 8, Dexie (IndexedDB), Recharts, vite-plugin-pw
 - **[v2.23.0] Hộp thoại theo kiểu mới:** PO duyệt bản dựng 25/12, đã lên `main` (PR #15), kèm thẻ quá hạn FR-66.
 - **[v2.22.0] Sổ, Ví, Ngân sách theo kiểu mới:** PO giao "làm tiếp các giao diện cho hoàn thiện rồi merge" 25/12. Cả 5 trang chính đã cùng kiểu; dòng danh sách dùng chung ở `components/ListRows.tsx`. Các hộp thoại (thêm giao dịch, sửa ví, chi tiết thẻ…) chưa làm lại.
 - **[v2.21.0] Tổng quan, Smart Insights, Cài đặt theo kiểu mới:** PO nói "merge" 25/12 (PR #13). Bản sao trên máy chỉ giữ 14 ngày, luôn còn 5 bản (PO duyệt). Chờ PO thử sao lưu/khôi phục Google Drive thật. Bản xem thử theo nhánh tự nạp dữ liệu mẫu, chặn tài khoản thật (`previewDemo.ts`).
-- **[Theo dõi] Lệch số dư ví (29/12):** PO dừng tra soát, theo dõi trong tháng 1/2027. Bốn lỗ hổng chưa sửa, chờ PO duyệt: `SESSIONS_LOG.md` mục 2026-12-29-01.
+- **[Theo dõi] Lệch số dư ví (29/12):** PO dừng tra soát, theo dõi trong tháng 1/2027. Lần chỉnh 29/12 có thể đã dính lỗi khoản ghi trước, chưa kiểm chứng.
+- **[v2.26.0] Bốn lỗ hổng số dư (FR-71, INC-20):** PO duyệt sửa cả 4 ngày 01/01/2027; PR #23, chờ PO nói "merge" và thử hai máy thật.
 - Backlog: đính kèm ảnh hoá đơn, đa tiền tệ, khoá PIN/WebAuthn.
 
 ## 7. Cách làm việc với PO

@@ -83,16 +83,16 @@ async function pruneSnapshots() {
   await sdb().snapshots.bulkDelete(pickSnapshotsToPrune(ids.map((id, i) => ({ id, createdAt: Number(dates[i]) })), Date.now()))
 }
 
-/** Lưu một bản sao. Không bao giờ ném lỗi ra ngoài để không chặn thao tác chính. */
-export async function saveSafetySnapshot(json: string, reason: string, kind: SnapshotKind = 'event'): Promise<void> {
+/** Lưu một bản sao. Không bao giờ ném lỗi ra ngoài để không chặn thao tác chính; trả về false nếu không lưu được. */
+export async function saveSafetySnapshot(json: string, reason: string, kind: SnapshotKind = 'event'): Promise<boolean> {
   try {
     const d = JSON.parse(json)
     const txCount = Array.isArray(d.txs) ? d.txs.length : 0
     const fundCount = Array.isArray(d.funds) ? d.funds.length : 0
-    if (txCount === 0 && fundCount === 0) return // không có gì đáng lưu
+    if (txCount === 0 && fundCount === 0) return true // không có gì đáng lưu
     const last = await sdb().snapshots.orderBy('createdAt').last()
     // Bỏ qua nếu nội dung không đổi so với bản gần nhất (không tính exportedAt)
-    if (last && stripExportedAt(last.json) === stripExportedAt(json)) return
+    if (last && stripExportedAt(last.json) === stripExportedAt(json)) return true
     const now = Date.now()
     const all = await sdb().snapshots.toArray()
     const replaceId = pickSnapshotToReplace(all, kind, now)
@@ -100,8 +100,9 @@ export async function saveSafetySnapshot(json: string, reason: string, kind: Sna
     if (replaceId != null) await sdb().snapshots.put({ ...rec, id: replaceId })
     else await sdb().snapshots.add(rec)
     await pruneSnapshots()
+    return true
   } catch {
-    /* bỏ qua */
+    return false
   }
 }
 

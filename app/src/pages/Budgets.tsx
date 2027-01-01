@@ -12,6 +12,7 @@ import { showConfirm } from '../components/AppDialog'
 import {
   db,
   getNextOccurrence,
+  dueDateForEarlyEntry,
   processRecurringTransactions,
   type Budget,
   type Category,
@@ -154,7 +155,8 @@ export default function Budgets() {
       recurringId: rec.id ?? null,
     })
     if (rec.id) {
-      await db.recurrings.update(rec.id, { lastGeneratedDate: todayStr })
+      // Tính là đã ghi cho kỳ tới, để đến hạn không tự ghi thêm lần nữa
+      await db.recurrings.update(rec.id, { lastGeneratedDate: dueDateForEarlyEntry(rec, todayStr) })
     }
   }
 
@@ -234,9 +236,9 @@ export default function Budgets() {
                   <div className="ov-due bg-rec">
                     <span className="mut">
                       {rec.active ? `Kỳ tới ${fmtDmy(next)}` : 'Đang tạm dừng'}
-                      {rec.lastGeneratedDate && <small>Đã ghi {fmtDmy(rec.lastGeneratedDate)}</small>}
+                      {rec.lastGeneratedDate && <small>Đã ghi kỳ {fmtDmy(rec.lastGeneratedDate)}</small>}
                     </span>
-                    <button type="button" className="dl-sel" title="Ghi giao dịch này vào sổ hôm nay" onClick={() => triggerNow(rec)}>
+                    <button type="button" className="dl-sel" title="Ghi vào sổ hôm nay, thay cho kỳ tới" onClick={() => triggerNow(rec)}>
                       Ghi ngay
                     </button>
                     <button
@@ -526,7 +528,7 @@ function RecurringForm({
   const [frequency, setFrequency] = useState<RecFrequency>(rec?.frequency ?? 'monthly')
   const [dayOfMonth, setDayOfMonth] = useState<string>(String(rec?.dayOfMonth ?? todayDate.getDate()))
   const [startDate, setStartDate] = useState(rec?.startDate ?? ymd(todayDate))
-  const [fundId, setFundId] = useState<number | ''>(rec?.fundId ?? funds[0]?.id ?? '')
+  const [fundId, setFundId] = useState<number | ''>(rec?.fundId ?? '')
   const [toFundId, setToFundId] = useState<number | ''>(rec?.toFundId ?? '')
   const [categoryId, setCategoryId] = useState<number | ''>(rec?.categoryId ?? '')
   const [showCatPicker, setShowCatPicker] = useState(false)
@@ -535,13 +537,15 @@ function RecurringForm({
 
   const list = cats.filter(c => c.type === type)
   const selCat = type === 'transfer' ? undefined : (cats.find(c => c.id === categoryId) ?? list[0])
-  const fid = fundId === '' ? (selCat?.fundId ?? funds[0]?.id) : fundId
+  // Cùng quy tắc với TxForm: không có căn cứ thì để trống, không tự điền ví đầu danh sách
+  const usable = funds.filter(f => !f.archived)
+  const fid = fundId !== '' ? fundId : (usable.find(f => f.id === selCat?.fundId) ?? (usable.length === 1 ? usable[0] : undefined))?.id
 
   async function save() {
     const amt = Math.round(evaluateKeypadExpression(amount))
     if (!name.trim()) return setErr('Nhập tên hóa đơn / giao dịch định kỳ')
     if (!amt || amt <= 0) return setErr('Nhập số tiền cố định hợp lệ')
-    if (fid == null) return setErr('Chưa chọn quỹ')
+    if (fid == null) return setErr('Chọn ví cho khoản này')
     if (type === 'transfer' && (!toFundId || toFundId === fid)) return setErr('Chọn quỹ nhận khác quỹ nguồn')
 
     const data: RecurringTx = {
@@ -701,7 +705,6 @@ function RecurringForm({
             onSelect={cat => {
               if (cat.type !== type) setType(cat.type)
               setCategoryId(cat.id!)
-              if (!rec && cat.fundId) setFundId(cat.fundId)
             }}
             onClose={() => setShowCatPicker(false)}
           />

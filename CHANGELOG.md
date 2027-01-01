@@ -4,6 +4,16 @@ Tài liệu này ghi nhận toàn bộ lịch sử phát triển, nâng cấp t�
 
 ---
 
+## [v2.26.0] – 2027-01-01
+### 🛡️ Bốn lỗ hổng làm lệch số dư
+- **Đồng bộ không còn tự ghi đè**: khi máy này và Cloud cùng có thay đổi, app hỏi giữ bản nào, liệt kê giao dịch sẽ mất và cất bản kia vào "Bản sao an toàn". Áp dụng cả khi ghi lúc mất mạng, khi dùng thử rồi mới đăng nhập, và khi đăng nhập tài khoản khác trên máy đang có dữ liệu.
+- **Đồng hồ hai máy lệch nhau** không còn làm một máy bỏ sót khoản của máy kia.
+- **"Đồng bộ ngay" khi lỗi mạng** báo đúng lỗi, không còn hiện "✅ đã đồng bộ".
+- **Chỉnh số dư** chỉ tính đến hôm nay, ghi riêng số tiền đã ghi trước. Trước đây khoản chưa tới ngày bị cộng/trừ thừa vào ví.
+- **"Ghi ngay"** tính là ghi cho kỳ tới, đến hạn không ghi thêm lần nữa. Đổi "Vào ngày" sau khi tháng đó đã ghi cũng không bị ghi hai lần.
+- **Chọn ví**: ví bạn tự chọn được giữ khi đổi nhóm; không ghi vào ví đã lưu trữ; không có căn cứ để đoán thì để trống cho bạn chọn.
+- Không đổi schema. Số dư đã lệch từ trước không tự sửa.
+
 ## [v2.25.1] – 2026-12-25
 ### 🎨 Dải điều hướng Android theo giao diện tối
 - App cài bằng Chrome: dải dưới đáy màu đen thay vì xanh lá.

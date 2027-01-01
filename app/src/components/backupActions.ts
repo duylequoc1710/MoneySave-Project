@@ -1,8 +1,8 @@
-import { db, describeBackup, exportAll, importAll } from '../db'
+import { db, describeBackup, exportAll, importAll, type Tx } from '../db'
 import { saveBackupFile, type SaveResult } from '../backupFile'
 import { markBackupDownloaded } from '../safetyBackup'
-import { fmtDmy } from '../lib'
-import { shareDriveBackupAt, syncNowSmart } from '../cloudSync'
+import { fmtDmy, money, viDateTime } from '../lib'
+import { shareDriveBackupAt, syncNowSmart, type SyncConflictInfo } from '../cloudSync'
 import { showAlert, showConfirm } from './AppDialog'
 import {
   DRIVE_FOLDER_NAME,
@@ -133,4 +133,37 @@ export async function runDriveRestore(file: DriveFile): Promise<boolean> {
     await showAlert({ title: 'Lỗi khôi phục', message: 'Lỗi khôi phục: ' + (e as Error).message, tone: 'danger' })
     return false
   }
+}
+
+// ---------------- Đồng bộ: hai máy cùng thay đổi ----------------
+
+function listTxs(txs: Tx[]): string {
+  if (txs.length === 0) return 'Không có giao dịch nào, chỉ khác ví, nhóm hoặc ngân sách.'
+  const newest = [...txs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
+  const lines = newest.map(t => `• ${fmtDmy(t.date).slice(0, 5)} · ${t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}${money(t.amount)}${t.note ? ` · ${t.note}` : ''}`)
+  return lines.join('\n') + (txs.length > 5 ? `\n• và ${txs.length - 5} giao dịch khác` : '')
+}
+
+/** Hỏi giữ bản nào. Hai bước để chạm nhầm ra ngoài = chưa chọn, không bao giờ tự ghi đè. */
+export async function askSyncConflict(info: SyncConflictInfo): Promise<'local' | 'remote' | null> {
+  const useRemote = await showConfirm({
+    title: 'Hai máy cùng có thay đổi',
+    icon: '🔄',
+    tone: 'warning',
+    message:
+      `Cloud vừa nhận bản từ máy khác (${viDateTime(info.remoteUpdatedAt)}).\n\n` +
+      `Dùng bản trên Cloud thì máy này sẽ mất:\n${listTxs(info.onlyLocal)}\n\nBản hiện tại được cất vào "Bản sao an toàn".`,
+    confirmText: 'Dùng bản Cloud',
+    cancelText: 'Không dùng',
+  })
+  if (useRemote) return 'remote'
+  const keepLocal = await showConfirm({
+    title: 'Giữ bản trên máy này?',
+    icon: '🔄',
+    tone: 'warning',
+    message: `Bản máy này sẽ thay bản trên Cloud và các máy khác sẽ mất:\n${listTxs(info.onlyRemote)}\n\nBản trên Cloud được cất vào "Bản sao an toàn" của máy này.`,
+    confirmText: 'Giữ bản máy này',
+    cancelText: 'Để sau',
+  })
+  return keepLocal ? 'local' : null
 }
